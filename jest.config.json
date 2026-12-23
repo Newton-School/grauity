@@ -1,5 +1,6 @@
 {
     "testEnvironment": "jsdom",
+    "setupFiles": ["<rootDir>/jest.setup.js"],
     "transform": {
         "\\.(js|jsx|ts|tsx)$": [
             "ts-jest",

@@ -1,7 +1,8 @@
 import { createGlobalStyle, css } from 'styled-components';
 
-import { buildThemeVariables } from './buildTokenCss';
+import { buildElevationVariables, buildThemeVariables } from './buildTokenCss';
 import { constantGlobalStyle } from './constantGlobalStyle';
+import { LIGHT_ELEVATION, reducedMotionTokens } from './foundationTokens';
 
 // Re-exported for backward compatibility (previously defined in this file).
 export { constantGlobalStyle };
@@ -23,6 +24,7 @@ export { constantGlobalStyle };
 const GlobalStyle = createGlobalStyle<any>`
     :root {
         ${constantGlobalStyle}
+        ${buildElevationVariables(LIGHT_ELEVATION).join('\n')}
     }
 
     .grauity-theme-light {
@@ -35,6 +37,12 @@ const GlobalStyle = createGlobalStyle<any>`
         ${(props) => css`
             ${buildThemeVariables(props.theme.dark)}
         `}
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root {
+            ${reducedMotionTokens}
+        }
     }
 `;
 

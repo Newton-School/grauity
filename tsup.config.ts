@@ -1,4 +1,10 @@
-import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import {
+    cpSync,
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    writeFileSync,
+} from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 import fg from 'fast-glob';
@@ -59,6 +65,7 @@ function buildEntries(): Record<string, string> {
         'ui/themes/index.ts',
         'ui/init/index.ts',
         'ui/helpers/index.ts',
+        'ui/foundations/index.ts',
         'ui/elements/*/index.{ts,tsx}',
         'ui/elements/*/*/index.{ts,tsx}',
         'ui/elements/Modal/Modal.tsx',
@@ -127,6 +134,24 @@ function copyStaticAssets(): void {
     });
 }
 
+function markClientEntries(): void {
+    const files = fg.sync(
+        [
+            'dist/{index,init/index,themes/index}.{mjs,cjs}',
+            'dist/elements/**/{index,Modal,CalendarEvent}.{mjs,cjs}',
+        ],
+        { cwd: ROOT, absolute: true }
+    );
+    files.forEach((file) => {
+        const source = readFileSync(file, 'utf8');
+        if (!source.startsWith('"use client";')) {
+            writeFileSync(file, `"use client";${source}`);
+        }
+    });
+    // eslint-disable-next-line no-console
+    console.log(`  ✓ marked ${files.length} client entries`);
+}
+
 export default defineConfig({
     entry: buildEntries(),
     outDir: 'dist',
@@ -151,9 +176,11 @@ export default defineConfig({
     clean: true,
     minify: false,
     target: 'es2019',
+    define: { 'process.env.NODE_ENV': 'process.env.NODE_ENV' },
     platform: 'browser',
     external,
     onSuccess: async () => {
         copyStaticAssets();
+        markClientEntries();
     },
 });

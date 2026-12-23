@@ -79,28 +79,18 @@ const ThemeWrapper = ({
 
     // Check if the user has dark mode enabled system-wide
     useEffect(() => {
-        let mq: MediaQueryList;
-        if (usePreferredColorScheme) {
-            mq = window.matchMedia('(prefers-color-scheme: dark)');
-            const prefersDarkColorScheme = mq.matches;
-            if (prefersDarkColorScheme) {
-                setTheme({ themeName: THEME.DARK });
-            }
-
-            mq.addEventListener('change', (evt) =>
-                setTheme({ themeName: evt.matches ? THEME.DARK : THEME.LIGHT })
-            );
+        if (!usePreferredColorScheme) {
+            return undefined;
         }
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleChange = (evt: MediaQueryListEvent) =>
+            setTheme({ themeName: evt.matches ? THEME.DARK : THEME.LIGHT });
 
-        return () => {
-            if (usePreferredColorScheme) {
-                mq.removeEventListener('change', (evt) =>
-                    setTheme({
-                        themeName: evt.matches ? THEME.DARK : THEME.LIGHT,
-                    })
-                );
-            }
-        };
+        if (mq.matches) {
+            setTheme({ themeName: THEME.DARK });
+        }
+        mq.addEventListener('change', handleChange);
+        return () => mq.removeEventListener('change', handleChange);
     }, [usePreferredColorScheme]);
 
     useEffect(() => {

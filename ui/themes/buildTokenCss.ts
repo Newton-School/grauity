@@ -1,4 +1,5 @@
 import { constantGlobalStyle } from './constantGlobalStyle';
+import { LIGHT_ELEVATION, reducedMotionTokens } from './foundationTokens';
 import { ThemeConfigType } from './types';
 import { extractColorVariables } from './utils';
 
@@ -16,6 +17,13 @@ import { extractColorVariables } from './utils';
 export const camelToKebab = (key: string): string =>
     key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
+export const buildElevationVariables = (
+    elevation: Record<string, string> = {}
+): string[] =>
+    Object.entries(elevation).map(
+        ([level, shadow]) => `--elevation-${camelToKebab(level)}: ${shadow};`
+    );
+
 /**
  * CSS custom-property declarations for a single theme: the structured semantic
  * colours (`--bg-*`/`--text-*`/`--border-*`) plus the flat legacy colour
@@ -29,6 +37,12 @@ export const buildThemeVariables = (theme: ThemeConfigType): string => {
     extractColorVariables(theme.colors).forEach((line) =>
         lines.push(String(line))
     );
+
+    lines.push(...buildElevationVariables(theme.elevation));
+
+    if (theme.colorScheme) {
+        lines.push(`--color-scheme: ${theme.colorScheme};`);
+    }
 
     // Flat legacy colour aliases (text / background / border) keyed by camelCase.
     const legacy = (theme.legacyColors ?? {}) as Record<
@@ -92,6 +106,12 @@ ${indentBlock(buildThemeVariables(light))}
 .dark,
 .grauity-theme-dark {
 ${indentBlock(buildThemeVariables(dark))}
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+${indentBlock(reducedMotionTokens, '        ')}
+    }
 }
 `;
 };
@@ -164,6 +184,9 @@ const toTailwindName = (name: string): string | null => {
     if (name.startsWith('font-weight-')) {
         return `--${name}`; // --font-weight-550 -> font-550
     }
+    if (name.startsWith('motion-ease-')) {
+        return `--ease-${name.slice('motion-ease-'.length)}`;
+    }
     // Intentionally skipped: font-family (font adoption decided separately),
     // backdrop-blur (blur() values aren't Tailwind --blur length tokens),
     // z-index (no Tailwind theme namespace).
@@ -187,6 +210,12 @@ export const buildTailwindThemeCss = (): string => {
             return;
         }
         lines.push(`    ${twName}: ${resolve(value)};`);
+    });
+
+    Object.entries(LIGHT_ELEVATION).forEach(([level, shadow]) => {
+        lines.push(
+            `    --shadow-${level}: var(--elevation-${level}, ${shadow});`
+        );
     });
 
     return `${AUTOGEN_BANNER}

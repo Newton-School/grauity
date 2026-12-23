@@ -1,3 +1,4 @@
+import { DARK_ELEVATION } from './foundationTokens';
 import { ThemeConfigType } from './types';
 
 const DARK_THEME_CONFIG: ThemeConfigType = {
@@ -269,7 +270,7 @@ const DARK_THEME_CONFIG: ThemeConfigType = {
                 secondary: {
                     default: 'var(--neutral-500, #B2B9C7)',
                     hover: '',
-                    disabled: 'var(--neutral-800, #23282F)',
+                    disabled: 'var(--neutral-700, #5B6271)',
                 },
                 white: {
                     default: 'var(--neutral-0, #FFF)',
@@ -476,6 +477,8 @@ const DARK_THEME_CONFIG: ThemeConfigType = {
         lightVisible: 'none',
         darkVisible: 'block',
     },
+    elevation: DARK_ELEVATION,
+    colorScheme: 'dark',
     legacyColors: {
         text: {
             textPrimary: 'var(--neutral-0, #ffffff)',

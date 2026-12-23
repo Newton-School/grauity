@@ -30,6 +30,8 @@ export const LazyMotion = ({
     [key: string]: unknown;
 }) => <>{children}</>;
 
+export const MotionConfig = LazyMotion;
+
 // Feature bundles passed to <LazyMotion features={...}> — inert in tests.
 export const domAnimation = {};
 export const domMax = {};

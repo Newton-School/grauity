@@ -1,3 +1,10 @@
 export { default as useClickAway } from './useClickAway';
+export { default as useControllableState } from './useControllableState';
+export { default as useCopyToClipboard } from './useCopyToClipboard';
 export { default as useDisableBodyScroll } from './useDisableBodyScroll';
+export { default as useEscapeKey } from './useEscapeKey';
+export { default as useFocusTrap } from './useFocusTrap';
 export { default as useKeyboardEvent } from './useKeyboardEvent';
+export { default as useMediaQuery } from './useMediaQuery';
+export { default as useMergedRefs } from './useMergedRefs';
+export { default as useReturnFocus } from './useReturnFocus';

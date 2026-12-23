@@ -1,4 +1,4 @@
-import { domAnimation, LazyMotion } from 'framer-motion';
+import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion';
 import React from 'react';
 
 /**
@@ -12,7 +12,9 @@ import React from 'react';
  * context is available; nesting multiple instances is safe and deduplicated.
  */
 const GrauityLazyMotion = ({ children }: { children?: React.ReactNode }) => (
-    <LazyMotion features={domAnimation}>{children}</LazyMotion>
+    <LazyMotion features={domAnimation}>
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
 );
 
 export default GrauityLazyMotion;

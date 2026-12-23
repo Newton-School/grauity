@@ -53,6 +53,11 @@
             "import": "./dist/init/index.mjs",
             "require": "./dist/init/index.cjs"
         },
+        "./foundations": {
+            "types": "./dist/ui/foundations/index.d.ts",
+            "import": "./dist/foundations/index.mjs",
+            "require": "./dist/foundations/index.cjs"
+        },
         "./elements/*": {
             "types": "./dist/ui/elements/*/index.d.ts",
             "import": "./dist/elements/*/index.mjs",

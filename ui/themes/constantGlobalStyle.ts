@@ -1,3 +1,5 @@
+import { motionTokens } from './foundationTokens';
+
 /**
  * Theme-agnostic foundational design tokens (primitives): colours, spacing,
  * corner radii, font sizes/weights, alpha, backdrop blur and z-index.
@@ -127,6 +129,7 @@ export const constantGlobalStyle = `
     --corner-radius-2px: 2px;
     --corner-radius-4px: 4px;
     --corner-radius-8px: 8px;
+    --corner-radius-10px: 10px;
     --corner-radius-12px: 12px;
     --corner-radius-16px: 16px;
     --corner-radius-20px: 20px;
@@ -135,6 +138,7 @@ export const constantGlobalStyle = `
     --corner-radius-40px: 40px;
     --corner-radius-50percent: 50%;
     --corner-radius-100percent: 100%;
+    --corner-radius-full: 9999px;
 
     --font-size-2px: 2px;
     --font-size-4px: 4px;
@@ -153,9 +157,11 @@ export const constantGlobalStyle = `
     --font-size-36px: 36px;
     --font-size-40px: 40px;
     --font-size-48px: 48px;
+    --font-size-52px: 52px;
     --font-size-56px: 56px;
     --font-size-64px: 64px;
     --font-size-72px: 72px;
+    --font-size-76px: 76px;
     --font-size-80px: 80px;
     --font-size-96px: 96px;
 
@@ -175,6 +181,32 @@ export const constantGlobalStyle = `
     --font-weight-medium: var(--font-weight-450);
     --font-weight-semibold: var(--font-weight-550);
     --font-weight-bold: var(--font-weight-650);
+
+    --line-height-12px: 12px;
+    --line-height-14px: 14px;
+    --line-height-16px: 16px;
+    --line-height-18px: 18px;
+    --line-height-20px: 20px;
+    --line-height-22px: 22px;
+    --line-height-24px: 24px;
+    --line-height-26px: 26px;
+    --line-height-28px: 28px;
+    --line-height-32px: 32px;
+    --line-height-42px: 42px;
+    --line-height-48px: 48px;
+    --line-height-64px: 64px;
+    --line-height-76px: 76px;
+    --line-height-92px: 92px;
+
+    --letter-spacing-ls-00: 0px;
+    --letter-spacing-ls-10: 0.016px;
+    --letter-spacing-ls-20: 0.06px;
+    --letter-spacing-ls-30: 0.1px;
+    --letter-spacing-ls-40: 0.25px;
+    --letter-spacing-ls-50: 0.4px;
+    --letter-spacing-ls-60: 0.5px;
+    --letter-spacing-ls-70: 1.6px;
+    --letter-spacing-ls-80: 2px;
 
     --font-family: "Mona Sans", sans-serif;
     --font-family-code: "Fira Code", monospace;
@@ -200,4 +232,4 @@ export const constantGlobalStyle = `
     --z-index-drawer: 1000;
     --z-index-drawer-overlay: 950;
     --z-index-floating-action-button: 500;
-`;
+${motionTokens}`;

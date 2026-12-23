@@ -1,5 +1,22 @@
-/* eslint-disable no-undef */
 import { useEffect } from 'react';
+
+let lockCount = 0;
+let previousOverflow = '';
+
+const lock = () => {
+    if (lockCount === 0) {
+        previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+    }
+    lockCount += 1;
+};
+
+const unlock = () => {
+    lockCount = Math.max(0, lockCount - 1);
+    if (lockCount === 0) {
+        document.body.style.overflow = previousOverflow;
+    }
+};
 
 /**
  * Hook that makes the body scrollable or not scrollable.
@@ -9,25 +26,11 @@ import { useEffect } from 'react';
  */
 const useDisableBodyScroll = (disableBodyScroll: boolean = true) => {
     useEffect(() => {
-        if (disableBodyScroll) {
-            if (typeof window !== 'undefined' && document?.body) {
-                // TODO: This is a fix for the sudden content shift towards the right
-                // which happens when the body is set to overflow hidden (scrollbars are removed).
-                // But, normally we do not show the scrollbar in `newton-web`.
-                // document.body.style.paddingRight = '15px';
-
-                document.body.style.overflow = 'hidden';
-            }
+        if (!disableBodyScroll) {
+            return undefined;
         }
-
-        return () => {
-            if (disableBodyScroll) {
-                if (typeof window !== 'undefined' && document?.body) {
-                    // document.body.style.paddingRight = 'unset';
-                    document.body.style.overflow = 'auto';
-                }
-            }
-        };
+        lock();
+        return unlock;
     }, [disableBodyScroll]);
 };
 
