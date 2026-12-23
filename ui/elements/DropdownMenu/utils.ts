@@ -53,14 +53,34 @@ export const getSelectedValuesForDropdownType = (
     return [value as BaseItemOptionProps];
 };
 
-export function isDropdownMenuItemNavigable(item: BaseItemProps): boolean {
-    if (item.type === BaseItemType.OPTION) {
-        return !item.disabled;
-    }
-    if (item.type === BaseItemType.SUB_HEADER) {
-        return true;
-    }
-    return false;
+export const getListboxId = (menuId: string) => `${menuId}-listbox`;
+
+export const getItemKey = (item: BaseItemProps, index: number) =>
+    `${item.type}-${item.type === BaseItemType.OPTION ? item.value : index}`;
+
+export function isEnabledOption(
+    item?: BaseItemProps
+): item is BaseItemOptionProps {
+    return item?.type === BaseItemType.OPTION && !item.disabled;
+}
+
+export function isDropdownMenuItemNavigable(item?: BaseItemProps): boolean {
+    return isEnabledOption(item) || item?.type === BaseItemType.SUB_HEADER;
+}
+
+export function getEnabledOptionIndexes(items: BaseItemProps[]): number[] {
+    return items
+        .map((item, index) => (isEnabledOption(item) ? index : -1))
+        .filter((index) => index !== -1);
+}
+
+const TAB_STOP_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+
+export function getTabStops(container: HTMLElement): HTMLElement[] {
+    return Array.from(
+        container.querySelectorAll<HTMLElement>(TAB_STOP_SELECTOR)
+    ).filter((element) => element.tabIndex >= 0);
 }
 
 /**

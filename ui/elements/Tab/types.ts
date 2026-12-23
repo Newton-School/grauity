@@ -52,6 +52,9 @@ export interface TabProps {
      * @default ''
      */
     subText?: React.ReactNode;
+
+    suffix?: React.ReactNode;
+
     /**
      * Icon to display in the tab.
      * Can be a string representing the icon name.

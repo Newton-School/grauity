@@ -1,5 +1,5 @@
 import { debounce } from 'lodash-es';
-import React, { forwardRef, useCallback, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../Button';
 import { Icon } from '../Icon';
@@ -42,11 +42,24 @@ const SelectDropdown = forwardRef<HTMLSelectElement, SelectDropdownProps>(
         const triggerRef = useRef();
         const dropdownRef = useRef();
 
-        const debouncedSearchCallback = useCallback(
-            debounce((value: string) => {
-                onSearchInputChange(value);
-            }, 500),
+        const latestSearchCallback = useRef(onSearchInputChange);
+
+        const debouncedSearchCallback = useMemo(
+            () =>
+                debounce(
+                    (value: string) => latestSearchCallback.current(value),
+                    500
+                ),
             []
+        );
+
+        useEffect(() => {
+            latestSearchCallback.current = onSearchInputChange;
+        }, [onSearchInputChange]);
+
+        useEffect(
+            () => () => debouncedSearchCallback.cancel(),
+            [debouncedSearchCallback]
         );
 
         return (

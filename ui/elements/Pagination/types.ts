@@ -1,3 +1,5 @@
+import React from 'react';
+
 import { StyledDivProps } from '../../../common/types';
 import { ButtonColors, ButtonSizes, ButtonVariants } from '../Button/types';
 
@@ -13,6 +15,8 @@ export interface PaginationProps {
      * The total number of pages.
      */
     totalPageCount: number;
+
+    currentPage?: number;
 
     /**
      * The default current page. Defaults to number 1.
@@ -82,4 +86,9 @@ export interface PaginationProps {
 
 export interface StyledPaginationProps extends StyledDivProps {
     $justifyContent: PaginationJustifyContent;
+}
+
+export interface StyledPaginationEllipsisProps
+    extends React.HTMLAttributes<HTMLSpanElement> {
+    $size: ButtonSizes;
 }

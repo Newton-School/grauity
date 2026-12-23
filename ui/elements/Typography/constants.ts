@@ -69,173 +69,173 @@ export const TYPOGRAPHY_AS_LIST = Object.freeze(
 export const TYPOGRAPHY_VARIANT_STYLES_MAPPING = {
     // Display
     [TYPOGRAPHY_VARIANTS_ENUM.DISPLAY_BD_D1]: css`
-        font-size: var(--font-size-fs-120, 76px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-140, 92px);
+        font-size: var(--font-size-76px, 76px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-92px, 92px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.DISPLAY_BD_D2]: css`
-        font-size: var(--font-size-fs-110, 64px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-130, 76px);
+        font-size: var(--font-size-64px, 64px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-76px, 76px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.DISPLAY_BD_D3]: css`
-        font-size: var(--font-size-fs-100, 52px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-120, 64px);
+        font-size: var(--font-size-52px, 52px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-64px, 64px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     // Heading
     [TYPOGRAPHY_VARIANTS_ENUM.HEADING_SB_H1]: css`
-        font-size: var(--font-size-fs-90, 40px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-110, 48px);
+        font-size: var(--font-size-40px, 40px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-48px, 48px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.HEADING_SB_H2]: css`
-        font-size: var(--font-size-fs-80, 36px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-100, 42px);
+        font-size: var(--font-size-36px, 36px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-42px, 42px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.HEADING_SB_H3]: css`
-        font-size: var(--font-size-fs-70, 28px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-90, 32px);
+        font-size: var(--font-size-28px, 28px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-32px, 32px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.HEADING_SB_H4]: css`
-        font-size: var(--font-size-fs-60, 24px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-80, 28px);
+        font-size: var(--font-size-24px, 24px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-28px, 28px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.HEADING_SB_H5]: css`
-        font-size: var(--font-size-fs-50, 20px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-60, 24px);
+        font-size: var(--font-size-20px, 20px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-24px, 24px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.HEADING_SB_H6]: css`
-        font-size: var(--font-size-fs-30, 16px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-40, 20px);
+        font-size: var(--font-size-16px, 16px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-20px, 20px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
     `,
     // Pragraph Semibold
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_SB_P1]: css`
-        font-size: var(--font-size-fs-40, 18px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-80, 28px);
+        font-size: var(--font-size-18px, 18px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-28px, 28px);
         letter-spacing: var(--letter-spacing-ls-20, 0.06px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_SB_P2]: css`
-        font-size: var(--font-size-fs-30, 16px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-70, 26px);
+        font-size: var(--font-size-16px, 16px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-26px, 26px);
         letter-spacing: var(--letter-spacing-ls-20, 0.06px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_SB_P3]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-50, 22px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-22px, 22px);
         letter-spacing: var(--letter-spacing-ls-10, 0.016px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_SB_P4]: css`
-        font-size: var(--font-size-fs-10, 12px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-30, 18px);
+        font-size: var(--font-size-12px, 12px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-18px, 18px);
         letter-spacing: var(--letter-spacing-ls-20, 0.06px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_SB_L1]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-20, 16px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-16px, 16px);
         letter-spacing: var(--letter-spacing-ls-50, 0.4px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_SB_L2]: css`
-        font-size: var(--font-size-fs-10, 12px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-10, 14px);
+        font-size: var(--font-size-12px, 12px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-14px, 14px);
         letter-spacing: var(--letter-spacing-ls-40, 0.25px);
     `,
     // Paragraph Medium
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_P1]: css`
-        font-size: var(--font-size-fs-40, 18px);
-        font-weight: var(--font-weight-fw-10, 500);
-        line-height: var(--line-height-lh-80, 28px);
+        font-size: var(--font-size-18px, 18px);
+        font-weight: var(--font-weight-500, 500);
+        line-height: var(--line-height-28px, 28px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_P2]: css`
-        font-size: var(--font-size-fs-30, 16px);
-        font-weight: var(--font-weight-fw-10, 450);
-        line-height: var(--line-height-lh-70, 26px);
+        font-size: var(--font-size-16px, 16px);
+        font-weight: var(--font-weight-450, 450);
+        line-height: var(--line-height-26px, 26px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_P3]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-10, 450);
-        line-height: var(--line-height-lh-50, 22px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-450, 450);
+        line-height: var(--line-height-22px, 22px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_P4]: css`
-        font-size: var(--font-size-fs-10, 12px);
-        font-weight: var(--font-weight-fw-10, 450);
-        line-height: var(--line-height-lh-30, 18px);
+        font-size: var(--font-size-12px, 12px);
+        font-weight: var(--font-weight-450, 450);
+        line-height: var(--line-height-18px, 18px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_C1]: css`
         font-family: 'Fira Code';
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-00, 450);
-        line-height: var(--line-height-lh-40, 20px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-450, 450);
+        line-height: var(--line-height-20px, 20px);
         letter-spacing: var(--letter-spacing-ls-00, 0px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_L1]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-10, 450);
-        line-height: var(--line-height-lh-20, 16px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-450, 450);
+        line-height: var(--line-height-16px, 16px);
         letter-spacing: var(--letter-spacing-ls-60, 0.5px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.PARAGRAPH_MD_L2]: css`
-        font-size: var(--font-size-fs-10, 12px);
-        font-weight: var(--font-weight-fw-10, 450);
-        line-height: var(--line-height-lh-10, 14px);
+        font-size: var(--font-size-12px, 12px);
+        font-weight: var(--font-weight-450, 450);
+        line-height: var(--line-height-14px, 14px);
         letter-spacing: var(--letter-spacing-ls-50, 0.4px);
     `,
     // Overline
     [TYPOGRAPHY_VARIANTS_ENUM.OVERLINE_SB_OL1]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-20, 16px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-16px, 16px);
         letter-spacing: var(--letter-spacing-ls-70, 1.6px);
         text-transform: uppercase;
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.OVERLINE_SB_OL2]: css`
-        font-size: var(--font-size-fs-00, 11px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-00, 12px);
+        font-size: var(--font-size-11px, 11px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-12px, 12px);
         letter-spacing: var(--letter-spacing-ls-80, 2px);
         text-transform: uppercase;
     `,
     // Action
     [TYPOGRAPHY_VARIANTS_ENUM.ACTION_SB_P1]: css`
-        font-size: var(--font-size-fs-30, 16px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-70, 26px);
+        font-size: var(--font-size-16px, 16px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-26px, 26px);
         letter-spacing: var(--letter-spacing-ls-20, 0.06px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.ACTION_SB_P2]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-50, 22px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-22px, 22px);
         letter-spacing: var(--letter-spacing-ls-50, 0.4px);
     `,
     [TYPOGRAPHY_VARIANTS_ENUM.ACTION_SB_LK1]: css`
-        font-size: var(--font-size-fs-20, 14px);
-        font-weight: var(--font-weight-fw-20, 550);
-        line-height: var(--line-height-lh-20, 16px);
+        font-size: var(--font-size-14px, 14px);
+        font-weight: var(--font-weight-550, 550);
+        line-height: var(--line-height-16px, 16px);
         letter-spacing: var(--letter-spacing-ls-80, 2px);
         text-transform: uppercase;
     `,

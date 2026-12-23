@@ -72,9 +72,9 @@ export const StyledTabContainer = styled.div<StyledTabContainerProps>`
 export const StyledTabContent = styled.div<StyledTabContentProps>`
     display: flex;
     gap: var(--spacing-4px, 4px);
-    font-size: var(--font-size-fs-30, 16px);
+    font-size: var(--font-size-16px, 16px);
     font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-lh-70, 26px);
+    line-height: var(--line-height-26px, 26px);
     letter-spacing: 0.06px;
 
     margin: 0 var(--spacing-4px, 4px);
@@ -90,9 +90,9 @@ export const StyledSubtext = styled.span<StyledTabSubtextProps>`
     background: inherit;
     height: fit-content;
 
-    font-size: var(--font-size-fs-10, 12px);
+    font-size: var(--font-size-12px, 12px);
     font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-lh-10, 14px);
+    line-height: var(--line-height-14px, 14px);
     letter-spacing: var(--letter-spacing-ls-40, 0.25px);
 
     margin: var(--spacing-0px, 0) var(--spacing-4px, 4px) var(--spacing-0px, 0)

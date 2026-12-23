@@ -37,3 +37,31 @@ Component.args = {
     className: 'my-tab-list',
     ariaLabel: 'Example Tab List',
 };
+
+const OverflowTemplate = (args: TabListProps) => {
+    const [activeIndex, setActiveIndex] = React.useState(6);
+
+    return (
+        <div style={{ width: '360px' }}>
+            <TabList
+                {...args}
+                activeIndex={activeIndex}
+                onChange={setActiveIndex}
+            >
+                {Array.from({ length: 10 }).map((_, index) => (
+                    <Tab key={`tab-${index + 1}`} disabled={index === 2}>
+                        Tab {index + 1}
+                    </Tab>
+                ))}
+            </TabList>
+        </div>
+    );
+};
+
+export const Overflow = OverflowTemplate.bind({});
+
+Overflow.args = {
+    variant: 'bordered',
+    size: 'medium',
+    ariaLabel: 'Overflow Tab List',
+};

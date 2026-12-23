@@ -2,6 +2,12 @@ import React from 'react';
 
 import { StyledDivProps } from '../../../common/types';
 
+export type BottomSheetCloseReason =
+    | 'escape'
+    | 'overlay'
+    | 'close-button'
+    | 'pull-down';
+
 export interface BottomSheetProps {
     /**
      * The content to be displayed inside the BottomSheet.
@@ -66,6 +72,16 @@ export interface BottomSheetProps {
      * @default true
      */
     shouldDisableScroll?: boolean;
+
+    title?: React.ReactNode;
+
+    showCloseButton?: boolean;
+
+    closeOnEscape?: boolean;
+
+    onCloseWithReason?: (reason: BottomSheetCloseReason) => void;
+
+    ariaLabel?: string;
 }
 
 export interface StyledBottomSheetProps extends StyledDivProps {
@@ -73,6 +89,7 @@ export interface StyledBottomSheetProps extends StyledDivProps {
     $height: string;
     $fullScreen?: boolean;
     $translateY?: number;
+    $isColumn?: boolean;
 }
 
 export interface StyledBottomSheetContentProps extends StyledDivProps {

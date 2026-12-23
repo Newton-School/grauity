@@ -113,4 +113,41 @@ describe('SelectDropdown Component', () => {
         const wrapper = screen.getByRole('combobox');
         expect(wrapper).toHaveClass('custom-class');
     });
+
+    describe('Search callback', () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        const renderSearch = (onSearchInputChange: jest.Mock) => (
+            <SelectDropdown onSearchInputChange={onSearchInputChange} />
+        );
+        const type = () => {
+            fireEvent.change(screen.getByRole('searchbox'), {
+                target: { value: 'a' },
+            });
+        };
+
+        it('uses the latest onSearchInputChange', () => {
+            const first = jest.fn();
+            const second = jest.fn();
+            const { rerender } = render(renderSearch(first));
+            openDropdown();
+            rerender(renderSearch(second));
+            type();
+            jest.advanceTimersByTime(500);
+            expect(first).not.toHaveBeenCalled();
+            expect(second).toHaveBeenCalledTimes(1);
+            expect(second).toHaveBeenCalledWith('a');
+        });
+
+        it('cancels the pending call on unmount', () => {
+            const onSearchInputChange = jest.fn();
+            const { unmount } = render(renderSearch(onSearchInputChange));
+            openDropdown();
+            type();
+            unmount();
+            jest.advanceTimersByTime(1000);
+            expect(onSearchInputChange).not.toHaveBeenCalled();
+        });
+    });
 });

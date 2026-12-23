@@ -1,5 +1,6 @@
 import { css, styled } from 'styled-components';
 
+import { ALERT_ALIGN_ITEMS_MAPPING } from './constants';
 import {
     StyledAlertBodyProps,
     StyledAlertContainerProps,
@@ -12,7 +13,7 @@ export const StyledAlertContainer = styled.div<StyledAlertContainerProps>`
     width: 100%;
     ${({ $maxWidth }) => $maxWidth && `max-width: ${$maxWidth};`}
     min-height: var(--spacing-48px, 48px);
-    align-items: flex-start;
+    align-items: ${({ $alignItems }) => ALERT_ALIGN_ITEMS_MAPPING[$alignItems]};
     border-radius: var(--spacing-8px, 8px);
     border: var(--spacing-1px, 1px) solid ${({ $borderColor }) => $borderColor};
     background: ${({ $backgroundColor }) => $backgroundColor};
@@ -34,11 +35,11 @@ export const StyledAlertBody = styled.div<StyledAlertBodyProps>`
     margin-right: var(--spacing-4px, 4px);
     flex: 1 0 0;
 
-    ${({ $inlineButtons }) =>
+    ${({ $inlineButtons, $alignItems }) =>
         $inlineButtons &&
         css`
             flex-direction: row;
-            align-items: flex-start;
+            align-items: ${ALERT_ALIGN_ITEMS_MAPPING[$alignItems]};
         `};
 `;
 
@@ -67,5 +68,6 @@ export const StyledAlertDescription = styled.div<StyledAlertDescriptionProps>`
     font-weight: var(--font-weight-medium, 500);
     line-height: 160%;
     letter-spacing: 0.1px;
-    margin-bottom: var(--spacing-4px, 4px);
+    margin-bottom: ${({ $alignItems }) =>
+        $alignItems === 'start' ? 'var(--spacing-4px, 4px)' : '0'};
 `;

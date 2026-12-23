@@ -72,4 +72,19 @@ describe('AlertBanner', () => {
         render(<AlertBanner className="custom-class">Banner</AlertBanner>);
         expect(screen.getByRole('alert')).toHaveClass('custom-class');
     });
+
+    it('names the close button', () => {
+        render(<AlertBanner showCloseButton>Maintenance tonight</AlertBanner>);
+        expect(
+            screen.getByRole('button', { name: 'Close' })
+        ).toBeInTheDocument();
+    });
+
+    it('centres the icon and the text', () => {
+        render(<AlertBanner icon="bell">Maintenance tonight</AlertBanner>);
+        expect(screen.getByRole('alert')).toHaveStyle('align-items: center');
+        expect(screen.getByText('Maintenance tonight')).toHaveStyle(
+            'align-items: center'
+        );
+    });
 });

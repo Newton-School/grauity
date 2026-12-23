@@ -266,7 +266,101 @@ describe('multi-select-dropdown', () => {
         render(
             <MultiSelectDropdown className="custom-class" options={options} />
         );
-        const wrapper = screen.getByTestId('testid-multiselectdropdown-wrapper');
+        const wrapper = screen.getByTestId(
+            'testid-multiselectdropdown-wrapper'
+        );
         expect(wrapper).toHaveClass('custom-class');
+    });
+
+    describe('Search callback', () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        const renderSearch = (onSearchInputChange: jest.Mock) => (
+            <MultiSelectDropdown onSearchInputChange={onSearchInputChange} />
+        );
+        const type = () => {
+            fireEvent.change(screen.getByRole('searchbox'), {
+                target: { value: 'a' },
+            });
+        };
+
+        it('uses the latest onSearchInputChange', () => {
+            const first = jest.fn();
+            const second = jest.fn();
+            const { rerender } = render(renderSearch(first));
+            openDropdown();
+            rerender(renderSearch(second));
+            type();
+            jest.advanceTimersByTime(500);
+            expect(first).not.toHaveBeenCalled();
+            expect(second).toHaveBeenCalledTimes(1);
+            expect(second).toHaveBeenCalledWith('a');
+        });
+
+        it('cancels the pending call on unmount', () => {
+            const onSearchInputChange = jest.fn();
+            const { unmount } = render(renderSearch(onSearchInputChange));
+            openDropdown();
+            type();
+            unmount();
+            jest.advanceTimersByTime(1000);
+            expect(onSearchInputChange).not.toHaveBeenCalled();
+        });
+    });
+
+    it('names the trigger with the header text and gives each id once', () => {
+        render(<MultiSelectDropdown options={options} />);
+        openDropdown();
+        const header = screen.getByRole('combobox');
+        expect(header).toHaveAccessibleName('Select');
+        expect(header.getAttribute('aria-controls')).toBe(
+            screen.getByRole('listbox').id
+        );
+        expect(
+            document.querySelectorAll(
+                `[id="${header.getAttribute('aria-controls')}"]`
+            )
+        ).toHaveLength(1);
+    });
+
+    describe('defaultAllSelected', () => {
+        const apply = () => {
+            fireEvent.click(
+                screen.getByTestId('testid-multiselectdropdown-submitbutton')
+            );
+        };
+
+        it('applies all the options', () => {
+            const onOptionsChange = jest.fn();
+            render(
+                <MultiSelectDropdown
+                    options={options}
+                    defaultAllSelected
+                    onOptionsChange={onOptionsChange}
+                />
+            );
+            openDropdown();
+            apply();
+            expect(onOptionsChange).toHaveBeenCalledWith(options);
+        });
+
+        it('removes only the option that the user clicks', () => {
+            const onOptionsChange = jest.fn();
+            render(
+                <MultiSelectDropdown
+                    options={options}
+                    defaultAllSelected
+                    onOptionsChange={onOptionsChange}
+                />
+            );
+            openDropdown();
+            fireEvent.click(screen.getByText('Option 2'));
+            apply();
+            const [first, , third] = Array.from(options);
+            expect(onOptionsChange).toHaveBeenCalledWith(
+                new Set([first, third])
+            );
+        });
     });
 });

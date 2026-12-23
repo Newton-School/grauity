@@ -29,3 +29,24 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+export const Neutral = Template.bind({});
+
+Neutral.args = {
+    ...defaultArgs,
+    variant: 'neutral',
+};
+
+export const Clickable = Template.bind({});
+
+Clickable.args = {
+    ...defaultArgs,
+    onClick: () => {},
+};
+
+export const Dismissible = Template.bind({});
+
+Dismissible.args = {
+    ...defaultArgs,
+    onDismiss: () => {},
+};

@@ -68,12 +68,7 @@ describe('Checkbox', () => {
         });
     });
     it('should make checkbox checked when clicked', async () => {
-        render(
-            <TestCheckbox
-                name="checkbox"
-                label="checkbox button"
-            />
-        );
+        render(<TestCheckbox name="checkbox" label="checkbox button" />);
         const checkbox = screen.getByRole('checkbox');
         fireEvent.click(checkbox);
         await waitFor(() => {
@@ -83,9 +78,7 @@ describe('Checkbox', () => {
 
     // Checked
     it('should be checked if force-set externally', () => {
-        render(
-            <Checkbox name="checkbox" label="checkbox button" isChecked />
-        );
+        render(<Checkbox name="checkbox" label="checkbox button" isChecked />);
         const checkbox = screen.getByRole('checkbox');
         expect(checkbox).toBeChecked();
     });
@@ -97,9 +90,7 @@ describe('Checkbox', () => {
 
     // Disabled
     it('should disable the checkbox button when isDisabled is true', () => {
-        render(
-            <Checkbox name="checkbox" label="checkbox button" isDisabled />
-        );
+        render(<Checkbox name="checkbox" label="checkbox button" isDisabled />);
         const checkbox = screen.getByRole('checkbox');
         expect(checkbox).toBeDisabled();
     });
@@ -112,13 +103,37 @@ describe('Checkbox', () => {
     // Indeterminate
     it('should be indeterminate if set externally', () => {
         render(
-            <Checkbox
-                name="checkbox"
-                label="checkbox button"
-                isIndeterminate
-            />
+            <Checkbox name="checkbox" label="checkbox button" isIndeterminate />
         );
         const checkbox = screen.getByRole('checkbox');
         expect(checkbox).toBePartiallyChecked();
+    });
+
+    it('should link the messages and the required state to the checkbox', () => {
+        render(
+            <Checkbox
+                name="checkbox"
+                label="checkbox button"
+                helpMessage="Help message"
+                errorMessage="Error message"
+                isRequired
+            />
+        );
+        const checkbox = screen.getByRole('checkbox', {
+            name: 'checkbox button',
+        });
+        expect(checkbox).toHaveAccessibleDescription(
+            'Help message Error message'
+        );
+        expect(checkbox).toHaveAttribute('aria-invalid', 'true');
+        expect(checkbox).toHaveAttribute('aria-required', 'true');
+    });
+    it('should have no dangling aria references without label and messages', () => {
+        render(<Checkbox name="checkbox" />);
+        const checkbox = screen.getByRole('checkbox');
+        expect(checkbox).not.toHaveAttribute('aria-labelledby');
+        expect(checkbox).not.toHaveAttribute('aria-describedby');
+        expect(checkbox).not.toHaveAttribute('aria-invalid');
+        expect(checkbox).not.toHaveAttribute('aria-required');
     });
 });

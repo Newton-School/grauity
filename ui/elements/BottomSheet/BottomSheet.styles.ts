@@ -8,6 +8,7 @@ import { StyledBottomSheetContentProps, StyledBottomSheetProps } from './types';
 export const StyledBottomSheet = styled(m.div)<StyledBottomSheetProps>`
     width: 100vw;
     height: ${({ $height }) => $height};
+    max-height: 100vh;
     background: var(--bg-subtle-primary-default, #ffffff);
     border-top-left-radius: var(--spacing-8px, 8px);
     border-top-right-radius: var(--spacing-8px, 8px);
@@ -32,11 +33,20 @@ export const StyledBottomSheet = styled(m.div)<StyledBottomSheetProps>`
                 height: 100dvh;
             }
         `};
+
+    ${({ $isColumn }) =>
+        $isColumn &&
+        css`
+            display: flex;
+            flex-direction: column;
+            font-family: var(--font-family, 'Mona Sans');
+        `};
 `;
 
 export const StyledDragHandleContainer = styled.div<StyledDivProps>`
     width: 100%;
     height: ${DRAG_HANDLE_HEIGHT}px;
+    flex-shrink: 0;
     display: flex;
     justify-content: center;
     align-items: center;

@@ -5,6 +5,7 @@ import { StyledDivProps } from '../../../common/types';
 import { ButtonIconPositions } from '../Button/types';
 
 export type ChipVariants =
+    | 'neutral'
     | 'brand'
     | 'success'
     | 'error'
@@ -107,6 +108,10 @@ export interface ChipProps {
      * @default ''
      */
     className?: string;
+
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+
+    onDismiss?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export interface StyledChip extends StyledDivProps {
@@ -118,8 +123,13 @@ export interface StyledChip extends StyledDivProps {
     $borderColor?: string | null;
     $rounded?: boolean;
     $iconPosition?: ButtonIconPositions;
+    $isInteractive?: boolean;
 }
 
 export interface StyledChipTextProps {
+    $iconPosition?: ButtonIconPositions;
+}
+
+export interface StyledChipDismissProps {
     $iconPosition?: ButtonIconPositions;
 }

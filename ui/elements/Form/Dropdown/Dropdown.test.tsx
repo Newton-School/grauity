@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 
 import { BaseItemOptionProps, BaseItemType } from '../../DropdownMenu';
+import Modal from '../../Modal';
 import Dropdown from './Dropdown';
 import { DropdownProps } from './types';
 
@@ -365,5 +367,184 @@ describe('Dropdown', () => {
         // Should not show the dropdown menu
         fireEvent.click(screen.getByText('Custom Trigger'));
         expect(screen.queryByText('Item 0')).not.toBeInTheDocument();
+    });
+
+    describe('Trigger', () => {
+        it('links the label, the value and the messages', () => {
+            const items = getDummyOptions(3);
+            render(
+                <Dropdown
+                    {...defaultProps}
+                    items={items}
+                    value={items[1]}
+                    showSelectedValueOnTrigger
+                    label="Category"
+                    helpMessage="Pick one"
+                    errorMessage="Required"
+                />
+            );
+            const trigger = screen.getByRole('button', {
+                name: 'Category Item 1',
+            });
+            expect(screen.getByLabelText('Category')).toBe(trigger);
+            expect(trigger).toHaveAccessibleDescription('Pick one Required');
+            expect(trigger).toHaveAttribute('aria-invalid', 'true');
+        });
+
+        it('takes its name from ariaLabel or from the value', () => {
+            const { rerender } = render(<Dropdown {...defaultProps} />);
+            const trigger = screen.getByRole('button', { name: 'Select' });
+            expect(trigger).not.toHaveAttribute('aria-describedby');
+            expect(trigger).not.toHaveAttribute('aria-invalid');
+            rerender(<Dropdown {...defaultProps} ariaLabel="Category" />);
+            expect(trigger).toHaveAccessibleName('Category');
+            expect(trigger).toHaveAccessibleDescription('Select');
+        });
+
+        it('tells the open state and the list that it controls', () => {
+            render(<Dropdown {...defaultProps} items={getDummyOptions(2)} />);
+            const trigger = screen.getByRole('button');
+            expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+            expect(trigger).toHaveAttribute('aria-expanded', 'false');
+            expect(trigger).not.toHaveAttribute('aria-controls');
+            fireEvent.click(trigger);
+            expect(trigger).toHaveAttribute('aria-expanded', 'true');
+            expect(trigger).toHaveAttribute(
+                'aria-controls',
+                screen.getByRole('listbox').id
+            );
+        });
+
+        it('uses medium for a missing or an unknown size', () => {
+            const { rerender } = render(<Dropdown {...defaultProps} />);
+            const trigger = screen.getByRole('button');
+            const mediumClass = trigger.className;
+            rerender(<Dropdown {...defaultProps} size="large" />);
+            expect(trigger.className).not.toBe(mediumClass);
+            rerender(<Dropdown {...defaultProps} size={'sm' as any} />);
+            expect(trigger.className).toBe(mediumClass);
+        });
+
+        it('puts triggerClassName on the field and className on the menu', () => {
+            const { container } = render(
+                <Dropdown
+                    {...defaultProps}
+                    items={getDummyOptions(1)}
+                    className="menu"
+                    triggerClassName="field"
+                />
+            );
+            expect(container.firstChild).toHaveClass('field');
+            fireEvent.click(screen.getByRole('button'));
+            expect(screen.getByRole('menu')).toHaveClass('menu');
+            expect(container.querySelector('.menu')).toBeNull();
+        });
+
+        it('renders on the server', () => {
+            expect(
+                renderToString(<Dropdown {...defaultProps} label="Category" />)
+            ).toContain('Category');
+        });
+    });
+
+    describe('Close', () => {
+        const openMenu = (props: Partial<DropdownProps> = {}) => {
+            const items = getDummyOptions(3);
+            const onChange = jest.fn();
+            const onClose = jest.fn();
+            render(
+                <Dropdown
+                    {...defaultProps}
+                    items={items}
+                    onChange={onChange}
+                    onClose={onClose}
+                    {...props}
+                />
+            );
+            const trigger = screen.getByRole('button');
+            fireEvent.click(trigger);
+            return { items, onChange, onClose, trigger };
+        };
+
+        it('closes on Escape and applies nothing', () => {
+            const { onChange, onClose, trigger } = openMenu({ multiple: true });
+            const [first] = screen.getAllByRole('option');
+            fireEvent.click(first);
+            fireEvent.keyDown(first, { key: 'Escape' });
+            expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onClose).toHaveBeenCalledTimes(1);
+            expect(onClose).toHaveBeenCalledWith([]);
+            expect(trigger).toHaveFocus();
+        });
+
+        it('keeps the applied value on Escape in single mode', () => {
+            const items = getDummyOptions(3);
+            const { onChange, onClose } = openMenu({
+                items,
+                value: items[2],
+                showActionButtons: true,
+            });
+            const [first] = screen.getAllByRole('option');
+            fireEvent.click(first);
+            fireEvent.keyDown(first, { key: 'Escape' });
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onClose).toHaveBeenCalledWith(items[2]);
+        });
+
+        it('closes on Tab and gives the focus to the trigger', () => {
+            const { onChange, onClose, trigger } = openMenu();
+            const [first] = screen.getAllByRole('option');
+            expect(first).toHaveFocus();
+            expect(fireEvent.keyDown(first, { key: 'Tab' })).toBe(true);
+            expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+            expect(trigger).toHaveFocus();
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
+
+        it('applies a multiple selection on Tab and gives it to onClose', () => {
+            const { items, onChange, onClose } = openMenu({ multiple: true });
+            const [first] = screen.getAllByRole('option');
+            fireEvent.click(first);
+            fireEvent.keyDown(first, { key: 'Tab' });
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(onChange).toHaveBeenCalledWith([items[0]]);
+            expect(onClose).toHaveBeenCalledWith([items[0]]);
+        });
+
+        it('gives the focus back to a custom trigger', () => {
+            const { trigger } = openMenu({
+                trigger: <button type="button">Open</button>,
+            });
+            const [first] = screen.getAllByRole('option');
+            fireEvent.keyDown(first, { key: 'Escape' });
+            expect(trigger).toHaveFocus();
+        });
+
+        it('closes only the dropdown when it is in a modal', () => {
+            const onModalClose = jest.fn();
+            render(
+                <Modal isOpen hideOnClickAway onHide={onModalClose}>
+                    <Dropdown
+                        {...defaultProps}
+                        placeholder="Pick"
+                        items={getDummyOptions(2)}
+                    />
+                </Modal>
+            );
+            fireEvent.click(screen.getByRole('button', { name: 'Pick' }));
+            const [first] = screen.getAllByRole('option');
+            fireEvent.keyDown(first, { key: 'Escape' });
+            expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+            expect(onModalClose).not.toHaveBeenCalled();
+            act(() => {
+                fireEvent.keyDown(
+                    screen.getByRole('button', { name: 'Pick' }),
+                    { key: 'Escape' }
+                );
+            });
+            expect(onModalClose).toHaveBeenCalledTimes(1);
+        });
     });
 });

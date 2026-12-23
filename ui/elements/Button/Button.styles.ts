@@ -32,15 +32,29 @@ export const StyledButton = styled.button<StyledButtonComponentProps>`
             --alignment-padding: var(--spacing-8px, 8px);
         `}
 
-    ${({ $variant, $color }) =>
-        $variant && getButtonStyles({ variant: $variant, color: $color })}
+    ${({ $variant, $color, $isInert }) =>
+        $variant &&
+        getButtonStyles({
+            variant: $variant,
+            color: $color,
+            isInert: $isInert,
+        })}
 
-    ${({ $showAnimationOnClick }) =>
+    ${({ $showAnimationOnClick, $isInert }) =>
         $showAnimationOnClick &&
+        !$isInert &&
         css`
             &:active:not([disabled]) {
-                transform: scale(0.95);
+                transform: scale(var(--motion-press-scale, 0.97));
             }
+        `}
+
+    ${({ as, href, $isInert }) =>
+        (as || href) &&
+        css`
+            box-sizing: border-box;
+            text-decoration: none;
+            ${$isInert && 'cursor: not-allowed;'}
         `}
 
     &:disabled {
@@ -90,7 +104,11 @@ export const StyledButton = styled.button<StyledButtonComponentProps>`
             flex-direction: row-reverse;
         `}
 
-    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border 0.2s ease-in-out, outline 0.2s ease-in-out, transform 0.2s ease-in-out;
+    transition: background-color var(--motion-control-hover, 100ms ease),
+        color var(--motion-control-hover, 100ms ease),
+        border-color var(--motion-control-hover, 100ms ease),
+        outline 0.2s ease-in-out,
+        transform var(--motion-control-press, 150ms ease-out);
 `;
 
 export const StyledButtonContent = styled.div<ButtonContentProps>`

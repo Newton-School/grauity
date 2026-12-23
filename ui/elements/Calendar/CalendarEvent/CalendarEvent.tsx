@@ -50,7 +50,12 @@ const CalendarEvent = forwardRef<HTMLDivElement, CalendarEventProps>(
                 }
                 tabIndex={0}
                 onClick={onClick}
-                onKeyDown={(e) => e.key === 'Enter' && onClick()}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onClick();
+                    }
+                }}
                 aria-label={`Event - ${title} - ${getDateStringInDDMMMYYYHHmmFormat(
                     start
                 )} to ${getDateStringInDDMMMYYYHHmmFormat(end)}`}
@@ -65,11 +70,11 @@ const CalendarEvent = forwardRef<HTMLDivElement, CalendarEventProps>(
                                 size="small"
                                 backgroundColor={
                                     chipBackgroundColor ||
-                                    'var(--color-brand-600, #005ED1);'
+                                    'var(--brand-600, #005ED1);'
                                 }
                                 textColor={
                                     chipTextColor ||
-                                    'var(--text-emphasis-invert-primary-default, #ffffff);'
+                                    'var(--text-emphasis-white-default, #ffffff)'
                                 }
                             >
                                 {chipContent}

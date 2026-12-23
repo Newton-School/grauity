@@ -44,3 +44,12 @@ WithErrorMessage.args = {
     isRequired: true,
     errorMessage: 'This field is required',
 };
+
+export const AutoResize = Template.bind({});
+AutoResize.args = {
+    ...Default.args,
+    errorMessage: '',
+    rows: 2,
+    isAutoResize: true,
+    maxRows: 6,
+};

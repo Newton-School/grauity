@@ -22,6 +22,16 @@ export const StyledTypography = styled.p.attrs((props: any) => ({
         $textTransform && `text-transform: ${$textTransform};`}
     ${({ $fontSize }) => $fontSize && `font-size: ${$fontSize};`}
     ${({ $color }) => $color && `color: ${$color};`};
+
+    ${({ $lines }) =>
+        $lines > 0 &&
+        css`
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: ${$lines};
+            overflow: hidden;
+            overflow-wrap: anywhere;
+        `}
 `;
 
 export default StyledTypography;

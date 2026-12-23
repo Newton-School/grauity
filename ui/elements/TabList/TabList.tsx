@@ -1,8 +1,16 @@
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 
+import { TabProps } from '../Tab/types';
 import { TAB_LIST_VARIANT_ENUM } from './constants';
 import { StyledTabList, StyledTabListIndicator } from './index.styles';
 import { TabListProps } from './types';
+
+const getTabElements = (container: HTMLElement | null) =>
+    Array.from(container?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);
+
+const isTabElementDisabled = (tab: HTMLElement) =>
+    tab.hasAttribute('disabled') ||
+    tab.getAttribute('aria-disabled') === 'true';
 
 function TabList(props: TabListProps) {
     const {
@@ -17,41 +25,70 @@ function TabList(props: TabListProps) {
 
     const containerRef = useRef<HTMLDivElement>(null);
     const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
+    const [isOverflowing, setIsOverflowing] = useState(false);
     const [focusedIndex, setFocusedIndex] = useState(-1);
-    const [hasEntered, setHasEntered] = useState(false);
 
     const tabs = React.Children.toArray(children);
 
-    const focusTab = (index: number) => {
-        const container = containerRef.current;
-        if (container) {
-            const tabElements = container.querySelectorAll('[role="tab"]');
-            const tab = tabElements[index] as HTMLElement;
-            if (tab) {
-                tab.focus();
-            }
-        }
+    const isEnabled = (index: number) => {
+        const tab = tabs[index];
+        return React.isValidElement<TabProps>(tab) && !tab.props.disabled;
     };
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-        const count = tabs.length;
-        if (count === 0) {
-            return;
+    const getTabStop = () => {
+        if (isEnabled(focusedIndex)) {
+            return focusedIndex;
         }
-        const indexToUse = focusedIndex === -1 ? activeIndex : focusedIndex;
-        if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            const nextIndex = (indexToUse + 1) % count;
-            setFocusedIndex(nextIndex);
-            focusTab(nextIndex);
-        } else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            const prevIndex = (indexToUse - 1 + count) % count;
-            setFocusedIndex(prevIndex);
-            focusTab(prevIndex);
-        } else if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            onChange(indexToUse);
+        if (isEnabled(activeIndex)) {
+            return activeIndex;
+        }
+        return tabs.findIndex((_, index) => isEnabled(index));
+    };
+
+    const tabStop = getTabStop();
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        const tabElements = getTabElements(containerRef.current);
+        const activeElementIndex = tabElements.findIndex(
+            (tab) => tab === document.activeElement
+        );
+        const currentIndex =
+            activeElementIndex === -1 ? tabStop : activeElementIndex;
+
+        const focusFrom = (start: number, step: number) => {
+            const count = tabElements.length;
+            for (let i = 0; i < count; i += 1) {
+                const index = (start + i * step + count * count) % count;
+                if (!isTabElementDisabled(tabElements[index])) {
+                    tabElements[index].focus();
+                    return;
+                }
+            }
+        };
+
+        switch (e.key) {
+            case 'ArrowRight':
+                e.preventDefault();
+                focusFrom(currentIndex + 1, 1);
+                break;
+            case 'ArrowLeft':
+                e.preventDefault();
+                focusFrom(currentIndex - 1, -1);
+                break;
+            case 'Home':
+                e.preventDefault();
+                focusFrom(0, 1);
+                break;
+            case 'End':
+                e.preventDefault();
+                focusFrom(tabElements.length - 1, -1);
+                break;
+            case ' ':
+            case 'Enter':
+                e.preventDefault();
+                tabElements[currentIndex]?.click();
+                break;
+            default:
         }
     };
 
@@ -61,33 +98,63 @@ function TabList(props: TabListProps) {
 
     useEffect(() => {
         const container = containerRef.current;
-        if (container) {
-            const activeTab = container.querySelectorAll('[role="tab"]')[
-                activeIndex
-            ] as HTMLElement;
-            if (activeTab) {
-                setIndicatorStyle({
-                    left: activeTab.offsetLeft,
-                    width: activeTab.offsetWidth,
-                });
-            }
+        if (!container) {
+            return undefined;
         }
-    }, [activeIndex, children]);
+        const tabElements = getTabElements(container);
 
-    const handleFocus = () => {
-        if (!hasEntered) {
-            setFocusedIndex(activeIndex);
-            setHasEntered(true);
+        const measure = () => {
+            const activeTab = tabElements[activeIndex];
+            if (activeTab) {
+                const { offsetLeft: left, offsetWidth: width } = activeTab;
+                setIndicatorStyle((previous) =>
+                    previous.left === left && previous.width === width
+                        ? previous
+                        : { left, width }
+                );
+            }
+            setIsOverflowing(container.scrollWidth > container.clientWidth);
+        };
+
+        measure();
+
+        if (typeof ResizeObserver === 'undefined') {
+            return undefined;
+        }
+        const observer = new ResizeObserver(measure);
+        [container, ...tabElements].forEach((element) =>
+            observer.observe(element)
+        );
+        return () => observer.disconnect();
+    }, [activeIndex, children, size, variant]);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        const activeTab = getTabElements(container)[activeIndex];
+        if (!isOverflowing || !activeTab) {
+            return;
+        }
+        const start = activeTab.offsetLeft;
+        const end = start + activeTab.offsetWidth;
+        if (start < container.scrollLeft) {
+            container.scrollLeft = start;
+        } else if (end > container.scrollLeft + container.clientWidth) {
+            container.scrollLeft = end - container.clientWidth;
+        }
+    }, [activeIndex, isOverflowing]);
+
+    const handleFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+        const index = getTabElements(containerRef.current).findIndex((tab) =>
+            tab.contains(e.target)
+        );
+        if (index !== -1) {
+            setFocusedIndex(index);
         }
     };
 
     const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-        const next = e.relatedTarget;
-        const container = containerRef.current;
-
-        if (!container || next == null || !container.contains(next)) {
+        if (!containerRef.current?.contains(e.relatedTarget)) {
             setFocusedIndex(-1);
-            setHasEntered(false);
         }
     };
 
@@ -99,27 +166,23 @@ function TabList(props: TabListProps) {
             onKeyDown={handleKeyDown}
             aria-label={ariaLabel}
             $variant={variant}
+            $isOverflowing={isOverflowing}
             onFocus={handleFocus}
             onBlur={handleBlur}
         >
             {tabs.map((child, index) => {
-                if (React.isValidElement(child)) {
-                    return React.cloneElement(
-                        child as React.ReactElement<any>,
-                        {
-                            ...child.props,
-                            variant,
-                            size,
-                            isActive: index === activeIndex,
-                            onClick: () => onChange(index),
-                            tabIndex: (() => {
-                                if (focusedIndex >= 0) {
-                                    return index === focusedIndex ? 0 : -1;
-                                }
-                                return index === activeIndex ? 0 : -1;
-                            })(),
-                        }
-                    );
+                if (React.isValidElement<TabProps>(child)) {
+                    return React.cloneElement(child, {
+                        ...child.props,
+                        variant,
+                        size,
+                        isActive: index === activeIndex,
+                        onClick: () => {
+                            child.props.onClick?.();
+                            onChange(index);
+                        },
+                        tabIndex: index === tabStop ? 0 : -1,
+                    });
                 }
                 return <React.Fragment key={index}>{child}</React.Fragment>;
             })}

@@ -11,7 +11,7 @@ interface StyledIconProps {
     $color: string;
 }
 
-interface IconProps {
+interface IconProps extends React.HTMLAttributes<HTMLElement> {
     /**
      * Icon can have the aria hidden attribute
      * */

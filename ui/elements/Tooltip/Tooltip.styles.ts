@@ -10,7 +10,7 @@ export const StyledTooltipWrapper = styled.div<StyledTooltipProps>`
     display: flex;
     padding: ${({ $padding }) => $padding || '12px'};
     border-radius: 8px;
-    box-shadow: 0px 1px 4px 0px rgba(51, 51, 51, 0.12);
+    box-shadow: var(--elevation-raised, 0px 1px 4px 0px rgba(51, 51, 51, 0.12));
     ${({ $color }) =>
         $color &&
         css`

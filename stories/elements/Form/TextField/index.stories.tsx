@@ -71,7 +71,9 @@ WithRightAdornment.args = {
             <>
                 @gmail.com
                 <NSIcon name="check-circle" color="currentColor" />
-                <NSButton size="small" variant="primary" color="brand">Save</NSButton>
+                <NSButton size="small" variant="primary" color="brand">
+                    Save
+                </NSButton>
             </>
         ),
     },
@@ -91,8 +93,18 @@ WithLeftAndRightAdornment.args = {
             <>
                 @gmail.com
                 <NSIcon name="check-circle" color="currentColor" />
-                <NSButton size="small" variant="primary" color="brand">Save</NSButton>
+                <NSButton size="small" variant="primary" color="brand">
+                    Save
+                </NSButton>
             </>
         ),
     },
+};
+
+export const WithEnforcedMaxLength = Template.bind({});
+WithEnforcedMaxLength.args = {
+    ...Default.args,
+    errorMessage: '',
+    maxLength: 10,
+    shouldEnforceMaxLength: true,
 };

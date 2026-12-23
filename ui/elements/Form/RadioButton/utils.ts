@@ -16,7 +16,8 @@ export const getRadioButtonStyles = (color: RadioButtonColors = 'brand') => {
         &:checked {
             border-color: var(--border-emphasis-${color}-default);
             background: var(--bg-subtle-primary-default, #fff);
-            transition: border-color 150ms ease, background 150ms ease;
+            transition: border-color var(--motion-duration-150ms, 150ms) ease,
+                background var(--motion-duration-150ms, 150ms) ease;
             padding: 3px;
         }
 

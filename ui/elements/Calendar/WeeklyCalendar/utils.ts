@@ -10,7 +10,8 @@ export const getWeekOffsetByDate = (date: Date): number => {
         date.getDate()
     );
     const diff = required.getTime() - current.getTime();
-    return Math.floor(diff / (1000 * 60 * 60 * 24 * 7));
+    const days = Math.round(diff / (1000 * 60 * 60 * 24));
+    return Math.floor(days / 7);
 };
 
 export const calculateWeekOffsetFromDateAndInitialOffset = (

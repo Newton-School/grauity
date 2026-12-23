@@ -35,6 +35,30 @@ export const StyledTableDataCell = styled.td<StyledTableDataCellComponentProps>`
     ${({ $vAlign }) => $vAlign && `vertical-align: ${$vAlign};`}
 `;
 
+export const StyledTableEmptyCell = styled(StyledTableDataCell)`
+    && {
+        padding: var(--spacing-32px, 32px) var(--spacing-16px, 16px);
+        color: var(--text-emphasis-secondary-default, #5b6271);
+        font-size: var(--font-size-14px, 14px);
+        text-align: center;
+    }
+`;
+
+export const StyledTableScrollContainer = styled.div`
+    --table-sticky-top: calc(-1 * var(--spacing-1px, 1px));
+
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: auto;
+    padding: var(--spacing-1px, 1px);
+    border-radius: var(--corner-radius-10px, 10px);
+
+    &:focus-visible {
+        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+    }
+`;
+
 export const StyledTableHeadingCell = styled.th<StyledTableHeadingCellComponentProps>`
     color: var(--text-emphasis-secondary-default, #5b6271);
     font-size: var(--font-size-12px, 12px);
@@ -101,6 +125,21 @@ export const StyledTable = styled.table<StyledTableComponentProps>`
         border-bottom: var(--spacing-1px, 1px) solid
             var(--border-subtle-primary-default, #e1e5ea);
     }
+
+    ${({ $hasStickyHeader }) =>
+        $hasStickyHeader &&
+        css`
+            overflow: visible;
+            overflow: clip;
+
+            thead ${StyledTableHeadingCell} {
+                position: sticky;
+                top: var(--table-sticky-top, 0);
+                z-index: 1;
+                background: inherit;
+                box-shadow: inset 0 -1px 0 var(--border-subtle-primary-default, #e1e5ea);
+            }
+        `}
 
     ${({ $borderAround }) =>
         $borderAround === false &&

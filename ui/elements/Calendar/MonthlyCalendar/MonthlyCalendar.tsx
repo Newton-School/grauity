@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
-import { getMonthLabel } from '../utils';
+import { addMonths, getMonthLabel } from '../utils';
 import { DAYS_IN_WEEK } from './constants';
 import GridHeaderRow from './GridHeaderRow';
 import Loading from './Loading';
@@ -17,7 +17,7 @@ import { getMonthOffsetByDate } from './utils';
 
 function MonthlyCalendar<T>(props: MonthlyCalendarProps<T>) {
     const {
-        date = new Date(),
+        date: dateProp,
         onDateChange = () => {},
         loading = false,
         eventRenderer,
@@ -28,13 +28,13 @@ function MonthlyCalendar<T>(props: MonthlyCalendarProps<T>) {
         onPopOverClose = () => {},
         className = '',
     } = props;
+    const [initialDate] = useState(() => new Date());
+    const date = dateProp === undefined ? initialDate : dateProp;
     const [currentDate, setCurrentDate] = useState(date);
     const monthOffset = getMonthOffsetByDate(currentDate);
 
     const setMonthOffset = (offset: number) => {
-        const newDate = new Date();
-        newDate.setMonth(newDate.getMonth() + offset);
-        setCurrentDate(newDate);
+        setCurrentDate(addMonths(new Date(), offset));
     };
 
     const currentMonth = new Date().getMonth() + monthOffset;
@@ -83,6 +83,11 @@ function MonthlyCalendar<T>(props: MonthlyCalendarProps<T>) {
         }
     }, [date]);
 
+    const sortedEvents = useMemo(
+        () => [...events].sort((a, b) => a.start.getTime() - b.start.getTime()),
+        [events]
+    );
+
     const rows = datesInGrid.length / DAYS_IN_WEEK;
 
     return (
@@ -112,10 +117,7 @@ function MonthlyCalendar<T>(props: MonthlyCalendarProps<T>) {
                             <MonthlyCalendarGridItem
                                 monthOffset={monthOffset}
                                 cellDate={item}
-                                events={events.sort(
-                                    (a, b) =>
-                                        a.start.getTime() - b.start.getTime()
-                                )}
+                                events={sortedEvents}
                                 eventRenderer={eventRenderer}
                                 renderDayItem={renderDayItem}
                                 key={item.valueOf()}

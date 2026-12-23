@@ -1,12 +1,7 @@
-import { keyframes, styled } from 'styled-components';
+import { styled } from 'styled-components';
 
+import { media, shimmer } from '../../foundations';
 import { StyledPlaceholderProps } from './types';
-
-const loading = keyframes`  
-    100% {
-        transform: translateX(100%);
-    }
-`;
 
 export const StyledPlaceholder = styled.div<StyledPlaceholderProps>`
     box-sizing: border-box;
@@ -40,6 +35,10 @@ export const StyledPlaceholder = styled.div<StyledPlaceholderProps>`
             rgba(210, 210, 210, 0.2),
             transparent
         );
-        animation: ${loading} 0.8s infinite;
+        animation: ${shimmer} 0.8s infinite;
+
+        ${media.reducedMotion} {
+            animation: none;
+        }
     }
 `;

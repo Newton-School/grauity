@@ -92,6 +92,12 @@ export interface ComboboxTriggerProps {
     shouldDismissOnBackspace?: boolean;
 }
 
+export interface ComboboxMenuLayout {
+    position: { top?: number; bottom?: number; left: number };
+    maxHeight: number;
+    style: React.CSSProperties;
+}
+
 export interface ComboboxTriggerInternalProps extends ComboboxTriggerProps {
     onTriggerClick?: () => void;
     selectedItems?: BaseItemOptionProps | BaseItemOptionProps[];
@@ -101,13 +107,16 @@ export interface ComboboxTriggerInternalProps extends ComboboxTriggerProps {
     inputRef?: React.MutableRefObject<HTMLInputElement>;
     inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
     isOpen?: boolean;
-    dropdownMenuId?: string;
+    listboxId?: string;
     multiple?: boolean;
 }
 
 export interface ComboboxProps
     extends ComboboxTriggerProps,
-        Omit<DropdownMenuProps, 'searchable' | 'onSearchInputChange'> {
+        Omit<
+            DropdownMenuProps,
+            'searchable' | 'onSearchInputChange' | 'onEscape' | 'onTabOut'
+        > {
     menuProps?: {
         /**
          * The width of the dropdown menu.

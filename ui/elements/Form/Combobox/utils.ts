@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { DROPDOWN_MENU_MAX_HEIGHT } from '../../DropdownMenu/constants';
+import { ComboboxMenuLayout } from './types';
 
 /**
  * Calculates the layout: position, height and other styles for a Combobox menu (DropdownMenu)
@@ -13,9 +14,8 @@ import { DROPDOWN_MENU_MAX_HEIGHT } from '../../DropdownMenu/constants';
 export function calculateDropdownMenuLayoutForCombobox(
     triggerRef: React.RefObject<HTMLButtonElement | HTMLDivElement>,
     maximumMenuHeight: number = DROPDOWN_MENU_MAX_HEIGHT
-) {
+): ComboboxMenuLayout {
     const triggerRect = triggerRef.current?.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
 
     if (!triggerRect) {
         return {
@@ -25,6 +25,7 @@ export function calculateDropdownMenuLayoutForCombobox(
         };
     }
 
+    const windowHeight = window.innerHeight;
     const spaceBelow = windowHeight - triggerRect.bottom;
     const spaceAbove = triggerRect.top;
 

@@ -43,3 +43,9 @@ export const DEFAULT_ALERT_VARIANT_ICON_MAPPING: Record<
     [ALERT_VARIANTS_ENUM.ERROR]: 'exclamation-circle',
     [ALERT_VARIANTS_ENUM.DEFAULT]: 'info-circle',
 };
+
+export const ALERT_ALIGN_ITEMS_MAPPING = {
+    start: 'flex-start',
+    center: 'center',
+    end: 'flex-end',
+};

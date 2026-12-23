@@ -1,10 +1,7 @@
 import { m } from 'framer-motion';
 import { css, styled } from 'styled-components';
 
-import {
-    ANIMATION_DURATION_IN_MILLISECONDS,
-    DROPDOWN_MENU_MAX_HEIGHT,
-} from './constants';
+import { DROPDOWN_MENU_MAX_HEIGHT } from './constants';
 import {
     StyledDropdownMenuOptionDescriptionProps,
     StyledDropdownMenuProps,
@@ -20,7 +17,7 @@ export const StyledDropdownMenu = styled(m.div)<StyledDropdownMenuProps>`
     font-family: var(--font-family);
     flex-direction: column;
     align-items: flex-start;
-    border-radius: var(--corner-radius-cr-4, 8px);
+    border-radius: var(--corner-radius-8px, 8px);
     border: 1px solid var(--border-subtle-primary-default, #e1e5ea);
     background: var(--bg-subtle-primary-default, #fff);
     overflow: hidden;
@@ -81,10 +78,10 @@ export const StyledDropdownOptionsContainer = styled.div`
 
 export const StyledDropdownMenuSearchBox = styled.div`
     display: flex;
-    padding: var(--spacing-sp-5, 8px) 0px var(--spacing-sp-3, 4px) 0px;
+    padding: var(--spacing-8px, 8px) 0px var(--spacing-4px, 4px) 0px;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--spacing-sp-5, 8px);
+    gap: var(--spacing-8px, 8px);
     align-self: stretch;
     position: sticky;
     top: 0;
@@ -140,8 +137,7 @@ export const StyledDropdownMenuOption = styled.button`
     border: none;
     background: none;
     border-radius: 4px;
-    transition: outline ${ANIMATION_DURATION_IN_MILLISECONDS}ms ease-out;
-    transition: background ${ANIMATION_DURATION_IN_MILLISECONDS}ms ease-out;
+    transition: background var(--motion-duration-200ms, 200ms) ease-out;
 
     ${({ disabled }) =>
         disabled &&

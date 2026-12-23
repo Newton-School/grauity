@@ -9,6 +9,8 @@ import React, {
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
+import { useFieldMessages } from '../useFieldMessages';
+import { getDomProps } from '../utils';
 import {
     StyledTextFieldContainer,
     StyledTextFieldInput,
@@ -20,6 +22,7 @@ import { TextFieldProps } from './types';
 
 const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
     const {
+        id: inputId,
         name,
         value = '',
         label,
@@ -30,6 +33,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
         helpMessage,
         errorMessage,
         maxLength,
+        shouldEnforceMaxLength = false,
         isRequired = false,
         isDisabled = false,
         isReadOnly = false,
@@ -47,7 +51,17 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
         max,
         step,
         className,
+        'aria-describedby': describedBy,
+        ...rest
     } = props;
+
+    const fieldId = inputId ?? name;
+    const { helpMessageId, errorMessageId, ariaDescribedBy, ariaInvalid } =
+        useFieldMessages({
+            hasHelpMessage: !!helpMessage || !!maxLength,
+            hasErrorMessage: !!errorMessage,
+            describedBy,
+        });
 
     const inputContainerRef = useRef(null);
 
@@ -99,7 +113,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
         <StyledTextInputFieldContainer className={className}>
             {label && (
                 <Label
-                    name={name}
+                    name={fieldId}
                     isRequired={isRequired}
                     color={color === 'brand' ? 'primary' : color}
                 >
@@ -118,6 +132,10 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
                     </StyledTextFieldLeftAdornment>
                 )}
                 <StyledTextFieldInput
+                    aria-invalid={ariaInvalid}
+                    aria-required={isRequired || undefined}
+                    {...getDomProps(rest)}
+                    aria-describedby={ariaDescribedBy}
                     ref={ref}
                     type={type}
                     inputMode={inputMode}
@@ -125,8 +143,9 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
                     min={min}
                     max={max}
                     step={step}
-                    id={name}
+                    id={fieldId}
                     name={name}
+                    maxLength={shouldEnforceMaxLength ? maxLength : undefined}
                     placeholder={placeholder}
                     value={value}
                     readOnly={isReadOnly}
@@ -149,11 +168,17 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
                 )}
             </StyledTextFieldContainer>
 
-            <HelpMessage currentLength={value?.length} maxLength={maxLength}>
+            <HelpMessage
+                id={helpMessageId}
+                currentLength={value?.length}
+                maxLength={maxLength}
+            >
                 {helpMessage}
             </HelpMessage>
 
-            {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+            {errorMessage && (
+                <ErrorMessage id={errorMessageId}>{errorMessage}</ErrorMessage>
+            )}
         </StyledTextInputFieldContainer>
     );
 });

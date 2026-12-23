@@ -63,7 +63,7 @@ export interface CalendarEventProps {
 
     /**
      * Background color of the chip content.
-     * @default 'var(--color-brand-600)'
+     * @default 'var(--brand-600)'
      */
     chipBackgroundColor?: string;
 }

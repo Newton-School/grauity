@@ -1,2 +1,2 @@
 export { default } from './RangeInput';
-export type { RangeInputProps } from './types';
+export type { RangeInputMode, RangeInputProps, RangeInputValue } from './types';

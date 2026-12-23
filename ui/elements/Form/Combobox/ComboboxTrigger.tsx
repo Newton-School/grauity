@@ -3,6 +3,7 @@ import React, { forwardRef } from 'react';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
+import { useFieldMessages } from '../useFieldMessages';
 import {
     StyledComboboxTagsContainer,
     StyledComboboxTextInput,
@@ -34,11 +35,18 @@ const ComboboxTrigger = forwardRef<
         inputRef = null,
         inputProps = {},
         isOpen,
-        dropdownMenuId,
+        listboxId,
         multiple,
         tagProps = {},
         renderValue = null,
     } = props;
+
+    const { helpMessageId, errorMessageId, ariaDescribedBy, ariaInvalid } =
+        useFieldMessages({
+            hasHelpMessage: !!helpMessage,
+            hasErrorMessage: !!errorMessage,
+            describedBy: inputProps['aria-describedby'],
+        });
 
     const hasSelectedItems = Array.isArray(selectedItems)
         ? selectedItems.length > 0
@@ -69,7 +77,8 @@ const ComboboxTrigger = forwardRef<
                 $isFocused={isOpen}
                 role="combobox"
                 aria-expanded={isOpen}
-                aria-controls={dropdownMenuId}
+                aria-haspopup="listbox"
+                aria-controls={listboxId}
             >
                 <StyledComboboxTagsContainer>
                     <ComboboxTags
@@ -80,7 +89,10 @@ const ComboboxTrigger = forwardRef<
                         renderValue={renderValue}
                     />
                     <StyledComboboxTextInput
+                        aria-invalid={ariaInvalid}
+                        aria-required={isRequired || undefined}
                         {...inputProps}
+                        aria-describedby={ariaDescribedBy}
                         id={name}
                         value={inputText}
                         ref={inputRef}
@@ -100,8 +112,12 @@ const ComboboxTrigger = forwardRef<
                     />
                 </StyledComboboxTagsContainer>
             </StyledComboboxTrigger>
-            {helpMessage && <HelpMessage>{helpMessage}</HelpMessage>}
-            {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+            {helpMessage && (
+                <HelpMessage id={helpMessageId}>{helpMessage}</HelpMessage>
+            )}
+            {errorMessage && (
+                <ErrorMessage id={errorMessageId}>{errorMessage}</ErrorMessage>
+            )}
         </StyledComboboxTriggerContainer>
     );
 });

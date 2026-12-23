@@ -29,3 +29,17 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+const ControlledTemplate = (args: TabsProps) => {
+    const [activeTab, setActiveTab] = React.useState(1);
+
+    return (
+        <Tabs {...args} activeTab={activeTab} onTabFocusChange={setActiveTab} />
+    );
+};
+
+export const Controlled = ControlledTemplate.bind({});
+
+Controlled.args = {
+    ...defaultArgs,
+};

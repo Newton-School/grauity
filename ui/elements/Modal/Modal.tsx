@@ -8,9 +8,13 @@ import React, {
 } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
-import { useDisableBodyScroll, useKeyboardEvent } from '../../../hooks';
+import { useEscapeKey } from '../../../hooks';
 import { IconButton } from '../Button';
 import Overlay from '../Overlay';
+import {
+    MODAL_ANIMATION_DURATION_SECONDS,
+    MODAL_EXIT_ANIMATION_DURATION_SECONDS,
+} from './constants';
 import {
     StyledModal,
     StyledModalAction,
@@ -25,12 +29,13 @@ import {
     ModalActionProps,
     ModalBannerProps,
     ModalBodyProps,
+    ModalCloseReason,
     ModalContainerProps,
+    ModalDescriptionProps,
     ModalDividerProps,
     ModalMainProps,
     ModalProps,
     ModalTitleProps,
-    ModalDescriptionProps,
 } from './types';
 import { getModalAnimationProps, getShouldRender } from './utils';
 
@@ -160,31 +165,30 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
         shouldDisableScroll = true,
         overflow = 'visible',
         className,
+        closeOnEscape = hideOnClickAway,
+        onCloseWithReason,
+        isBodyScrollable = false,
+        ariaLabel,
     } = props;
 
     const modalRef = useRef<HTMLDivElement>(null);
 
-    const handleClose = () => {
+    const handleClose = (reason: ModalCloseReason) => {
         if (typeof onHide === 'function') {
             onHide();
         }
         if (typeof onClose === 'function') {
             onClose();
         }
+        onCloseWithReason?.(reason);
     };
 
     useImperativeHandle(ref, () => modalRef.current);
 
-    useDisableBodyScroll(isOpen);
-
-    useKeyboardEvent({
-        onKeyPress: () => {
-            if (hideOnClickAway) {
-                handleClose();
-            }
-        },
-        keyCodes: ['Escape'],
-        config: { shouldDetect: isOpen },
+    useEscapeKey(isOpen, () => {
+        if (closeOnEscape) {
+            handleClose('escape');
+        }
     });
 
     const id = useId();
@@ -212,7 +216,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                         shouldDisableScroll={shouldDisableScroll}
                         onOverlayClick={() => {
                             if (hideOnClickAway) {
-                                handleClose();
+                                handleClose('overlay');
                             }
                         }}
                         shouldTintOverlay
@@ -220,7 +224,12 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                         shouldCenterContent
                         data-testid="testid-modalwrapper"
                         className={className}
-                        animationDuration={0.3}
+                        animationDuration={MODAL_ANIMATION_DURATION_SECONDS}
+                        exitAnimationDuration={
+                            MODAL_EXIT_ANIMATION_DURATION_SECONDS
+                        }
+                        shouldTrapFocus
+                        shouldReturnFocus
                         shouldFocusOnFirstElement={shouldFocusOnFirstElement}
                     >
                         <StyledModal
@@ -237,18 +246,32 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                             $mobileBottomFullWidth={mobileBottomFullWidth}
                             $modalPadding={modalPadding}
                             $border={border}
-                            aria-labelledby={`modal-title-${id}`}
-                            aria-describedby={`modal-description-${id}`}
+                            aria-label={ariaLabel}
+                            aria-labelledby={
+                                title && !ariaLabel
+                                    ? `modal-title-${id}`
+                                    : undefined
+                            }
+                            aria-describedby={
+                                description
+                                    ? `modal-description-${id}`
+                                    : undefined
+                            }
                             aria-modal="true"
                             role="dialog"
                             data-testid="testid-modal"
                             {...motionProps}
                         >
-                            <StyledModalMain $overflow={overflow}>
+                            <StyledModalMain
+                                $overflow={overflow}
+                                $isBodyScrollable={isBodyScrollable}
+                            >
                                 {showCloseButton && (
                                     <StyledModalAction $justifyContent="end">
                                         <IconButton
-                                            onClick={handleClose}
+                                            onClick={() =>
+                                                handleClose('close-button')
+                                            }
                                             size="small"
                                             variant="tertiary"
                                             color="neutral"
@@ -282,6 +305,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                                 {body && (
                                     <StyledModalBody
                                         $modalBodyMargin={modalBodyMargin}
+                                        $isBodyScrollable={isBodyScrollable}
                                     >
                                         {body}
                                     </StyledModalBody>
@@ -290,6 +314,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                                 {children && (
                                     <StyledModalBody
                                         $modalBodyMargin={modalBodyMargin}
+                                        $isBodyScrollable={isBodyScrollable}
                                     >
                                         {children}
                                     </StyledModalBody>

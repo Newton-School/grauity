@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { getTabStops } from '../../DropdownMenu/utils';
+
 /**
  * Calculates the position for a dropdown menu based on the position of a trigger element.
  *
@@ -18,4 +20,10 @@ export function calculateDropdownMenuPosition(
         ),
         left: triggerRef.current?.getBoundingClientRect().left,
     };
+}
+
+export function focusDropdownTrigger(trigger: HTMLElement | null) {
+    if (trigger) {
+        (getTabStops(trigger)[0] ?? trigger).focus();
+    }
 }

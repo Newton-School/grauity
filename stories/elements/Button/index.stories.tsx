@@ -41,3 +41,19 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+export const Link = Template.bind({});
+
+Link.args = {
+    ...defaultArgs,
+    children: 'Open the site',
+    href: 'https://www.newtonschool.co',
+    target: '_blank',
+};
+
+export const Loading = Template.bind({});
+
+Loading.args = {
+    ...defaultArgs,
+    loading: true,
+};

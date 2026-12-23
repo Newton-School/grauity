@@ -1,6 +1,7 @@
 import { ChipSizes, ChipVariants } from './types';
 
 export enum CHIP_VARIANTS_ENUM {
+    NEUTRAL = 'neutral',
     BRAND = 'brand',
     SUCCESS = 'success',
     ERROR = 'error',
@@ -26,6 +27,11 @@ export enum CHIP_SIZES_ENUM {
 export const CHIP_VARIANT_STYLES_MAPPING: {
     [variant in ChipVariants]: { [cssSelector: string]: any };
 } = {
+    [CHIP_VARIANTS_ENUM.NEUTRAL]: {
+        background: 'var(--bg-subtle-tertiary-default, #edeff3)',
+        color: 'var(--text-emphasis-secondary-default, #5b6271)',
+        border: 'var(--border-subtle-primary-default, #e1e5ea)',
+    },
     [CHIP_VARIANTS_ENUM.BRAND]: {
         background: 'var(--bg-subtle-brand-default, #e5f1ff)',
         color: 'var(--text-emphasis-brand-default, #0673f9)',
@@ -94,6 +100,7 @@ export const CHIP_VARIANT_STYLES_MAPPING: {
 };
 
 export const CHIP_VARIANTS = [
+    CHIP_VARIANTS_ENUM.NEUTRAL,
     CHIP_VARIANTS_ENUM.BRAND,
     CHIP_VARIANTS_ENUM.SUCCESS,
     CHIP_VARIANTS_ENUM.ERROR,

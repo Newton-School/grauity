@@ -1,5 +1,19 @@
 export const cloneDate = (date: Date): Date => new Date(date.getTime());
 
+export const addMonths = (date: Date, amount: number): Date => {
+    const month = date.getMonth() + amount;
+    const lastDay = new Date(date.getFullYear(), month + 1, 0).getDate();
+    const newDate = cloneDate(date);
+    newDate.setMonth(month, Math.min(date.getDate(), lastDay));
+    return newDate;
+};
+
+export const addDays = (date: Date, amount: number): Date => {
+    const newDate = cloneDate(date);
+    newDate.setDate(newDate.getDate() + amount);
+    return newDate;
+};
+
 export const getCurrentWeek = (): Date[] => {
     const current = new Date();
     current.setHours(0, 0, 0, 0);

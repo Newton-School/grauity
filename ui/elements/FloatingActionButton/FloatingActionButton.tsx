@@ -12,9 +12,24 @@ const FloatingActionButton = (props: FloatingActionButtonProps) => {
         sideOffset = '10px',
         bottomOffset = '10px',
         className = '',
+        ariaLabel,
     } = props;
 
     const triggerRef = useRef<HTMLDivElement>(null);
+
+    const isOperable = !!ariaLabel || typeof children === 'string';
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const isActionKey = event.key === 'Enter' || event.key === ' ';
+        if (isActionKey && event.target === event.currentTarget) {
+            event.preventDefault();
+            onClick(triggerRef);
+        }
+    };
+
+    if (typeof document === 'undefined') {
+        return null;
+    }
 
     return ReactDOM.createPortal(
         <StyledFloatingButton
@@ -25,6 +40,12 @@ const FloatingActionButton = (props: FloatingActionButtonProps) => {
             $bottomOffset={bottomOffset}
             className={className}
             data-testid="floating-button"
+            {...(isOperable && {
+                role: 'button',
+                tabIndex: 0,
+                'aria-label': ariaLabel,
+                onKeyDown: handleKeyDown,
+            })}
         >
             {children}
         </StyledFloatingButton>,

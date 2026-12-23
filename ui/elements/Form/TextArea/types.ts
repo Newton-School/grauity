@@ -8,7 +8,16 @@ export type VARIANTS = `${VARIANTS_SIZES}`;
 
 export type TextAreaColors = TextFieldColors;
 
-export interface TextAreaProps {
+export interface TextAreaProps
+    extends Omit<
+        StyledTextAreaProps,
+        | 'ref'
+        | 'disabled'
+        | 'readOnly'
+        | 'required'
+        | 'defaultValue'
+        | 'children'
+    > {
     /**
      * The name of the input field. Required.
      */
@@ -69,6 +78,10 @@ export interface TextAreaProps {
      */
     onBlur?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
 
+    onKeyDown?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+
+    onFocus?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
+
     /**
      * The error message to display when the input field is invalid.
      */
@@ -102,11 +115,17 @@ export interface TextAreaProps {
      */
     rows?: number;
 
+    isAutoResize?: boolean;
+
+    maxRows?: number;
+
     /**
      * The maximum length of the input field.
      * @type {number}
      */
     maxLength?: number;
+
+    shouldEnforceMaxLength?: boolean;
 
     /**
      * Color of the textarea input field.
@@ -123,4 +142,5 @@ export interface TextAreaProps {
 export interface StyledTextAreaComponentProps extends StyledTextAreaProps {
     $size?: VARIANTS;
     $color?: TextAreaColors;
+    $isAutoResize?: boolean;
 }

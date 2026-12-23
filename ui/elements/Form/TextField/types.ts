@@ -24,7 +24,17 @@ export interface InputAdornments {
     end?: InputAdornmentType;
 }
 
-export interface TextFieldProps {
+export interface TextFieldProps
+    extends Omit<
+        StyledInputProps,
+        | 'size'
+        | 'ref'
+        | 'disabled'
+        | 'readOnly'
+        | 'required'
+        | 'defaultValue'
+        | 'children'
+    > {
     /**
      * The name of the input field. Required.
      */
@@ -156,6 +166,8 @@ export interface TextFieldProps {
      * The maximum length of the input field.
      */
     maxLength?: number;
+
+    shouldEnforceMaxLength?: boolean;
 
     /**
      * The size of the input field.

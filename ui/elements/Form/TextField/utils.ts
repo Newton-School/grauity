@@ -26,6 +26,7 @@ export const getTextFieldStyles = (color: TextFieldColors = 'brand') => {
                 --text-emphasis-primary-default,
                 #1a1d24
             );
+            caret-color: var(--text-emphasis-primary-default, #1a1d24);
             -webkit-box-shadow: 0 0 0px 1000px
                 var(--bg-subtle-${color}-default, #e5f1ff) inset;
         }

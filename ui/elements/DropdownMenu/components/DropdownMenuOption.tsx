@@ -15,6 +15,8 @@ interface DropdownMenuOptionProps extends BaseItemOptionProps {
     onClick: (value: OptionValue) => void;
     optionRef: (el: HTMLButtonElement) => void;
     onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+    onFocus: () => void;
+    tabIndex: number;
 }
 
 const DropdownMenuOption = (props: DropdownMenuOptionProps) => {
@@ -30,6 +32,8 @@ const DropdownMenuOption = (props: DropdownMenuOptionProps) => {
         onClick,
         optionRef,
         onKeyDown,
+        onFocus,
+        tabIndex,
     } = props;
 
     const id = useId();
@@ -38,7 +42,11 @@ const DropdownMenuOption = (props: DropdownMenuOptionProps) => {
         <StyledDropdownMenuOption
             role="option"
             ref={optionRef}
+            tabIndex={tabIndex}
             aria-labelledby={`option-label-${id}`}
+            aria-describedby={
+                description ? `option-description-${id}` : undefined
+            }
             aria-selected={!multiple ? selected : undefined}
             aria-checked={multiple ? selected : undefined}
             disabled={disabled}
@@ -49,6 +57,7 @@ const DropdownMenuOption = (props: DropdownMenuOptionProps) => {
                 }
                 onClick(value);
             }}
+            onFocus={onFocus}
             onKeyDown={(event) => {
                 if (!disabled) {
                     onKeyDown(event);

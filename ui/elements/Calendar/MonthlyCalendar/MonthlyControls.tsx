@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Button, { IconButton } from '../../Button';
+import { addMonths } from '../utils';
 import {
     StyledCalendarControlsText,
     StyledCalendarMonthButton,
@@ -10,8 +11,7 @@ import { getMonthLabel } from './utils';
 
 function MonthlyControls(props: MonthlyControlsProps) {
     const { loading, monthOffset, setMonthOffset } = props;
-    const currentMonth = new Date();
-    currentMonth.setMonth(currentMonth.getMonth() + monthOffset);
+    const currentMonth = addMonths(new Date(), monthOffset);
     const monthLabel = getMonthLabel(currentMonth.getMonth());
 
     return (

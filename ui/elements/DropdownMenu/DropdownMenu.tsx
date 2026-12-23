@@ -1,17 +1,10 @@
 /* eslint-disable indent */
 import { debounce } from 'lodash-es';
-import React, {
-    forwardRef,
-    RefObject,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
 import { handleKeyboardInteractionInListViews } from '../../../common/utils';
-import { useClickAway } from '../../../hooks';
+import { useClickAway, useMergedRefs } from '../../../hooks';
 import DropdownMenuFooter from './components/DropdownMenuFooter';
 import DropdownMenuHeader from './components/DropdownMenuHeader';
 import DropdownMenuOption from './components/DropdownMenuOption';
@@ -34,9 +27,14 @@ import {
 } from './types';
 import {
     defaultSearchMethod,
+    getEnabledOptionIndexes,
+    getItemKey,
+    getListboxId,
     getOptionsFromBaseDropdownItems,
     getSelectedValuesForDropdownType,
+    getTabStops,
     isDropdownMenuItemNavigable,
+    isEnabledOption,
     scrollToFirstMarkedItem,
 } from './utils';
 
@@ -60,6 +58,8 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
             applyButtonText = 'Apply',
             onClearAll = () => {},
             onChange = () => {},
+            onEscape,
+            onTabOut,
             onScrollToBottom = () => {},
             className = null,
             styles = {},
@@ -76,22 +76,36 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
             value
         );
 
-        const [options, setOptions] = useState<BaseItemOptionProps[]>([]);
         const [selectedOptions, setSelectedOptions] =
             useState<BaseItemOptionProps[]>(selectedValues);
-        const [searchedOptions, setSearchedOptions] = useState<
-            BaseItemOptionProps[] | null
-        >(null);
+        const [searchText, setSearchText] = useState('');
+        const [activeIndex, setActiveIndex] = useState(-1);
+
+        const options = useMemo(
+            () => getOptionsFromBaseDropdownItems(items),
+            [items]
+        );
+        const visibleItems: BaseItemProps[] = searchText
+            ? defaultSearchMethod(searchText, options)
+            : items;
+        const enabledOptionIndexes = getEnabledOptionIndexes(visibleItems);
+        const isSelected = (item: BaseItemProps) =>
+            item.type === BaseItemType.OPTION &&
+            selectedOptions.some((option) => option.value === item.value);
+        const tabStopIndex = isDropdownMenuItemNavigable(
+            visibleItems[activeIndex]
+        )
+            ? activeIndex
+            : enabledOptionIndexes.find((index) =>
+                  isSelected(visibleItems[index])
+              ) ?? enabledOptionIndexes[0];
 
         const dropdownMenuRef = useRef<HTMLDivElement>(null);
-        const dropdownRef = ref || dropdownMenuRef;
+        const mergedRef = useMergedRefs(ref, dropdownMenuRef);
         const searchRef = useRef<HTMLInputElement>(null);
         const itemRefs = useRef<(HTMLDivElement | HTMLButtonElement | null)[]>(
             []
         );
-        const searchedItemRefs = useRef<
-            (HTMLDivElement | HTMLButtonElement | null)[]
-        >([]);
 
         const handleClearAll = () => {
             setSelectedOptions([]);
@@ -130,11 +144,7 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
             } else {
                 setSelectedOptions([clickedValue]);
                 if (!showActionButtons) {
-                    handleApply(
-                        options.filter(
-                            (option) => option.value === clickedValue.value
-                        )
-                    );
+                    handleApply([clickedValue]);
                 }
             }
         };
@@ -147,82 +157,74 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
         };
 
         const handleSearchInputChange = (searchValue: string) => {
-            if (searchable) {
-                if (typeof onSearchInputChange === 'function') {
-                    onSearchInputChange(searchValue);
-                } else {
-                    const filteredOptions = defaultSearchMethod(
-                        searchValue,
-                        options
-                    );
-                    if (filteredOptions.length > 0 || searchValue) {
-                        setSearchedOptions(filteredOptions);
-                    } else {
-                        setSearchedOptions(null);
-                    }
-                }
+            if (!searchable) {
+                return;
+            }
+            if (typeof onSearchInputChange === 'function') {
+                onSearchInputChange(searchValue);
+            } else {
+                setSearchText(searchValue);
             }
         };
 
-        const handleDebouncedSearchInputChange = useCallback(
-            debounce(
-                (searchValue) => handleSearchInputChange(searchValue),
-                500
-            ),
-            [options]
+        const latestSearchHandler = useRef(handleSearchInputChange);
+
+        const handleDebouncedSearchInputChange = useMemo(
+            () =>
+                debounce(
+                    (searchValue: string) =>
+                        latestSearchHandler.current(searchValue),
+                    500
+                ),
+            []
         );
 
-        const focusOnGivenIndex = (
-            index: number,
-            itemList: BaseItemProps[] = [],
-            refsList: React.MutableRefObject<
-                (HTMLDivElement | HTMLButtonElement)[]
-            >
-        ) => {
-            if (index <= -1 || index >= itemList.length) {
-                if (searchable) {
-                    searchRef.current?.focus();
-                } else {
-                    itemRefs.current[0]?.focus();
-                }
+        const focusItem = (index: number) => {
+            itemRefs.current[index]?.focus();
+        };
+
+        const moveFocus = (fromIndex: number, step: 1 | -1) => {
+            let index = fromIndex + step;
+            while (
+                visibleItems[index] &&
+                !isDropdownMenuItemNavigable(visibleItems[index])
+            ) {
+                index += step;
+            }
+            if (visibleItems[index]) {
+                focusItem(index);
+            } else if (searchable) {
+                searchRef.current?.focus();
             } else {
-                refsList.current[index]?.focus();
+                focusItem(visibleItems.findIndex(isDropdownMenuItemNavigable));
             }
         };
 
-        const handleKeyDown = (
+        const handleItemKeyDown = (
             event: React.KeyboardEvent<any>,
-            index: number,
-            itemList: BaseItemProps[] = [],
-            refsList: React.MutableRefObject<
-                (HTMLDivElement | HTMLButtonElement)[]
-            >
+            index: number
         ) => {
+            if (event.key === 'Tab' || (event.key === 'Escape' && onEscape)) {
+                return;
+            }
+            if (event.key === 'Home' || event.key === 'End') {
+                event.preventDefault();
+                focusItem(
+                    enabledOptionIndexes[
+                        event.key === 'Home'
+                            ? 0
+                            : enabledOptionIndexes.length - 1
+                    ]
+                );
+                return;
+            }
             handleKeyboardInteractionInListViews(
                 event,
+                () => moveFocus(index, 1),
+                () => moveFocus(index, -1),
                 () => {
-                    let nextIndex = index + 1;
-                    while (
-                        nextIndex < itemList.length &&
-                        !isDropdownMenuItemNavigable(itemList[nextIndex])
-                    ) {
-                        nextIndex += 1;
-                    }
-                    focusOnGivenIndex(nextIndex, itemList, refsList);
-                },
-                () => {
-                    let prevIndex = index - 1;
-                    while (
-                        prevIndex >= 0 &&
-                        !isDropdownMenuItemNavigable(itemList[prevIndex])
-                    ) {
-                        prevIndex -= 1;
-                    }
-                    focusOnGivenIndex(prevIndex, itemList, refsList);
-                },
-                () => {
-                    const item = itemList[index];
-                    if (item.type === BaseItemType.OPTION && !item.disabled) {
+                    const item = visibleItems[index];
+                    if (isEnabledOption(item)) {
                         handleClickOption(item);
                     }
                 },
@@ -230,10 +232,42 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
             );
         };
 
+        const handleMenuKeyDown = (
+            event: React.KeyboardEvent<HTMLDivElement>
+        ) => {
+            if (event.key === 'Escape' && onEscape) {
+                event.preventDefault();
+                onEscape();
+                return;
+            }
+            if (event.key !== 'Tab') {
+                return;
+            }
+            const tabStops = getTabStops(event.currentTarget);
+            const lastTabStop = event.shiftKey
+                ? tabStops[0]
+                : tabStops[tabStops.length - 1];
+            if (event.target !== lastTabStop) {
+                return;
+            }
+            if (
+                multiple &&
+                !showActionButtons &&
+                !applyOnOptionSelectInMultipleMode
+            ) {
+                handleApply();
+            }
+            onTabOut?.(event);
+        };
+
         useEffect(() => {
-            const filteredOptions = getOptionsFromBaseDropdownItems(items);
-            setOptions(filteredOptions);
-        }, [items]);
+            latestSearchHandler.current = handleSearchInputChange;
+        });
+
+        useEffect(
+            () => () => handleDebouncedSearchInputChange.cancel(),
+            [handleDebouncedSearchInputChange]
+        );
 
         useEffect(() => {
             if (items.length > 0) {
@@ -241,7 +275,7 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
             }
         }, [items]);
 
-        useClickAway(dropdownRef as RefObject<HTMLElement>, () => {
+        useClickAway(dropdownMenuRef, () => {
             if (multiple && !showActionButtons) {
                 handleApply();
             }
@@ -252,11 +286,12 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
                 <StyledDropdownMenu
                     className={className}
                     style={styles}
-                    ref={dropdownRef}
+                    ref={mergedRef}
                     $width={width}
                     $maxHeight={maxHeight}
                     role="menu"
                     id={id}
+                    onKeyDown={handleMenuKeyDown}
                     {...FRAMER_MOTION_PROPS}
                 >
                     <DropdownMenuHeader
@@ -275,130 +310,70 @@ const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
                             onSearchInputChange={
                                 handleDebouncedSearchInputChange
                             }
-                            onKeyDown={(event) =>
-                                handleKeyDown(
-                                    event,
-                                    -1,
-                                    searchedOptions || options,
-                                    searchedOptions
-                                        ? searchedItemRefs
-                                        : itemRefs
-                                )
-                            }
+                            onKeyDown={(event) => handleItemKeyDown(event, -1)}
                         />
 
                         <StyledDropdownOptionsContainer
+                            role="listbox"
+                            id={id && getListboxId(id)}
+                            aria-label={title}
+                            aria-multiselectable={multiple || undefined}
                             onScroll={handleMenuBodyScroll}
                         >
-                            {Array.isArray(searchedOptions) &&
-                                searchedOptions.map((item, index) => (
-                                    <DropdownMenuOption
-                                        key={item.value}
-                                        optionRef={(el) => {
-                                            searchedItemRefs.current[index] =
-                                                el;
-                                        }}
-                                        multiple={multiple}
-                                        selected={selectedOptions
-                                            .map((option) => option.value)
-                                            .includes(item.value)}
-                                        onClick={(clickedValue) =>
-                                            handleClickOption(
-                                                options.find(
-                                                    (option) =>
-                                                        option.value ===
-                                                        clickedValue
-                                                )
-                                            )
-                                        }
-                                        onKeyDown={(event) =>
-                                            handleKeyDown(
-                                                event,
-                                                index,
-                                                searchedOptions,
-                                                searchedItemRefs
-                                            )
-                                        }
-                                        {...item}
-                                    />
-                                ))}
+                            {visibleItems.map((item, index) => {
+                                const itemProps = {
+                                    tabIndex: index === tabStopIndex ? 0 : -1,
+                                    onFocus: () => setActiveIndex(index),
+                                    onKeyDown: (
+                                        event: React.KeyboardEvent<any>
+                                    ) => handleItemKeyDown(event, index),
+                                };
+                                if (item.type === BaseItemType.SUB_HEADER) {
+                                    return (
+                                        <DropdownMenuSubHeader
+                                            key={getItemKey(item, index)}
+                                            itemRef={(el) => {
+                                                itemRefs.current[index] = el;
+                                            }}
+                                            {...itemProps}
+                                            {...item}
+                                        />
+                                    );
+                                }
+                                if (item.type === BaseItemType.DIVIDER) {
+                                    return (
+                                        <StyledDropdownMenuDivider
+                                            key={getItemKey(item, index)}
+                                        />
+                                    );
+                                }
+                                if (item.type === BaseItemType.OPTION) {
+                                    return (
+                                        <DropdownMenuOption
+                                            key={getItemKey(item, index)}
+                                            optionRef={(el) => {
+                                                itemRefs.current[index] = el;
+                                            }}
+                                            multiple={multiple}
+                                            selected={isSelected(item)}
+                                            onClick={() =>
+                                                handleClickOption(item)
+                                            }
+                                            {...itemProps}
+                                            {...item}
+                                        />
+                                    );
+                                }
+                                return null;
+                            })}
 
-                            {!Array.isArray(searchedOptions) &&
-                                items.length > 0 &&
-                                items.map((item, index) => {
-                                    if (item.type === BaseItemType.SUB_HEADER) {
-                                        return (
-                                            <DropdownMenuSubHeader
-                                                key={`${item.type}-${item.title}`}
-                                                itemRef={(el) => {
-                                                    itemRefs.current[index] =
-                                                        el;
-                                                }}
-                                                onKeyDown={(event) =>
-                                                    handleKeyDown(
-                                                        event,
-                                                        index,
-                                                        items,
-                                                        itemRefs
-                                                    )
-                                                }
-                                                {...item}
-                                            />
-                                        );
-                                    }
-                                    if (item.type === BaseItemType.DIVIDER) {
-                                        return (
-                                            <StyledDropdownMenuDivider
-                                                key={`${item.type}`}
-                                            />
-                                        );
-                                    }
-                                    if (item.type === BaseItemType.OPTION) {
-                                        return (
-                                            <DropdownMenuOption
-                                                key={`${item.type}-${item.value}`}
-                                                optionRef={(el) => {
-                                                    itemRefs.current[index] =
-                                                        el;
-                                                }}
-                                                multiple={multiple}
-                                                selected={selectedOptions
-                                                    .map(
-                                                        (option) => option.value
-                                                    )
-                                                    .includes(item.value)}
-                                                onClick={(clickedValue) =>
-                                                    handleClickOption(
-                                                        options.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                clickedValue
-                                                        )
-                                                    )
-                                                }
-                                                onKeyDown={(event) =>
-                                                    handleKeyDown(
-                                                        event,
-                                                        index,
-                                                        items,
-                                                        itemRefs
-                                                    )
-                                                }
-                                                {...item}
-                                            />
-                                        );
-                                    }
-                                    return null;
-                                })}
-
-                            {!Array.isArray(searchedOptions) &&
-                                items.length === 0 && (
-                                    <StyledDropdownMenuEmptyState>
-                                        <StyledDropdownMenuHeaderSubtext>
-                                            {emptyStateMessage}
-                                        </StyledDropdownMenuHeaderSubtext>
-                                    </StyledDropdownMenuEmptyState>
-                                )}
+                            {!searchText && items.length === 0 && (
+                                <StyledDropdownMenuEmptyState>
+                                    <StyledDropdownMenuHeaderSubtext>
+                                        {emptyStateMessage}
+                                    </StyledDropdownMenuHeaderSubtext>
+                                </StyledDropdownMenuEmptyState>
+                            )}
                         </StyledDropdownOptionsContainer>
                     </StyledDropdownMenuBody>
                     <DropdownMenuFooter

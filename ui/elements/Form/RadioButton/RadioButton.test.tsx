@@ -101,4 +101,30 @@ describe('RadioButton', () => {
         const radioButton = screen.getByRole('radio');
         expect(radioButton).not.toBeDisabled();
     });
+
+    it('should link the messages and the required state to the radio button', () => {
+        render(
+            <RadioButton
+                name="radio"
+                value={1}
+                label="Radio button"
+                helpMessage="Help message"
+                errorMessage="Error message"
+                isRequired
+            />
+        );
+        const radioButton = screen.getByRole('radio');
+        expect(radioButton).toHaveAccessibleDescription(
+            'Help message Error message'
+        );
+        expect(radioButton).toHaveAttribute('aria-invalid', 'true');
+        expect(radioButton).toHaveAttribute('aria-required', 'true');
+    });
+    it('should have no message attributes by default', () => {
+        render(<RadioButton name="radio" value={1} label="Radio button" />);
+        const radioButton = screen.getByRole('radio');
+        expect(radioButton).not.toHaveAttribute('aria-describedby');
+        expect(radioButton).not.toHaveAttribute('aria-invalid');
+        expect(radioButton).not.toHaveAttribute('aria-required');
+    });
 });

@@ -1,9 +1,10 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 
 import Checkbox from '../Checkbox/Checkbox';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
+import { useFieldMessages } from '../useFieldMessages';
 import { StyledCheckboxGroup } from './CheckboxGroup.styles';
 import { CheckboxGroupProps } from './types';
 
@@ -22,10 +23,24 @@ const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
             className,
         } = props;
 
+        const labelId = useId();
+        const { helpMessageId, errorMessageId, ariaDescribedBy } =
+            useFieldMessages({
+                hasHelpMessage: !!helpMessage,
+                hasErrorMessage: !!errorMessage,
+            });
+
         return (
-            <StyledCheckboxGroup ref={ref} className={className} role="group">
+            <StyledCheckboxGroup
+                ref={ref}
+                className={className}
+                role="group"
+                aria-labelledby={label ? labelId : undefined}
+                aria-describedby={ariaDescribedBy}
+            >
                 {label && (
                     <Label
+                        id={labelId}
                         name={name}
                         isRequired={isRequired}
                         color={color === 'brand' ? 'primary' : color}
@@ -50,8 +65,14 @@ const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
                         }}
                     />
                 ))}
-                {helpMessage && <HelpMessage>{helpMessage}</HelpMessage>}
-                {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+                {helpMessage && (
+                    <HelpMessage id={helpMessageId}>{helpMessage}</HelpMessage>
+                )}
+                {errorMessage && (
+                    <ErrorMessage id={errorMessageId}>
+                        {errorMessage}
+                    </ErrorMessage>
+                )}
             </StyledCheckboxGroup>
         );
     }

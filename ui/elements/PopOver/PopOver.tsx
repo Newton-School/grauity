@@ -2,8 +2,13 @@ import { AnimatePresence } from 'framer-motion';
 import React, { useEffect, useRef, useState } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
+import { useEscapeKey } from '../../../hooks';
+import { MOTION_TRANSITIONS } from '../../foundations';
 import Overlay from '../Overlay';
-import { GAP_BETWEEN_TRIGGER_AND_POPOVER } from './constants';
+import {
+    GAP_BETWEEN_TRIGGER_AND_POPOVER,
+    TRANSFORM_ORIGINS,
+} from './constants';
 import { StyledPopOverContainer } from './PopOver.styles';
 import { PopOverDirection, PopOverOffset, PopOverProps } from './types';
 
@@ -24,6 +29,7 @@ export default function PopOver(props: PopOverProps) {
         position,
         shouldFocusOnFirstElement = true,
         className = '',
+        closeOnEscape = shouldCloseOnOutsideClick,
     } = props;
 
     const [adjustedOffset, setAdjustedOffset] = useState<PopOverOffset | null>(
@@ -37,7 +43,10 @@ export default function PopOver(props: PopOverProps) {
         popOverDirection: PopOverDirection
     ): PopOverOffset => {
         const triggerRect = triggerRef.current.getBoundingClientRect();
-        const popOverRect = popOverRef.current.getBoundingClientRect();
+        const popOverRect = {
+            width: popOverRef.current.offsetWidth,
+            height: popOverRef.current.offsetHeight,
+        };
 
         if (popOverDirection === 'top') {
             return {
@@ -100,23 +109,37 @@ export default function PopOver(props: PopOverProps) {
     };
 
     const handlePositionAdjust = (popOverDirection: PopOverDirection) => {
-        const documentRect = document.body.getBoundingClientRect();
-        const parent = parentRef?.current || document.body;
-        const parentRect = parent.getBoundingClientRect();
-        const popOverRect = popOverRef.current?.getBoundingClientRect();
+        const viewportRect = {
+            top: 0,
+            left: 0,
+            right: document.documentElement.clientWidth,
+            bottom: window.innerHeight,
+        };
+        const parentRect =
+            parentRef?.current?.getBoundingClientRect() ?? viewportRect;
+        const { offsetWidth: popOverWidth, offsetHeight: popOverHeight } =
+            popOverRef.current;
+        const popOverRect = {
+            top: adjustedOffset.top,
+            left: adjustedOffset.left,
+            right: adjustedOffset.left + popOverWidth,
+            bottom: adjustedOffset.top + popOverHeight,
+            width: popOverWidth,
+            height: popOverHeight,
+        };
         const triggerRect = triggerRef.current?.getBoundingClientRect();
 
         const parentTop =
-            Math.max(parentRect.top, documentRect.top) +
+            Math.max(parentRect.top, viewportRect.top) +
             (minimumOffset.top || 0);
         const parentLeft =
-            Math.max(parentRect.left, documentRect.left) +
+            Math.max(parentRect.left, viewportRect.left) +
             (minimumOffset.left || 0);
         const parentRight =
-            Math.min(parentRect.right, documentRect.right) -
+            Math.min(parentRect.right, viewportRect.right) -
             (minimumOffset.right || 0);
         const parentBottom =
-            Math.min(parentRect.bottom, documentRect.bottom) -
+            Math.min(parentRect.bottom, viewportRect.bottom) -
             (minimumOffset.bottom || 0);
 
         let top = adjustedOffset?.top;
@@ -219,51 +242,29 @@ export default function PopOver(props: PopOverProps) {
         }
     };
 
-    const leftMotionVariants = {
-        hidden: { x: -20 },
-        visible: { x: 0 },
-        exit: { x: -20 },
-    };
-
-    const rightMotionVariants = {
-        hidden: { x: 20 },
-        visible: { x: 0 },
-        exit: { x: 20 },
-    };
-
-    const topMotionVariants = {
-        hidden: { y: -20 },
-        visible: { y: 0 },
-        exit: { y: -20 },
-    };
-
-    const bottomMotionVariants = {
-        hidden: { y: 20 },
-        visible: { y: 0 },
-        exit: { y: 20 },
-    };
+    useEscapeKey(isOpen, () => {
+        if (closeOnEscape) {
+            onClose();
+        }
+    });
 
     const motionProps = {
         initial: 'hidden',
         animate: 'visible',
         exit: 'exit',
-        transition: { duration: 0.3 },
-    };
-
-    const getMotionVariants = (initialDirection: PopOverDirection) => {
-        if (initialDirection === 'top') {
-            return topMotionVariants;
-        }
-        if (initialDirection === 'right') {
-            return rightMotionVariants;
-        }
-        if (initialDirection === 'bottom') {
-            return bottomMotionVariants;
-        }
-        if (initialDirection === 'left') {
-            return leftMotionVariants;
-        }
-        return {};
+        variants: {
+            hidden: { opacity: 0, scale: 0.96 },
+            visible: {
+                opacity: 1,
+                scale: 1,
+                transition: MOTION_TRANSITIONS.popoverEnter,
+            },
+            exit: {
+                opacity: 0,
+                scale: 0.96,
+                transition: MOTION_TRANSITIONS.popoverExit,
+            },
+        },
     };
 
     return (
@@ -274,13 +275,22 @@ export default function PopOver(props: PopOverProps) {
                         shouldFocusOnFirstElement={shouldFocusOnFirstElement}
                         shouldDisableScroll={isOpen && disableBackgroundScroll}
                         onOverlayClick={handleCloseOnOutsideClick}
+                        animationDuration={
+                            MOTION_TRANSITIONS.popoverEnter.duration
+                        }
+                        exitAnimationDuration={
+                            MOTION_TRANSITIONS.popoverExit.duration
+                        }
+                        shouldReturnFocus={shouldFocusOnFirstElement}
                         data-testid="testid-pop-over-wrapper"
                     >
                         <StyledPopOverContainer
                             ref={popOverRef}
                             $offset={adjustedOffset}
+                            style={{
+                                transformOrigin: TRANSFORM_ORIGINS[direction],
+                            }}
                             {...motionProps}
-                            variants={getMotionVariants(direction)}
                             className={className}
                         >
                             <div

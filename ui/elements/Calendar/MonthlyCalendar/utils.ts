@@ -1,4 +1,9 @@
+import { CalendarEvent } from '../types';
 import { DATE_SIZE, EVENT_HEIGHT, GRID_GAP } from './constants';
+
+export const getEventKey = (
+    event: Pick<CalendarEvent, 'id' | 'title' | 'start'>
+) => event.id ?? `${event.title}-${event.start.valueOf()}`;
 
 export const getMonthOffsetByDate = (date: Date) => {
     const currentYear = date.getFullYear();

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import Typography from './Typography';
@@ -8,10 +8,7 @@ import Typography from './Typography';
 describe('Typography', () => {
     it('applies custom class name', () => {
         render(
-            <Typography
-                variant="paragraph-md-p1"
-                className="custom-class"
-            >
+            <Typography variant="paragraph-md-p1" className="custom-class">
                 Text
             </Typography>
         );
@@ -50,5 +47,83 @@ describe('Typography', () => {
             </Typography>
         );
         expect(screen.getByText('Heading').tagName).toBe('P');
+    });
+
+    it('forwards the ref to the rendered element', () => {
+        const ref = React.createRef<HTMLElement>();
+        render(
+            <Typography variant="heading-sb-h2" ref={ref}>
+                Heading
+            </Typography>
+        );
+        expect(ref.current).toBe(screen.getByText('Heading'));
+        expect(ref.current.tagName).toBe('H2');
+    });
+
+    it('passes id, style, aria, data and events to the element', () => {
+        const handleClick = jest.fn();
+        render(
+            <Typography
+                variant="paragraph-md-p1"
+                id="summary"
+                style={{ marginTop: '8px' }}
+                aria-live="polite"
+                data-track="summary"
+                role="note"
+                onClick={handleClick}
+            >
+                Text
+            </Typography>
+        );
+        const text = screen.getByRole('note');
+        expect(text).toHaveAttribute('id', 'summary');
+        expect(text).toHaveStyle('margin-top: 8px');
+        expect(text).toHaveAttribute('aria-live', 'polite');
+        expect(text).toHaveAttribute('data-track', 'summary');
+        fireEvent.click(text);
+        expect(handleClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('clamps the text to the given number of lines', () => {
+        render(
+            <Typography variant="paragraph-md-p1" lines={2}>
+                Text
+            </Typography>
+        );
+        const text = screen.getByText('Text');
+        const rule = Array.from(document.querySelectorAll('style'))
+            .map((style) => style.textContent)
+            .join('')
+            .split('}')
+            .find((css) =>
+                css.includes(`.${text.className.trim().split(' ').pop()}{`)
+            );
+        expect(rule).toContain('-webkit-line-clamp:2;');
+        expect(text).toHaveStyle('overflow: hidden');
+    });
+
+    it.each([undefined, 0])('does not clamp with lines=%s', (lines) => {
+        render(
+            <Typography variant="paragraph-md-p1" lines={lines}>
+                Text
+            </Typography>
+        );
+        const text = screen.getByText('Text');
+        expect(text).toHaveStyle('display: block');
+        expect(text).not.toHaveStyle('overflow: hidden');
+    });
+
+    it('does not pass its own props to the DOM', () => {
+        render(
+            <Typography
+                variant="paragraph-md-p1"
+                lines={2}
+                textAlign="center"
+                fontSize="12px"
+            >
+                Text
+            </Typography>
+        );
+        expect(screen.getByText('Text').getAttributeNames()).toEqual(['class']);
     });
 });

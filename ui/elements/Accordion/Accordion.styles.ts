@@ -1,4 +1,4 @@
-import { styled } from 'styled-components';
+import { css, styled } from 'styled-components';
 
 import { StyledDivProps } from '../../../common/types';
 import {
@@ -20,6 +20,18 @@ export const StyledAccordionHeader = styled.div<StyledAccordionHeaderProps>`
     font-weight: 500;
     line-height: 160%;
     letter-spacing: 0.1px;
+
+    &:focus-visible {
+        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+        outline-offset: -3px;
+    }
+
+    ${({ $isDisabled }) =>
+        $isDisabled &&
+        css`
+            cursor: not-allowed;
+            color: var(--text-emphasis-primary-disabled, #8c95a6);
+        `}
 `;
 
 export const StyledAccordionHeaderSuffix = styled.div`

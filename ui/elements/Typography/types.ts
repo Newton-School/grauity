@@ -62,6 +62,7 @@ export interface StyledTypographyInterface {
     $textAlign?: string;
     $textTransform?: string;
     $fontSize?: string;
+    $lines?: number;
 
     /**
      * Additional class name for the typography element
@@ -72,7 +73,7 @@ export interface StyledTypographyInterface {
     title?: string;
 }
 
-export interface TypographyProps {
+export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
     /**
      * Variant of the Typography element
      *
@@ -111,6 +112,8 @@ export interface TypographyProps {
      * Font size of the Typography element
      * */
     fontSize?: string;
+
+    lines?: number;
 
     /**
      * Additional class name for the typography element

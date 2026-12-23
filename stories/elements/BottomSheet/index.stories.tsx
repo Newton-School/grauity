@@ -89,3 +89,27 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+const TemplateWithHeader = (args: BottomSheetProps) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <>
+            <Button onClick={() => setIsOpen(true)}>Open filters</Button>
+            <BottomSheet {...args} isOpen={isOpen} onClose={() => setIsOpen(false)}>
+                <p style={{ padding: '0 16px 16px', margin: 0 }}>
+                    The title names the dialog for screen readers.
+                </p>
+            </BottomSheet>
+        </>
+    );
+};
+
+export const WithHeader = TemplateWithHeader.bind({});
+
+WithHeader.args = {
+    ...defaultArgs,
+    title: 'Filters',
+    showCloseButton: true,
+    height: 'auto',
+};

@@ -1,90 +1,139 @@
-import React from 'react';
+import React, { forwardRef, useRef } from 'react';
 
+import { useMergedRefs } from '../../../../hooks';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
+import { useFieldMessages } from '../useFieldMessages';
+import { getDomProps } from '../utils';
 import { StyledTextArea, StyledTextAreaFieldContainer } from './index.styles';
 import { TextAreaProps } from './types';
+import { useAutoResize } from './useAutoResize';
 
-const TextArea = (props: TextAreaProps) => {
-    const {
-        name,
-        value = '',
-        label,
-        size = 'medium',
-        placeholder,
-        helpMessage,
-        errorMessage,
-        maxLength,
-        isRequired = false,
-        isReadOnly = false,
-        isDisabled = false,
-        autoFocus = false,
-        autoComplete = 'on',
-        cols = 4,
-        rows = 3,
-        onChange = () => {},
-        onClick = () => {},
-        onBlur = () => {},
-        color = 'brand',
-        className,
-    } = props;
+const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
+    (props, ref) => {
+        const {
+            id,
+            name,
+            value = '',
+            label,
+            size = 'medium',
+            placeholder,
+            helpMessage,
+            errorMessage,
+            maxLength,
+            shouldEnforceMaxLength = false,
+            isRequired = false,
+            isReadOnly = false,
+            isDisabled = false,
+            autoFocus = false,
+            autoComplete = 'on',
+            cols = 4,
+            rows = 3,
+            isAutoResize = false,
+            maxRows,
+            onChange = () => {},
+            onClick = () => {},
+            onBlur = () => {},
+            onKeyDown = () => {},
+            onFocus = () => {},
+            color = 'brand',
+            className,
+            'aria-describedby': describedBy,
+            ...rest
+        } = props;
 
-    const handleInputClick = (
-        event: React.MouseEvent<HTMLTextAreaElement, MouseEvent>
-    ) => {
-        onClick(event);
-    };
+        const fieldId = id ?? name;
+        const { helpMessageId, errorMessageId, ariaDescribedBy, ariaInvalid } =
+            useFieldMessages({
+                hasHelpMessage: !!helpMessage,
+                hasErrorMessage: !!errorMessage,
+                describedBy,
+            });
 
-    const handleInputChange = (
-        event: React.ChangeEvent<HTMLTextAreaElement>
-    ) => {
-        onChange(event);
-    };
+        const textAreaRef = useRef<HTMLTextAreaElement>(null);
+        const mergedRef = useMergedRefs(ref, textAreaRef);
 
-    const handleInputBlur = (event: React.FocusEvent<HTMLTextAreaElement>) => {
-        onBlur(event);
-    };
+        useAutoResize(textAreaRef, {
+            isEnabled: isAutoResize,
+            value,
+            rows,
+            maxRows,
+        });
 
-    return (
-        <StyledTextAreaFieldContainer className={className}>
-            {label && (
-                <Label
+        const handleInputClick = (
+            event: React.MouseEvent<HTMLTextAreaElement, MouseEvent>
+        ) => {
+            onClick(event);
+        };
+
+        const handleInputChange = (
+            event: React.ChangeEvent<HTMLTextAreaElement>
+        ) => {
+            onChange(event);
+        };
+
+        const handleInputBlur = (
+            event: React.FocusEvent<HTMLTextAreaElement>
+        ) => {
+            onBlur(event);
+        };
+
+        return (
+            <StyledTextAreaFieldContainer className={className}>
+                {label && (
+                    <Label
+                        name={fieldId}
+                        isRequired={isRequired}
+                        color={color === 'brand' ? 'primary' : color}
+                    >
+                        {label}
+                    </Label>
+                )}
+                <StyledTextArea
+                    aria-invalid={ariaInvalid}
+                    aria-required={isRequired || undefined}
+                    tabIndex={0}
+                    {...getDomProps(rest)}
+                    aria-describedby={ariaDescribedBy}
+                    ref={mergedRef}
+                    id={fieldId}
                     name={name}
-                    isRequired={isRequired}
-                    color={color === 'brand' ? 'primary' : color}
-                >
-                    {label}
-                </Label>
-            )}
-            <StyledTextArea
-                id={name}
-                name={name}
-                placeholder={placeholder}
-                value={value}
-                disabled={isDisabled}
-                readOnly={isReadOnly}
-                onClick={handleInputClick}
-                onChange={handleInputChange}
-                onBlur={handleInputBlur}
-                autoComplete={autoComplete}
-                autoFocus={autoFocus}
-                cols={cols}
-                rows={rows}
-                tabIndex={0}
-                $size={size}
-                $color={color}
-            />
-            {helpMessage && (
-                <HelpMessage
-                    currentLength={value?.length}
-                    maxLength={maxLength}
-                >
-                    {helpMessage}
-                </HelpMessage>
-            )}
-            {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
-        </StyledTextAreaFieldContainer>
-    );
-};
+                    maxLength={shouldEnforceMaxLength ? maxLength : undefined}
+                    placeholder={placeholder}
+                    value={value}
+                    disabled={isDisabled}
+                    readOnly={isReadOnly}
+                    onClick={handleInputClick}
+                    onChange={handleInputChange}
+                    onBlur={handleInputBlur}
+                    onKeyDown={onKeyDown}
+                    onFocus={onFocus}
+                    autoComplete={autoComplete}
+                    autoFocus={autoFocus}
+                    cols={cols}
+                    rows={rows}
+                    $size={size}
+                    $color={color}
+                    $isAutoResize={isAutoResize}
+                />
+                {helpMessage && (
+                    <HelpMessage
+                        id={helpMessageId}
+                        currentLength={value?.length}
+                        maxLength={maxLength}
+                    >
+                        {helpMessage}
+                    </HelpMessage>
+                )}
+                {errorMessage && (
+                    <ErrorMessage id={errorMessageId}>
+                        {errorMessage}
+                    </ErrorMessage>
+                )}
+            </StyledTextAreaFieldContainer>
+        );
+    }
+);
+
 export default TextArea;

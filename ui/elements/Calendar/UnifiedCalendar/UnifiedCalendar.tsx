@@ -6,7 +6,6 @@ import { getMonthLabel } from '../utils';
 import WeeklyCalendar from '../WeeklyCalendar';
 import Header from './Header';
 import { UnifiedCalendarProps } from './types';
-import { getEpochDiffForDateChange } from './utils';
 
 function UnifiedCalendar(props: UnifiedCalendarProps<any>) {
     const {
@@ -16,13 +15,16 @@ function UnifiedCalendar(props: UnifiedCalendarProps<any>) {
         onViewChange = () => {},
         shouldShowControls = true,
         header = null,
-        date = new Date(),
+        date: dateProp,
         onDateChange = () => {},
         loading = false,
         weeklyCalendarProps = {},
         monthlyCalendarProps = {},
         className = '',
     } = props;
+
+    const [initialDate] = useState(() => new Date());
+    const date = dateProp ?? initialDate;
 
     const [viewType, setViewType] = useState(view);
     const [currentDate, setCurrentDate] = useState(date);
@@ -32,7 +34,7 @@ function UnifiedCalendar(props: UnifiedCalendarProps<any>) {
     }, [viewType]);
 
     useEffect(() => {
-        onDateChange(date);
+        onDateChange(currentDate);
     }, [currentDate]);
 
     useEffect(() => {
@@ -60,10 +62,7 @@ function UnifiedCalendar(props: UnifiedCalendarProps<any>) {
                                     loading={loading}
                                     date={currentDate}
                                     initialActiveTab={0}
-                                    epochDiffForDateChange={getEpochDiffForDateChange(
-                                        currentDate,
-                                        'monthly'
-                                    )}
+                                    view="monthly"
                                     setDate={setCurrentDate}
                                     onViewChange={(currentView) => {
                                         setViewType(currentView);
@@ -106,10 +105,7 @@ function UnifiedCalendar(props: UnifiedCalendarProps<any>) {
                                     loading={loading}
                                     date={currentDate}
                                     initialActiveTab={1}
-                                    epochDiffForDateChange={getEpochDiffForDateChange(
-                                        currentDate,
-                                        'weekly'
-                                    )}
+                                    view="weekly"
                                     setDate={setCurrentDate}
                                     onViewChange={(currentView) => {
                                         setViewType(currentView);
@@ -122,7 +118,6 @@ function UnifiedCalendar(props: UnifiedCalendarProps<any>) {
                         </>
                     }
                     date={currentDate}
-                    onDateChange={setCurrentDate}
                     loading={loading}
                     {...weeklyCalendarProps}
                     className={className}

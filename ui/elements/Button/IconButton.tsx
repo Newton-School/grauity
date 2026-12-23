@@ -5,6 +5,7 @@ import { Icon } from '../Icon';
 import { StyledButton } from './Button.styles';
 import { ICON_BUTTON_SIZE_TO_ICON_SIZE_MAPPING } from './constants';
 import { IconButtonProps } from './types';
+import { getButtonElementProps } from './utils';
 
 /**
  * An IconButton is a button that contains an icon.
@@ -31,11 +32,18 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
             onMouseLeave = () => {},
             buttonProps,
             showAnimationOnClick = true,
+            as,
+            href,
+            target,
+            rel,
+            ...rest
         },
         ref
     ) => {
+        const isDisabled = disabled || loading;
+
         const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-            if (disabled) {
+            if (isDisabled) {
                 e.preventDefault();
                 return;
             }
@@ -54,22 +62,30 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
                 className={classes}
                 style={style}
                 $isLoading={loading}
-                disabled={disabled || loading}
                 $variant={variant}
                 $color={color}
                 $size={size}
                 $fullWidth={fullWidth}
-                type={type}
-                role="button"
+                role={as || href ? undefined : 'button'}
+                aria-busy={loading || undefined}
                 aria-label={ariaLabel || icon}
                 title={tooltip}
-                tabIndex={tabIndex}
+                {...getButtonElementProps({
+                    as,
+                    href,
+                    target,
+                    rel,
+                    type,
+                    tabIndex,
+                    isDisabled,
+                })}
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}
                 $isIconButton
                 $showAnimationOnClick={showAnimationOnClick}
                 {...buttonProps}
                 data-testid="testid-iconbutton"
+                {...rest}
             >
                 {icon && !loading && (
                     <Icon name={icon} color="inherit" size={computedIconSize} />

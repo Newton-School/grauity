@@ -1,9 +1,9 @@
 import { debounce } from 'lodash-es';
 import React, {
     forwardRef,
-    useCallback,
     useEffect,
     useId,
+    useMemo,
     useRef,
     useState,
 } from 'react';
@@ -59,42 +59,55 @@ const MultiSelectDropdown = forwardRef<
     const triggerRef = useRef<any>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
+    const isOptionSelected = (option: DropdownOption) =>
+        allOptionsSelected || !!selectedOptionsIds[option.id];
+
+    const getAllOptionsIds = (isSelected: boolean): Record<string, boolean> =>
+        Object.fromEntries(
+            Array.from(options).map((option) => [option.id, isSelected])
+        );
+
     const clickOnOption = (option: DropdownOption) => {
-        const newSelectedOptionsIds = {
-            ...selectedOptionsIds,
-            [option.id]: !selectedOptionsIds[option.id],
-        };
         setAllOptionsSelected(false);
-        setSelectedOptionsIds(newSelectedOptionsIds);
+        setSelectedOptionsIds({
+            ...(allOptionsSelected
+                ? getAllOptionsIds(true)
+                : selectedOptionsIds),
+            [option.id]: !isOptionSelected(option),
+        });
     };
 
     const clickOnAllOptionsSelect = () => {
-        const newSelectedOptionsIds = Array.from(options).reduce(
-            (acc: Record<string, boolean>, option) => {
-                acc[option.id] = !allOptionsSelected;
-                return acc;
-            },
-            {}
-        );
         setAllOptionsSelected(!allOptionsSelected);
-        setSelectedOptionsIds(newSelectedOptionsIds);
+        setSelectedOptionsIds(getAllOptionsIds(!allOptionsSelected));
     };
 
     const handleApply = () => {
         const selectedOptions = new Set(
-            Array.from(options).filter(
-                (option) => selectedOptionsIds[option.id]
-            )
+            Array.from(options).filter(isOptionSelected)
         );
         onOptionsChange(selectedOptions);
         setIsOpened(false);
     };
 
-    const debouncedSearchCallback = useCallback(
-        debounce((value: string) => {
-            onSearchInputChange(value);
-        }, 500),
+    const latestSearchCallback = useRef(onSearchInputChange);
+
+    const debouncedSearchCallback = useMemo(
+        () =>
+            debounce(
+                (value: string) => latestSearchCallback.current(value),
+                500
+            ),
         []
+    );
+
+    useEffect(() => {
+        latestSearchCallback.current = onSearchInputChange;
+    }, [onSearchInputChange]);
+
+    useEffect(
+        () => () => debouncedSearchCallback.cancel(),
+        [debouncedSearchCallback]
     );
 
     const getHeaderTitle = (): string => {
@@ -147,7 +160,7 @@ const MultiSelectDropdown = forwardRef<
                     onClick={() => setIsOpened(!isOpened)}
                 >
                     <StyledDropdownHeaderTitle
-                        id={`multi-select-dropdown-list-${id}`}
+                        id={`multi-select-dropdown-label-${id}`}
                     >
                         <span>{getHeaderTitle()}</span>
                     </StyledDropdownHeaderTitle>
@@ -193,10 +206,7 @@ const MultiSelectDropdown = forwardRef<
                                 key={option.id}
                                 displayText={option.label}
                                 onClickFn={() => clickOnOption(option)}
-                                isSelected={
-                                    allOptionsSelected ||
-                                    selectedOptionsIds[option.id]
-                                }
+                                isSelected={isOptionSelected(option)}
                                 autoFocus={
                                     selectedOptionsIds[option.id] || index === 0
                                 }

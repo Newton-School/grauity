@@ -1,5 +1,6 @@
 import { styled } from 'styled-components';
 
+import { media } from '../../foundations';
 import {
     StyledCarouselContainerProps,
     StyledCarouselControlsProps,
@@ -54,6 +55,10 @@ export const StyledCarouselItemsContainer = styled.div<StyledCarouselItemsContai
     scroll-behavior: smooth;
     transform: translateX(${({ $translateX }) => $translateX}px);
     transition: transform 0.5s ease-in-out;
+
+    ${media.reducedMotion} {
+        transition: none;
+    }
 `;
 
 export const StyledCarouselItem = styled.div<StyledCarouselItemProps>`

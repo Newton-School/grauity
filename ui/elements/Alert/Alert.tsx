@@ -28,6 +28,8 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
             type = 'default',
             variant = 'primary',
             icon = null,
+            iconSize = '20',
+            alignItems = 'start',
             title = '',
             description = '',
             top = null,
@@ -41,6 +43,8 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
             inlineButtons = false,
             maxWidth = '440px',
             className = '',
+            style,
+            ...rest
         },
         ref
     ) => {
@@ -49,10 +53,13 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
         const { iconColor, textColor, backgroundColor, borderColor } =
             getAlertBannerColors(variant, type);
 
-        const hasButton = !!actionButtons.length || showCloseButton;
+        const hasButtonGroup =
+            !!actionButtons.length ||
+            (showCloseButton && alignItems === 'start');
 
         return (
             <StyledAlertContainer
+                $alignItems={alignItems}
                 $position={position}
                 $top={top}
                 $bottom={bottom}
@@ -62,19 +69,26 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
                 $borderColor={borderColor}
                 ref={ref}
                 role="alert"
-                aria-labelledby={`alert-title-${id}`}
-                aria-describedby={`alert-description-${id}`}
+                aria-labelledby={title ? `alert-title-${id}` : undefined}
+                aria-describedby={
+                    description ? `alert-description-${id}` : undefined
+                }
                 $maxWidth={maxWidth}
                 className={className}
+                style={style}
+                {...rest}
             >
                 {iconName && (
                     <Icon
                         name={iconName}
                         color={iconColor || 'inherit'}
-                        size="20"
+                        size={iconSize}
                     />
                 )}
-                <StyledAlertBody $inlineButtons={inlineButtons}>
+                <StyledAlertBody
+                    $inlineButtons={inlineButtons}
+                    $alignItems={alignItems}
+                >
                     <StyledAlertContent>
                         {title && (
                             <StyledAlertTitle
@@ -86,6 +100,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
                         )}
                         {description && (
                             <StyledAlertDescription
+                                $alignItems={alignItems}
                                 $textColor={textColor}
                                 id={`alert-description-${id}`}
                             >
@@ -93,7 +108,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
                             </StyledAlertDescription>
                         )}
                     </StyledAlertContent>
-                    {hasButton && (
+                    {hasButtonGroup && (
                         <ButtonGroup>
                             {actionButtons.map((button, index) => (
                                 <Button
@@ -119,6 +134,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
                         )}
                         onClick={onClose}
                         size="small"
+                        ariaLabel="Close"
                     />
                 )}
             </StyledAlertContainer>

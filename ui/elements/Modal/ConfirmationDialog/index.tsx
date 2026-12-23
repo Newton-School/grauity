@@ -1,9 +1,13 @@
 import { AnimatePresence } from 'framer-motion';
 import React, { useId, useMemo } from 'react';
 
-import { useKeyboardEvent } from '../../../../hooks';
+import { useEscapeKey } from '../../../../hooks';
 import Button, { IconButton } from '../../Button';
 import Overlay from '../../Overlay';
+import {
+    MODAL_ANIMATION_DURATION_SECONDS,
+    MODAL_EXIT_ANIMATION_DURATION_SECONDS,
+} from '../constants';
 import Modal from '../Modal';
 import { ConfirmationDialogProps } from '../types';
 import { getModalAnimationProps, getShouldRender } from '../utils';
@@ -38,17 +42,15 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
         minWidth = null,
         maxHeight = '95vh',
         maxWidth = '95vw',
+        isConfirmLoading = false,
     } = props;
 
     const modalRef = React.useRef(null);
 
-    useKeyboardEvent({
-        onKeyPress: () => {
-            if (hideOnClickAway) {
-                onCancel();
-            }
-        },
-        keyCodes: ['Escape'],
+    useEscapeKey(isOpen, () => {
+        if (hideOnClickAway) {
+            onCancel();
+        }
     });
 
     const id = useId();
@@ -81,6 +83,12 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                     shouldTintOverlay
                     shouldBlurOverlay={blurBackground}
                     shouldCenterContent
+                    animationDuration={MODAL_ANIMATION_DURATION_SECONDS}
+                    exitAnimationDuration={
+                        MODAL_EXIT_ANIMATION_DURATION_SECONDS
+                    }
+                    shouldTrapFocus
+                    shouldReturnFocus
                     data-testid="testid-modalwrapper"
                 >
                     <Modal.Modal
@@ -88,8 +96,12 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                             e.stopPropagation()
                         }
                         ref={modalRef}
-                        aria-labelledby={`modal-title-${id}`}
-                        aria-describedby={`modal-description-${id}`}
+                        aria-labelledby={
+                            title ? `modal-title-${id}` : undefined
+                        }
+                        aria-describedby={
+                            description ? `modal-description-${id}` : undefined
+                        }
                         aria-modal="true"
                         role="dialog"
                         mobileBottomFullWidth={mobileBottomFullWidth}
@@ -109,7 +121,7 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                                         variant="tertiary"
                                         color="neutral"
                                         icon="close"
-                                        size='small'
+                                        size="small"
                                         ariaLabel="Close"
                                         buttonProps={{ autoFocus: true }}
                                     />
@@ -152,6 +164,7 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                                 color={confirmButtonColor}
                                 fullWidth
                                 onClick={onConfirm}
+                                loading={isConfirmLoading}
                             >
                                 {confirmText}
                             </Button>

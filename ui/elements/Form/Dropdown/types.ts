@@ -3,6 +3,8 @@ import { ACTION_COLORS } from 'ui/core';
 
 import { BaseItemOptionProps, DropdownMenuProps } from '../../DropdownMenu';
 
+export type DropdownTriggerSize = 'small' | 'medium' | 'large' | 'extra-large';
+
 export interface DropdownTriggerProps {
     /**
      * The name of the dropdown field
@@ -65,6 +67,12 @@ export interface DropdownTriggerProps {
      */
     trigger?: React.ReactNode;
 
+    ariaLabel?: string;
+
+    size?: DropdownTriggerSize;
+
+    triggerClassName?: string;
+
     /**
      * The function to call when the dropdown menu is closed
      *
@@ -77,9 +85,13 @@ export interface DropdownTriggerInternalProps extends DropdownTriggerProps {
     onTriggerClick: () => void;
     selectedValues: BaseItemOptionProps | BaseItemOptionProps[];
     multiple: boolean;
+    isOpen: boolean;
+    listboxId: string;
 }
 
-export interface DropdownProps extends DropdownTriggerProps, DropdownMenuProps {
+export interface DropdownProps
+    extends DropdownTriggerProps,
+        Omit<DropdownMenuProps, 'onEscape' | 'onTabOut'> {
     menuProps?: {
         /**
          * The width of the dropdown menu.

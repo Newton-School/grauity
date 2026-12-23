@@ -35,6 +35,8 @@ export interface LabelProps
 }
 
 export interface HelpMessageProps {
+    id?: string;
+
     /**
      * The content of the HelpMessage.
      * @type React.ReactNode
@@ -56,6 +58,8 @@ export interface HelpMessageProps {
 }
 
 export interface ErrorMessageProps {
+    id?: string;
+
     /**
      * The content of the ErrorMessage.
      * @type React.ReactNode
@@ -77,6 +81,8 @@ export interface ErrorMessageProps {
 }
 
 export interface SuccessMessageProps {
+    id?: string;
+
     /**
      * The content of the ErrorMessage.
      * @type React.ReactNode

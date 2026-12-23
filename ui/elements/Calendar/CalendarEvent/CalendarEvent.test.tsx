@@ -138,4 +138,34 @@ describe('CalendarEvent Component', () => {
         fireEvent.click(screen.getByRole('button'));
         expect(handleClick).toHaveBeenCalled();
     });
+
+    it.each(['Enter', ' '])('calls onClick with the key "%s"', (key) => {
+        const handleClick = jest.fn();
+        render(
+            <CalendarEvent
+                title="Event Title"
+                start={new Date(2024, 9, 25, 10, 0)}
+                end={new Date(2024, 9, 25, 12, 0)}
+                onClick={handleClick}
+            />
+        );
+        const event = screen.getByRole('button');
+        expect(fireEvent.keyDown(event, { key })).toBe(false);
+        fireEvent.keyDown(event, { key: 'a' });
+        expect(handleClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses chip text that stays white in dark mode', () => {
+        render(
+            <CalendarEvent
+                title="Event Title"
+                chipContent="Live"
+                start={new Date(2024, 9, 25, 10, 0)}
+                end={new Date(2024, 9, 25, 12, 0)}
+            />
+        );
+        expect(screen.getByText('Live').parentElement).toHaveStyle(
+            'color: var(--text-emphasis-white-default, #ffffff)'
+        );
+    });
 });

@@ -3,6 +3,7 @@ import React, { useId } from 'react';
 import { Icon } from '../../Icon';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
+import { useFieldMessages } from '../useFieldMessages';
 import {
     StyledCheckbox,
     StyledCheckboxButton,
@@ -33,6 +34,11 @@ const Checkbox: React.FC<CheckboxProps> = ({
     color = 'brand',
 }) => {
     const id = useId();
+    const { helpMessageId, errorMessageId, ariaDescribedBy, ariaInvalid } =
+        useFieldMessages({
+            hasHelpMessage: !!helpMessage,
+            hasErrorMessage: !!errorMessage,
+        });
 
     const handleCheckboxButtonClick = (
         e: React.MouseEvent<HTMLButtonElement>
@@ -81,7 +87,10 @@ const Checkbox: React.FC<CheckboxProps> = ({
                     disabled={isDisabled}
                     id={`checkbox-${id}`}
                     $indeterminate={isIndeterminate}
-                    aria-labelledby={`checkbox-label-${id}`}
+                    aria-labelledby={label ? `checkbox-label-${id}` : undefined}
+                    aria-describedby={ariaDescribedBy}
+                    aria-invalid={ariaInvalid}
+                    aria-required={isRequired || undefined}
                     $color={color}
                 >
                     {isChecked && !isIndeterminate && (
@@ -110,8 +119,12 @@ const Checkbox: React.FC<CheckboxProps> = ({
                     </StyledCheckboxLabel>
                 )}
             </StyledCheckbox>
-            {helpMessage && <HelpMessage>{helpMessage}</HelpMessage>}
-            {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+            {helpMessage && (
+                <HelpMessage id={helpMessageId}>{helpMessage}</HelpMessage>
+            )}
+            {errorMessage && (
+                <ErrorMessage id={errorMessageId}>{errorMessage}</ErrorMessage>
+            )}
         </StyledCheckboxWithMessage>
     );
 };

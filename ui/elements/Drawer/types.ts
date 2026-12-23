@@ -7,6 +7,8 @@ export enum DrawerPosition {
     RIGHT = 'right',
 }
 
+export type DrawerCloseReason = 'escape' | 'overlay' | 'close-button';
+
 export interface DrawerProps {
     /**
      * The content to be displayed inside the Drawer.
@@ -70,6 +72,16 @@ export interface DrawerProps {
      * Custom styles to override drawer styling
      */
     styles?: React.CSSProperties;
+
+    title?: React.ReactNode;
+
+    showCloseButton?: boolean;
+
+    closeOnEscape?: boolean;
+
+    onCloseWithReason?: (reason: DrawerCloseReason) => void;
+
+    ariaLabel?: string;
 }
 
 export interface StyledDrawerProps extends StyledDivProps {
@@ -77,6 +89,7 @@ export interface StyledDrawerProps extends StyledDivProps {
     $width: string;
     $fullScreen?: boolean;
     $position: 'left' | 'right';
+    $isColumn?: boolean;
 }
 
 export interface StyledDrawerContentProps extends StyledDivProps {

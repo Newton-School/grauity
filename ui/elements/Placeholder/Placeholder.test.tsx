@@ -36,4 +36,19 @@ describe('Placeholder Component', () => {
         const placeholder = screen.getByTestId('data-testid-placeholder');
         expect(placeholder).toHaveClass('custom-class');
     });
+
+    it('stops the shimmer for reduced motion', () => {
+        render(<Placeholder />);
+        const className = screen
+            .getByTestId('data-testid-placeholder')
+            .className.trim()
+            .split(' ')
+            .pop();
+        const css = Array.from(document.querySelectorAll('style'))
+            .map((style) => style.textContent)
+            .join('');
+        expect(css).toContain(
+            `@media (prefers-reduced-motion: reduce){.${className}::after{animation:none;}}`
+        );
+    });
 });

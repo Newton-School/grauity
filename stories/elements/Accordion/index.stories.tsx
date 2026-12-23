@@ -56,6 +56,13 @@ Component.args = {
     ...defaultArgs,
 };
 
+export const Disabled = Template.bind({});
+
+Disabled.args = {
+    ...defaultArgs,
+    isDisabled: true,
+};
+
 const meta: Meta<typeof Accordion> = {
     title: 'Elements/Accordion',
     component: Accordion,

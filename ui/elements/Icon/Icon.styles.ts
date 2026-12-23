@@ -1,11 +1,7 @@
-import { css, keyframes, styled } from 'styled-components';
+import { css, styled } from 'styled-components';
 
+import { media, spin } from '../../foundations';
 import { StyledIconProps } from './types';
-
-const iconLoading = keyframes`
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-`;
 
 export const StyledIcon = styled.i<StyledIconProps>`
     display: flex;
@@ -33,7 +29,7 @@ export const StyledIcon = styled.i<StyledIconProps>`
             width: 1em;
 
             &.inverted {
-                color: var(--icon-color-white);
+                color: var(--text-emphasis-white-default, #ffffff);
                 background-color: ${$color};
             }
         }
@@ -48,7 +44,7 @@ export const StyledIcon = styled.i<StyledIconProps>`
                 width: 1em;
 
                 &.inverted {
-                    color: var(--disabled-icon-color-white);
+                    color: var(--text-emphasis-white-disabled, #f6f7f9);
                     background-color: ${$color};
                 }
             }
@@ -57,7 +53,11 @@ export const StyledIcon = styled.i<StyledIconProps>`
 
 
     &.loading {
-        animation: ${iconLoading} 2s linear infinite;
+        animation: ${spin} 2s linear infinite;
+
+        ${media.reducedMotion} {
+            animation-duration: 6s;
+        }
     }
 
     &.fitted {
@@ -84,7 +84,7 @@ export const StyledIcon = styled.i<StyledIconProps>`
     &.link {
         cursor: pointer;
         opacity: 0.8;
-        transition: opacity 0.1s ease-in-out;
+        transition: opacity var(--motion-control-hover, 100ms ease);
 
         &:hover {
             opacity: 1;

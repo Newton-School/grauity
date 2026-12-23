@@ -38,6 +38,8 @@ export interface TabsProps {
      */
     backgroundColor?: string;
 
+    activeTab?: number;
+
     /**
      * The index of the tab that should be initially focused.
      * @default 0

@@ -1,27 +1,9 @@
 import { CalendarView } from '../types';
+import { addDays, addMonths } from '../utils';
 
-export const getEpochDiffForDateChange = (
+export const shiftDateByView = (
     date: Date,
-    view: CalendarView
-): number => {
-    const nextMonth = new Date(
-        date.getFullYear(),
-        date.getMonth() + 1,
-        date.getDate()
-    );
-
-    const nextWeek = new Date(
-        date.getFullYear(),
-        date.getMonth(),
-        date.getDate() + 7
-    );
-
-    switch (view) {
-        case 'monthly':
-            return nextMonth.getTime() - date.getTime();
-        case 'weekly':
-            return nextWeek.getTime() - date.getTime();
-        default:
-            return 0;
-    }
-};
+    view: CalendarView,
+    amount: number
+): Date =>
+    view === 'monthly' ? addMonths(date, amount) : addDays(date, amount * 7);

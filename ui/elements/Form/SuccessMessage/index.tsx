@@ -8,14 +8,14 @@ import {
 import { SuccessMessageProps } from '../types';
 
 export const SuccessMessage = (props: SuccessMessageProps) => {
-    const { children, iconSize = '20', style } = props;
+    const { id, children, iconSize = '20', style } = props;
 
     if (!children) {
         return null;
     }
 
     return (
-        <StyledSuccessMessage>
+        <StyledSuccessMessage id={id}>
             <Icon
                 name="exclamation-circle"
                 color="currentColor"

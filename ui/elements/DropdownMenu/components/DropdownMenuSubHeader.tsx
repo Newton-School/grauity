@@ -6,10 +6,12 @@ import { BaseItemSubHeaderProps } from '../types';
 interface DropdownMenuSubHeaderProps extends BaseItemSubHeaderProps {
     itemRef: (el: HTMLDivElement) => void;
     onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void;
+    onFocus: () => void;
+    tabIndex: number;
 }
 
 const DropdownMenuSubHeader = (props: DropdownMenuSubHeaderProps) => {
-    const { title, itemRef, onKeyDown } = props;
+    const { title, itemRef, onKeyDown, onFocus, tabIndex } = props;
 
     if (!title) {
         return null;
@@ -18,9 +20,10 @@ const DropdownMenuSubHeader = (props: DropdownMenuSubHeaderProps) => {
     return (
         <StyledDropdownMenuSubHeader
             ref={itemRef}
-            tabIndex={0}
+            tabIndex={tabIndex}
             aria-label={title}
             onKeyDown={onKeyDown}
+            onFocus={onFocus}
         >
             {title}
         </StyledDropdownMenuSubHeader>

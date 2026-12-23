@@ -251,3 +251,11 @@ CustomTrigger.args = {
     },
     trigger: <NSButton>Custom Trigger</NSButton>,
 };
+
+export const Small = ExampleSingleSelectTemplate.bind({});
+Small.args = {
+    ...singleSelectArgs,
+    label: '',
+    ariaLabel: 'Category',
+    size: 'small',
+};

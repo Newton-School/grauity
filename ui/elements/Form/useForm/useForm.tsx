@@ -104,7 +104,7 @@ const useForm = ({
         } else if (shouldFocusOnFirstError) {
             focusOnFirstErrorField(errorObj, formFieldRefs);
         }
-    }, [validate]);
+    }, [validate, onSubmit, formData, shouldFocusOnFirstError]);
 
     const changeFormData = useCallback((newData: FormState) => {
         setFormData((prev) => {
@@ -121,7 +121,7 @@ const useForm = ({
                 return { ...prev, [name]: value };
             });
         },
-        [setFormData]
+        [validate, formData, whenToValidate]
     );
 
     const handleIndividualFieldValidation = useCallback(

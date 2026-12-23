@@ -20,3 +20,11 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+export const ClampedLines = Template.bind({});
+
+ClampedLines.args = {
+    ...defaultArgs,
+    lines: 2,
+    style: { width: '160px' },
+};

@@ -1,18 +1,21 @@
 /* eslint-disable indent */
 import { AnimatePresence } from 'framer-motion';
 import { debounce } from 'lodash-es';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { useEscapeKey } from '../../../../hooks';
+import { MOTION_DURATIONS } from '../../../foundations';
 import DropdownMenu, { BaseItemOptionProps } from '../../DropdownMenu';
 import { DROPDOWN_MENU_MAX_HEIGHT } from '../../DropdownMenu/constants';
 import {
     defaultSearchMethod,
+    getListboxId,
     getOptionsFromBaseDropdownItems,
     getSelectedValuesForDropdownType,
 } from '../../DropdownMenu/utils';
 import Overlay from '../../Overlay';
 import ComboboxTrigger from './ComboboxTrigger';
-import { ComboboxProps } from './types';
+import { ComboboxMenuLayout, ComboboxProps } from './types';
 import { calculateDropdownMenuLayoutForCombobox } from './utils';
 
 /**
@@ -52,22 +55,58 @@ const Combobox = (props: ComboboxProps) => {
     const dropdownMenuId = `dropdown-menu-${id}`;
 
     const [isOpen, setIsOpen] = useState<boolean>(false);
-    const [options, setOptions] = useState<BaseItemOptionProps[]>([]);
     const [inputText, setInputText] = useState<string>('');
-    const [dropdownMenuHeight, setDropdownMenuHeight] = useState(
-        DROPDOWN_MENU_MAX_HEIGHT
-    );
-    const [overlayStyles, setOverlayStyles] = useState<React.CSSProperties>({});
-    const [searchedOptions, setSearchedOptions] = useState<
-        BaseItemOptionProps[] | null
-    >(null);
+    const [searchText, setSearchText] = useState<string>('');
+    const [menuLayout, setMenuLayout] = useState<ComboboxMenuLayout>({
+        position: { top: 0, left: 0 },
+        maxHeight: DROPDOWN_MENU_MAX_HEIGHT,
+        style: {},
+    });
     const [selectedOptions, setSelectedOptions] = useState<
         BaseItemOptionProps | BaseItemOptionProps[]
     >(getSelectedValuesForDropdownType(multiple, value));
 
+    const appliedOptions = useRef(selectedOptions);
+    const shouldFocusFirstOption = useRef(false);
     const triggerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const dropdownMenuRef = useRef<HTMLDivElement>(null);
+
+    const visibleItems =
+        useDefaultSearchMethod && searchText
+            ? defaultSearchMethod(
+                  searchText,
+                  getOptionsFromBaseDropdownItems(items)
+              )
+            : items;
+
+    const applyOptions = (
+        values: BaseItemOptionProps | BaseItemOptionProps[]
+    ) => {
+        appliedOptions.current = values;
+        setSelectedOptions(values);
+    };
+
+    const handleSearchInputChange = (text: string) => {
+        setSearchText(text);
+        if (typeof onTextInputChange === 'function') {
+            onTextInputChange(text);
+        }
+    };
+
+    const latestSearchHandler = useRef(handleSearchInputChange);
+
+    const handleDebouncedSearchInputChange = useMemo(
+        () =>
+            debounce((text: string) => latestSearchHandler.current(text), 500),
+        []
+    );
+
+    const clearInputText = () => {
+        handleDebouncedSearchInputChange.cancel();
+        setInputText('');
+        handleSearchInputChange('');
+    };
 
     const handleDropdownMenuClose = (
         values: BaseItemOptionProps | BaseItemOptionProps[]
@@ -77,36 +116,50 @@ const Combobox = (props: ComboboxProps) => {
         inputRef?.current?.focus();
     };
 
+    const closeWithoutChange = () => {
+        handleDropdownMenuClose(appliedOptions.current);
+        clearInputText();
+    };
+
+    const focusFirstOption = () => {
+        dropdownMenuRef.current
+            ?.querySelector<HTMLElement>('[role="option"]:not([disabled])')
+            ?.focus();
+    };
+
     const onItemDismissClick = (item: BaseItemOptionProps) => {
         if (multiple) {
             const newSelectedOptions = (
                 selectedOptions as BaseItemOptionProps[]
             ).filter((opt) => opt.value !== item.value);
-            setSelectedOptions(newSelectedOptions);
+            applyOptions(newSelectedOptions);
             onChange(newSelectedOptions);
         } else {
-            setSelectedOptions([]);
+            applyOptions([]);
             onChange(null);
         }
     };
 
-    const handleSearchInputChange = (text: string) => {
-        if (useDefaultSearchMethod) {
-            const filteredOptions = defaultSearchMethod(text, options);
-            if (filteredOptions.length > 0 || text) {
-                setSearchedOptions(filteredOptions);
-            } else {
-                setSearchedOptions([]);
-            }
-        }
-
-        if (typeof onTextInputChange === 'function') {
-            onTextInputChange(text);
-        }
-    };
-
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (shouldDismissOnBackspace && e.key === 'Backspace' && !inputText) {
+        if (
+            e.key === 'ArrowDown' &&
+            !e.defaultPrevented &&
+            !e.nativeEvent.isComposing
+        ) {
+            e.preventDefault();
+            if (isOpen) {
+                focusFirstOption();
+            } else {
+                shouldFocusFirstOption.current = true;
+                setIsOpen(true);
+            }
+        } else if (e.key === 'Tab' && isOpen) {
+            closeWithoutChange();
+        } else if (
+            shouldDismissOnBackspace &&
+            e.key === 'Backspace' &&
+            !inputText
+        ) {
             const selectedOptionsList = Array.isArray(selectedOptions)
                 ? selectedOptions
                 : [selectedOptions];
@@ -119,37 +172,50 @@ const Combobox = (props: ComboboxProps) => {
         }
     };
 
-    const handleDebouncedSearchInputChange = useCallback(
-        debounce((text: string) => handleSearchInputChange(text), 500),
-        [options, useDefaultSearchMethod]
-    );
+    const handleMenuTabOut = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.shiftKey) {
+            e.preventDefault();
+            inputRef.current?.focus();
+        } else {
+            closeWithoutChange();
+        }
+    };
 
-    const [dropdownMenuPosition, setDropdownMenuPosition] = useState(
-        calculateDropdownMenuLayoutForCombobox(triggerRef).position
+    useEscapeKey(isOpen, closeWithoutChange);
+
+    useEffect(() => {
+        latestSearchHandler.current = handleSearchInputChange;
+    });
+
+    useEffect(
+        () => () => handleDebouncedSearchInputChange.cancel(),
+        [handleDebouncedSearchInputChange]
     );
 
     useEffect(() => {
-        setSelectedOptions(getSelectedValuesForDropdownType(multiple, value));
+        applyOptions(getSelectedValuesForDropdownType(multiple, value));
     }, [value, items, multiple]);
 
     useEffect(() => {
-        const filteredOptions = getOptionsFromBaseDropdownItems(items);
-        setOptions(filteredOptions);
-        setSearchedOptions(null);
+        setSearchText('');
     }, [items]);
 
     useEffect(() => {
-        const { position, maxHeight, style } =
-            calculateDropdownMenuLayoutForCombobox(triggerRef);
-        setDropdownMenuHeight(maxHeight);
-        setDropdownMenuPosition(position);
-        setOverlayStyles(style);
+        setMenuLayout(calculateDropdownMenuLayoutForCombobox(triggerRef));
     }, [selectedOptions, isOpen]);
+
+    useEffect(() => {
+        if (isOpen && shouldFocusFirstOption.current) {
+            focusFirstOption();
+        }
+        shouldFocusFirstOption.current = false;
+    }, [isOpen]);
 
     return (
         <AnimatePresence>
             <ComboboxTrigger
                 {...props}
+                key="combobox-trigger"
                 ref={triggerRef}
                 inputRef={inputRef}
                 onTriggerClick={() => {
@@ -165,20 +231,18 @@ const Combobox = (props: ComboboxProps) => {
                 }}
                 onKeyDown={handleKeyDown}
                 isOpen={isOpen}
-                dropdownMenuId={dropdownMenuId}
+                listboxId={getListboxId(dropdownMenuId)}
                 tagProps={tagProps}
             />
             {isOpen && (
                 <Overlay
-                    position={dropdownMenuPosition}
+                    key="combobox-menu-overlay"
+                    position={menuLayout.position}
                     shouldFocusOnFirstElement={false}
                     shouldDisableScroll={isOpen}
-                    onOverlayClick={() => {
-                        handleDropdownMenuClose(selectedOptions);
-                        setInputText('');
-                        handleSearchInputChange('');
-                    }}
-                    style={overlayStyles}
+                    exitAnimationDuration={MOTION_DURATIONS['200ms'] / 1000}
+                    onOverlayClick={closeWithoutChange}
+                    style={menuLayout.style}
                 >
                     <DropdownMenu
                         {...props}
@@ -186,11 +250,7 @@ const Combobox = (props: ComboboxProps) => {
                         applyOnOptionSelectInMultipleMode={
                             applyOnOptionSelectInMultipleMode
                         }
-                        items={
-                            Array.isArray(searchedOptions)
-                                ? searchedOptions
-                                : items
-                        }
+                        items={visibleItems}
                         searchable={false}
                         width={
                             fullWidth
@@ -200,19 +260,20 @@ const Combobox = (props: ComboboxProps) => {
                                   }px`
                                 : width
                         }
-                        maxHeight={`${dropdownMenuHeight}px`}
+                        maxHeight={`${menuLayout.maxHeight}px`}
                         ref={dropdownMenuRef}
                         onChange={(values) => {
-                            setSelectedOptions(values);
+                            applyOptions(values);
                             onChange(values);
                             if (multiple && !showActionButtons) {
                                 inputRef?.current?.focus();
                             } else {
                                 handleDropdownMenuClose(values);
                             }
-                            setInputText('');
-                            handleSearchInputChange('');
+                            clearInputText();
                         }}
+                        onEscape={() => {}}
+                        onTabOut={handleMenuTabOut}
                     />
                 </Overlay>
             )}

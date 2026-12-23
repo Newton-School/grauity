@@ -106,6 +106,16 @@ const MultiStepModal = (props: MultiStepModalProps) => {
                             {modalSteps.map((_, index) => (
                                 <StyledModalPaginationItem
                                     key={`modal-pagination-item-${index + 1}`}
+                                    as="button"
+                                    type="button"
+                                    aria-label={`Go to step ${index + 1} of ${
+                                        modalSteps.length
+                                    }`}
+                                    aria-current={
+                                        index === currentStep
+                                            ? 'step'
+                                            : undefined
+                                    }
                                     $active={index === currentStep}
                                     onClick={() => setCurrentStep(index)}
                                 />

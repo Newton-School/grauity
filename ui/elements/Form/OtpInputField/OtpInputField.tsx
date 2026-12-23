@@ -1,15 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { ErrorMessage } from '../ErrorMessage';
 import { Label } from '../Label/index';
 import { SuccessMessage } from '../SuccessMessage';
+import { useFieldMessages } from '../useFieldMessages';
 import {
     StyledOtpContainer,
     StyledOtpInput,
     StyledOtpInputField,
 } from './OtpInputField.styles';
 import { OtpInputFieldProps } from './types';
-import { getSplitOtpValue } from './utils';
+import { fillOtpValue, getAllowedCharacters, getSplitOtpValue } from './utils';
 
 const OtpInputField = (props: OtpInputFieldProps) => {
     const {
@@ -17,6 +18,8 @@ const OtpInputField = (props: OtpInputFieldProps) => {
         label,
         name,
         length = 4,
+        type = 'numeric',
+        isFluid = false,
         onChange = () => {},
         onBlur = () => {},
         style,
@@ -28,6 +31,16 @@ const OtpInputField = (props: OtpInputFieldProps) => {
         color = 'brand',
         className,
     } = props;
+
+    const id = useId();
+    const labelId = `otp-label-${id}`;
+    const successMessageId = `success-message-${id}`;
+    const { errorMessageId, ariaDescribedBy } = useFieldMessages({
+        hasHelpMessage: false,
+        hasErrorMessage: isOtpWrong && !!errorMessage,
+        describedBy:
+            isOtpCorrect && successMessage ? successMessageId : undefined,
+    });
 
     const inputRefs = useRef<Array<HTMLInputElement | null>>(
         Array(length).fill(null)
@@ -44,12 +57,26 @@ const OtpInputField = (props: OtpInputFieldProps) => {
         });
     };
 
+    const fillFrom = (startIndex: number, characters: string[]) => {
+        handleChange(fillOtpValue(otpValue, characters, startIndex, length));
+        inputRefs.current[
+            Math.min(startIndex + characters.length, length - 1)
+        ]?.focus();
+    };
+
     const handleIndividualInputChange = (
         event: React.FormEvent<HTMLInputElement>,
         index: number
     ) => {
         const newValue = (event.target as HTMLInputElement).value;
-        if (newValue.length > 1 || !/^\d*$/.test(newValue)) {
+        const characters = getAllowedCharacters(newValue, type);
+        if (newValue.length > 1) {
+            if (characters.length >= length) {
+                fillFrom(0, characters);
+            }
+            return;
+        }
+        if (characters.length !== newValue.length) {
             return;
         }
         const updatedOtpValue = [...otpValue];
@@ -92,30 +119,18 @@ const OtpInputField = (props: OtpInputFieldProps) => {
         }
     };
 
-    const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const handlePaste = (
+        event: React.ClipboardEvent<HTMLInputElement>,
+        index: number
+    ) => {
         event.preventDefault();
-        const pastedData = event.clipboardData
-            .getData('text')
-            .replace(/[^0-9]/g, '');
-        const otpArray = pastedData.split('');
-        const updatedOtpValue = [...otpValue];
-
-        const focusedIndex = inputRefs.current.findIndex(
-            (ref) => ref === document.activeElement
+        const characters = getAllowedCharacters(
+            event.clipboardData.getData('text'),
+            type
         );
-
-        if (focusedIndex !== -1) {
-            otpArray.forEach((newValue, index) => {
-                const targetIndex = focusedIndex + index;
-                if (targetIndex < length) {
-                    updatedOtpValue[targetIndex] = newValue;
-                }
-            });
-            inputRefs.current[
-                Math.min(focusedIndex + otpArray.length, length - 1)
-            ]?.focus();
+        if (characters.length > 0) {
+            fillFrom(characters.length >= length ? 0 : index, characters);
         }
-        handleChange(updatedOtpValue);
     };
 
     const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
@@ -144,6 +159,7 @@ const OtpInputField = (props: OtpInputFieldProps) => {
         <StyledOtpInputField className={className}>
             {label && (
                 <Label
+                    id={labelId}
                     name={name}
                     isRequired
                     color={color === 'brand' ? 'primary' : color}
@@ -151,7 +167,11 @@ const OtpInputField = (props: OtpInputFieldProps) => {
                     {label}
                 </Label>
             )}
-            <StyledOtpContainer onBlur={handleBlur}>
+            <StyledOtpContainer
+                role="group"
+                aria-labelledby={label ? labelId : undefined}
+                onBlur={handleBlur}
+            >
                 {Array.from({ length }).map((_, index) => {
                     return (
                         <StyledOtpInput
@@ -160,6 +180,14 @@ const OtpInputField = (props: OtpInputFieldProps) => {
                                 inputRefs.current[index] = el;
                             }}
                             as="input"
+                            id={index === 0 ? name : undefined}
+                            aria-label={`${
+                                type === 'numeric' ? 'Digit' : 'Character'
+                            } ${index + 1} of ${length}`}
+                            aria-describedby={ariaDescribedBy}
+                            aria-invalid={isOtpWrong || undefined}
+                            aria-required
+                            autoComplete={index === 0 ? 'one-time-code' : 'off'}
                             style={style}
                             placeholder="-"
                             value={otpValue[index] || ''}
@@ -167,23 +195,28 @@ const OtpInputField = (props: OtpInputFieldProps) => {
                                 handleIndividualInputChange(e, index)
                             }
                             onKeyDown={(e) => handleKeyDown(e, index)}
-                            maxLength={1}
-                            onPaste={(e) => handlePaste(e)}
+                            maxLength={index === 0 ? length : 1}
+                            onPaste={(e) => handlePaste(e, index)}
                             onFocus={(e) => e.target.select()}
                             $isOtpCorrect={isOtpCorrect}
                             $isOtpWrong={isOtpWrong}
                             disabled={isDisabled}
                             $color={color}
-                            inputMode="numeric"
+                            $isFluid={isFluid}
+                            inputMode={type === 'numeric' ? 'numeric' : 'text'}
                         />
                     );
                 })}
             </StyledOtpContainer>
             {isOtpWrong && (
-                <ErrorMessage iconSize="16">{errorMessage}</ErrorMessage>
+                <ErrorMessage id={errorMessageId} iconSize="16">
+                    {errorMessage}
+                </ErrorMessage>
             )}
             {isOtpCorrect && (
-                <SuccessMessage iconSize="16">{successMessage}</SuccessMessage>
+                <SuccessMessage id={successMessageId} iconSize="16">
+                    {successMessage}
+                </SuccessMessage>
             )}
         </StyledOtpInputField>
     );

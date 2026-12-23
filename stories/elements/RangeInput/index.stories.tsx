@@ -25,3 +25,29 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+export const Single = Template.bind({});
+
+Single.args = {
+    ...defaultArgs,
+    mode: 'single',
+    value: { min: 0, max: 40 },
+    ariaLabel: 'Volume',
+};
+
+export const WithFormattedValue = Template.bind({});
+
+WithFormattedValue.args = {
+    ...defaultArgs,
+    value: { min: 20, max: 60 },
+    formatValue: (value: number) => `${value} km`,
+    ariaLabel: 'Distance',
+};
+
+export const Disabled = Template.bind({});
+
+Disabled.args = {
+    ...defaultArgs,
+    value: { min: 20, max: 60 },
+    isDisabled: true,
+};

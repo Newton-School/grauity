@@ -17,6 +17,7 @@ function Tab(props: TabProps) {
         style = {},
         children = null,
         subText = '',
+        suffix = null,
         icon = '',
         iconSize = '20',
         iconPosition = 'left',
@@ -46,13 +47,13 @@ function Tab(props: TabProps) {
             $variant={variant}
             role="tab"
             aria-selected={isActive}
-            aria-controls={ariaControls}
-            id={id}
+            aria-controls={ariaControls || undefined}
+            id={id || undefined}
             disabled={disabled}
             tabIndex={tabIndex}
         >
             {icon && <Icon name={icon} size={iconSize} color="inherit" />}
-            {(children || subText) && (
+            {(children || subText || suffix) && (
                 <StyledTabContainer>
                     {children && (
                         <StyledTabContent $size={size}>
@@ -67,6 +68,7 @@ function Tab(props: TabProps) {
                         ) : (
                             subText
                         ))}
+                    {suffix}
                 </StyledTabContainer>
             )}
         </StyledTab>

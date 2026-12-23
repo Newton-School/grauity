@@ -28,3 +28,20 @@ Default.args = {
     defaultCurrentPage: 1,
     className: 'custom-pagination-class',
 };
+
+const ControlledTemplate = (args: PaginationProps) => {
+    const [currentPage, setCurrentPage] = React.useState(5);
+
+    return (
+        <NSPagination
+            {...args}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+        />
+    );
+};
+
+export const Controlled = ControlledTemplate.bind({});
+Controlled.args = {
+    totalPageCount: 20,
+};

@@ -15,20 +15,22 @@ export const StyledTextAreaFieldContainer = styled.div`
 `;
 
 export const StyledTextArea = styled.textarea<StyledTextAreaComponentProps>`
-    border-radius: var(--corner-radius-radius4, 8px);
+    border-radius: var(--corner-radius-8px, 8px);
     color: var(--text-emphasis-primary-default, #16191d);
-    border-radius: var(--corner-radius-radius4, 8px);
+    border-radius: var(--corner-radius-8px, 8px);
+    color-scheme: var(--color-scheme, light);
     box-sizing: border-box;
     background: var(--bg-subtle-primary-default, #fff);
     border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
     font-family: var(--font-family);
-    font-weight: var(--font-weight-fw-10, 500);
-    line-height: var(--line-height-lh-70, 26px);
+    font-weight: var(--font-weight-500, 500);
+    line-height: var(--line-height-26px, 26px);
     letter-spacing: var(--letter-spacing-ls-30, 0.1px);
-    font-size: var(--font-size-fs-30, 16px);
+    font-size: var(--font-size-16px, 16px);
     color: var(--text-emphasis-primary-default, #16191d);
-    transition: border-color 0.15s ease-in-out,
-        background-color 0.15s ease-in-out, outline 0.2s ease-in-out;
+    transition: border-color var(--motion-duration-150ms, 150ms) ease-in-out,
+        background-color var(--motion-duration-150ms, 150ms) ease-in-out,
+        outline var(--motion-duration-200ms, 200ms) ease-in-out;
     outline: 0px solid transparent;
 
     ${({ $size }) =>
@@ -40,6 +42,12 @@ export const StyledTextArea = styled.textarea<StyledTextAreaComponentProps>`
     &:hover {
         background: var(--bg-subtle-primary-hover, #f6f7f9);
     }
+
+    ${({ $isAutoResize }) =>
+        $isAutoResize &&
+        css`
+            resize: none;
+        `}
 
     ${({ $color }) => $color && getTextFieldStyles($color)}
 

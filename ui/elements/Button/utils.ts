@@ -1,134 +1,151 @@
 import { css } from 'styled-components';
 
 import { BUTTON_COLORS_ENUM, BUTTON_VARIANTS_ENUM } from './constants';
-import { ButtonColors, ButtonVariants } from './types';
+import { ButtonColors, ButtonElementProps, ButtonVariants } from './types';
+
+const getHoverBackground = (color: ButtonColors) =>
+    color === BUTTON_COLORS_ENUM.NEUTRAL
+        ? 'var(--bg-subtle-primary-hover, #f6f7f9)'
+        : `var(--bg-subtle-${color}-default)`;
+
+const getVariantStyles = (variant: ButtonVariants, color: ButtonColors) => {
+    const isNeutral = color === BUTTON_COLORS_ENUM.NEUTRAL;
+    const colorSpace = isNeutral ? 'primary' : color;
+    const disabledText = `color: var(--text-emphasis-${colorSpace}-disabled);`;
+
+    switch (variant) {
+        case BUTTON_VARIANTS_ENUM.PRIMARY: {
+            const background = isNeutral
+                ? '--bg-subtle-invert-primary'
+                : `--bg-emphasis-${color}`;
+            const text = isNeutral ? 'invert-primary' : 'white';
+
+            return {
+                base: `
+                    background: var(${background}-default);
+                    color: var(--text-emphasis-${text}-default);
+                    border: none;
+                `,
+                hover: `background: var(${background}-hover);`,
+                disabled: `
+                    background: var(${background}-disabled);
+                    color: var(--text-emphasis-white-disabled, #f6f7f9);
+                `,
+            };
+        }
+        case BUTTON_VARIANTS_ENUM.SECONDARY:
+            return {
+                base: `
+                    color: var(--text-emphasis-${colorSpace}-default);
+                    border: 1.5px solid
+                        var(--border-subtle-${colorSpace}-default);
+                    background: var(--bg-subtle-primary-default, #ffffff);
+                `,
+                hover: `background: ${getHoverBackground(color)};`,
+                disabled: `
+                    border: 1.5px solid
+                        var(--border-subtle-${colorSpace}-disabled);
+                    ${disabledText}
+                `,
+            };
+        case BUTTON_VARIANTS_ENUM.TERTIARY:
+            return {
+                base: `
+                    color: var(--text-emphasis-${colorSpace}-default);
+                    border: none;
+                    background: transparent;
+                `,
+                hover: `background: ${getHoverBackground(color)};`,
+                disabled: disabledText,
+            };
+        case BUTTON_VARIANTS_ENUM.TEXT:
+            return {
+                base: `
+                    color: var(--text-emphasis-${colorSpace}-default);
+                    border: none;
+                    background: transparent;
+                `,
+                hover: '',
+                disabled: disabledText,
+            };
+        default:
+            return null;
+    }
+};
 
 export const getButtonStyles = ({
     variant = 'primary',
     color = 'brand',
+    isInert = false,
 }: {
     variant: ButtonVariants;
     color: ButtonColors;
+    isInert?: boolean;
 }) => {
-    switch (variant) {
-        case BUTTON_VARIANTS_ENUM.PRIMARY: {
-            const colorSpace =
-                color === BUTTON_COLORS_ENUM.NEUTRAL ? 'invert-primary' : color;
-            const colorSpaceInverted =
-                color === BUTTON_COLORS_ENUM.NEUTRAL ? 'primary' : color;
-            const textColorSpace =
-                color === BUTTON_COLORS_ENUM.NEUTRAL
-                    ? 'invert-primary'
-                    : 'white';
-            const bgColorIntensity =
-                color === BUTTON_COLORS_ENUM.NEUTRAL ? 'subtle' : 'emphasis';
-
-            return css`
-                background: var(--bg-${bgColorIntensity}-${colorSpace}-default);
-                color: var(--text-emphasis-${textColorSpace}-default);
-                border: none;
-                outline: 0px solid transparent;
-                &:hover:not([disabled]) {
-                    background: var(
-                        --bg-${bgColorIntensity}-${colorSpace}-hover
-                    );
-                }
-                &:focus {
-                    outline: 0px solid transparent;
-                }
-                &:focus-visible {
-                    outline: 3px solid
-                        var(--border-subtle-${colorSpaceInverted}-default);
-                }
-                &:disabled {
-                    background: var(
-                        --bg-${bgColorIntensity}-${colorSpace}-disabled
-                    );
-                    color: var(--text-emphasis-white-disabled, #f6f7f9);
-                }
-            `;
-        }
-        case BUTTON_VARIANTS_ENUM.SECONDARY: {
-            const colorSpace =
-                color === BUTTON_COLORS_ENUM.NEUTRAL ? 'primary' : color;
-            const hoverBackgroundColor =
-                color === BUTTON_COLORS_ENUM.NEUTRAL
-                    ? 'var(--bg-subtle-primary-hover, #f6f7f9)'
-                    : `var(--bg-subtle-${color}-default)`;
-
-            return css`
-                color: var(--text-emphasis-${colorSpace}-default);
-                border: 1.5px solid var(--border-subtle-${colorSpace}-default);
-                outline: 0px solid transparent;
-                background: var(--bg-subtle-primary-default, #ffffff);
-                &:hover:not([disabled]) {
-                    background: ${hoverBackgroundColor};
-                }
-                &:focus {
-                    outline: 0px solid transparent;
-                }
-                &:focus-visible {
-                    outline: 3px solid
-                        var(--border-subtle-${colorSpace}-default);
-                }
-                &:disabled {
-                    border: 1.5px solid
-                        var(--border-subtle-${colorSpace}-disabled);
-                    color: var(--text-emphasis-${colorSpace}-disabled);
-                }
-            `;
-        }
-        case BUTTON_VARIANTS_ENUM.TERTIARY: {
-            const colorSpace =
-                color === BUTTON_COLORS_ENUM.NEUTRAL ? 'primary' : color;
-            const hoverBackgroundColor =
-                color === BUTTON_COLORS_ENUM.NEUTRAL
-                    ? 'var(--bg-subtle-primary-hover, #f6f7f9)'
-                    : `var(--bg-subtle-${color}-default)`;
-
-            return css`
-                color: var(--text-emphasis-${colorSpace}-default);
-                border: none;
-                outline: 0px solid transparent;
-                background: transparent;
-                &:hover:not([disabled]) {
-                    background: ${hoverBackgroundColor};
-                }
-                &:focus {
-                    outline: 0px solid transparent;
-                }
-                &:focus-visible {
-                    outline: 3px solid
-                        var(--border-subtle-${colorSpace}-default);
-                }
-                &:disabled {
-                    color: var(--text-emphasis-${colorSpace}-disabled);
-                }
-            `;
-        }
-        case BUTTON_VARIANTS_ENUM.TEXT: {
-            const colorSpace =
-                color === BUTTON_COLORS_ENUM.NEUTRAL ? 'primary' : color;
-
-            return css`
-                color: var(--text-emphasis-${colorSpace}-default);
-                border: none;
-                outline: 0px solid transparent;
-                background: transparent;
-                &:focus {
-                    outline: 0px solid transparent;
-                }
-                &:focus-visible {
-                    outline: 3px solid
-                        var(--border-subtle-${colorSpace}-default);
-                }
-                &:disabled {
-                    color: var(--text-emphasis-${colorSpace}-disabled);
-                }
-            `;
-        }
-        default: {
-            return css``;
-        }
+    const styles = getVariantStyles(variant, color);
+    if (!styles) {
+        return css``;
     }
+
+    const ringColor = color === BUTTON_COLORS_ENUM.NEUTRAL ? 'primary' : color;
+
+    return css`
+        ${styles.base}
+        outline: 0px solid transparent;
+
+        ${isInert && styles.disabled}
+
+        ${!isInert &&
+        css`
+            &:hover:not([disabled]) {
+                ${styles.hover}
+            }
+        `}
+
+        &:focus {
+            outline: 0px solid transparent;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--border-subtle-${ringColor}-default);
+        }
+
+        &:disabled {
+            ${styles.disabled}
+        }
+    `;
+};
+
+export const getButtonElementProps = ({
+    as,
+    href,
+    target,
+    rel,
+    type,
+    tabIndex,
+    isDisabled,
+}: ButtonElementProps) => {
+    const element = as || (href ? 'a' : 'button');
+
+    if (element === 'button') {
+        return { type, tabIndex, disabled: isDisabled };
+    }
+
+    if (isDisabled) {
+        return {
+            as: href ? 'a' : element,
+            role: href ? 'link' : undefined,
+            tabIndex: -1,
+            'aria-disabled': true,
+            $isInert: true,
+        };
+    }
+
+    return {
+        as: element,
+        href,
+        target,
+        rel: rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined),
+        tabIndex,
+    };
 };

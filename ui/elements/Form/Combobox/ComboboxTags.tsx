@@ -34,17 +34,19 @@ export const ComboboxTags = ({
     return (
         <>
             {renderValue &&
-                selectedItemsList.map((item: BaseItemOptionProps, index: number) => (
-                    <React.Fragment key={item.value}>
-                        {renderValue({
-                            index,
-                            item,
-                            onDismiss: () => {
-                                onItemDismissClick(item);
-                            },
-                        })}
-                    </React.Fragment>
-                ))}
+                selectedItemsList.map(
+                    (item: BaseItemOptionProps, index: number) => (
+                        <React.Fragment key={item.value}>
+                            {renderValue({
+                                index,
+                                item,
+                                onDismiss: () => {
+                                    onItemDismissClick(item);
+                                },
+                            })}
+                        </React.Fragment>
+                    )
+                )}
             {!renderValue &&
                 selectedItemsList.map((item: BaseItemOptionProps) => (
                     <Tag

@@ -172,6 +172,10 @@ export interface DropdownMenuProps {
      */
     onChange?: (items: BaseItemOptionProps | BaseItemOptionProps[]) => void;
 
+    onEscape?: () => void;
+
+    onTabOut?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
+
     /**
      * Callback function called when the dropdown menu is scrolled to the bottom.
      * @default null

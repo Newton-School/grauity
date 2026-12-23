@@ -2,7 +2,11 @@ import React, { forwardRef, useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 
 import GrauityLazyMotion from '../../../common/motion';
-import { useDisableBodyScroll } from '../../../hooks';
+import {
+    useDisableBodyScroll,
+    useFocusTrap,
+    useReturnFocus,
+} from '../../../hooks';
 import ThemeScope from '../ThemeScope';
 import {
     StyledOverlay,
@@ -18,28 +22,42 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
         shouldDisableScroll = false,
         shouldTintOverlay = false,
         shouldBlurOverlay = false,
-        overlayColor = 'var(--bg-subtle-alpha-overlay, #16191dcc)',
+        overlayColor = 'var(--alpha-overlay, #16191dcc)',
         shouldCenterContent = false,
         animationDuration = 0.5,
         className,
         position = { top: 0, left: 0 },
+        exitAnimationDuration = animationDuration,
         shouldFocusOnFirstElement = true,
+        shouldTrapFocus = false,
+        shouldReturnFocus = false,
         style = {},
         ...rest
     } = props;
 
-    const childrenRef = useRef<HTMLDivElement>();
+    const childrenRef = useRef<HTMLDivElement>(null);
 
     useDisableBodyScroll(shouldDisableScroll);
+    useReturnFocus(childrenRef, shouldReturnFocus);
+    useFocusTrap(childrenRef, shouldTrapFocus);
 
     useEffect(() => {
-        if (shouldFocusOnFirstElement && childrenRef.current) {
+        const hasFocusInside = childrenRef.current?.contains(
+            document.activeElement
+        );
+        if (
+            shouldFocusOnFirstElement &&
+            childrenRef.current &&
+            !hasFocusInside
+        ) {
             const firstFocusableElement = childrenRef.current.querySelector(
-                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
             ) as HTMLElement;
 
             if (firstFocusableElement) {
                 firstFocusableElement.focus();
+            } else if (shouldTrapFocus) {
+                childrenRef.current.focus();
             }
         }
     }, []);
@@ -63,11 +81,20 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
         exit: 'exit',
         variants: {
             hidden: { opacity: 0 },
-            visible: { opacity: 1 },
-            exit: { opacity: 0 },
+            visible: {
+                opacity: 1,
+                transition: { duration: animationDuration },
+            },
+            exit: {
+                opacity: 0,
+                transition: { duration: exitAnimationDuration },
+            },
         },
-        transition: { duration: animationDuration },
     };
+
+    if (typeof document === 'undefined') {
+        return null;
+    }
 
     return ReactDOM.createPortal(
         <GrauityLazyMotion>
@@ -90,7 +117,10 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
                     $shouldCenterContent={shouldCenterContent}
                     style={style}
                 >
-                    <StyledOverlayContentChildren ref={childrenRef}>
+                    <StyledOverlayContentChildren
+                        ref={childrenRef}
+                        tabIndex={shouldTrapFocus ? -1 : undefined}
+                    >
                         {children}
                     </StyledOverlayContentChildren>
                 </ThemeScope>

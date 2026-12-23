@@ -5,6 +5,7 @@ import { CalendarEventRequiredProps } from '../types';
 import DateCircle from './DateCircle';
 import { StyledOverflowEventsListContainer } from './MonthlyCalendar.styles';
 import { OverflowEventsListProps } from './types';
+import { getEventKey } from './utils';
 
 function OverflowEventsList<T extends CalendarEventRequiredProps>(
     props: OverflowEventsListProps<T>
@@ -81,7 +82,7 @@ function OverflowEventsList<T extends CalendarEventRequiredProps>(
             >
                 <DateCircle date={cellDate} />
                 {events.map((event) => (
-                    <React.Fragment key={event?.id}>
+                    <React.Fragment key={getEventKey(event)}>
                         {eventRenderer(event)}
                     </React.Fragment>
                 ))}

@@ -90,3 +90,17 @@ ControlExternally.args = {
     content: 'This is a tooltip is operated by isOpen prop',
     isOpen: true,
 };
+
+export const WithDelay = Template.bind({});
+WithDelay.args = {
+    ...Default.args,
+    content: 'This tooltip waits 300 ms',
+    delay: 300,
+};
+
+export const Portaled = Template.bind({});
+Portaled.args = {
+    ...Default.args,
+    content: 'This tooltip renders in the body, so a parent cannot cut it',
+    isPortaled: true,
+};

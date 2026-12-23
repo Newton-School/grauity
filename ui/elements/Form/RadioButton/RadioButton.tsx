@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
+import { useFieldMessages } from '../useFieldMessages';
 import {
     StyledRadioButton,
     StyledRadioButtonInput,
@@ -32,6 +33,11 @@ const RadioButton = (props: RadioButtonProps) => {
     } = props;
 
     const id = useId();
+    const { helpMessageId, errorMessageId, ariaDescribedBy, ariaInvalid } =
+        useFieldMessages({
+            hasHelpMessage: !!helpMessage,
+            hasErrorMessage: !!errorMessage,
+        });
 
     return (
         <StyledRadioButtonWithMessage>
@@ -39,6 +45,9 @@ const RadioButton = (props: RadioButtonProps) => {
                 <StyledRadioButtonInput
                     aria-label={label}
                     aria-checked={checked}
+                    aria-describedby={ariaDescribedBy}
+                    aria-invalid={ariaInvalid}
+                    aria-required={isRequired || undefined}
                     id={`radio-button-${id}`}
                     $size={size}
                     $state={state}
@@ -64,8 +73,12 @@ const RadioButton = (props: RadioButtonProps) => {
                     </StyledRadioButtonLabel>
                 )}
             </StyledRadioButton>
-            {helpMessage && <HelpMessage>{helpMessage}</HelpMessage>}
-            {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+            {helpMessage && (
+                <HelpMessage id={helpMessageId}>{helpMessage}</HelpMessage>
+            )}
+            {errorMessage && (
+                <ErrorMessage id={errorMessageId}>{errorMessage}</ErrorMessage>
+            )}
         </StyledRadioButtonWithMessage>
     );
 };

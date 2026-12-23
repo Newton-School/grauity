@@ -28,6 +28,14 @@ export const StyledDrawer = styled(m.div)<StyledDrawerProps>`
         css`
             width: 100vw;
         `};
+
+    ${({ $isColumn }) =>
+        $isColumn &&
+        css`
+            display: flex;
+            flex-direction: column;
+            font-family: var(--font-family, 'Mona Sans');
+        `};
 `;
 
 export const StyledDrawerContent = styled.div<StyledDrawerContentProps>`

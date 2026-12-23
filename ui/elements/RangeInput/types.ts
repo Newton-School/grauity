@@ -5,6 +5,8 @@ export type RangeInputValue = {
     max: number;
 };
 
+export type RangeInputMode = 'range' | 'single';
+
 export interface RangeInputProps {
     /**
      * The minimum value of the range input
@@ -26,7 +28,7 @@ export interface RangeInputProps {
 
     /**
      * The current value of the range input
-     * @default { min: 0, max: 100 }
+     * @default { min: minValue, max: maxValue }
      */
     value?: RangeInputValue;
 
@@ -47,13 +49,23 @@ export interface RangeInputProps {
      * @default ''
      */
     className?: string;
+
+    mode?: RangeInputMode;
+
+    isDisabled?: boolean;
+
+    formatValue?: (value: number) => string;
+
+    ariaLabel?: string;
 }
 
 export interface StyledRangeInputContainerProps extends StyledDivProps {
     $width: string;
+    $isDisabled: boolean;
 }
 
 export interface StyledRangeInputProps extends StyledInputProps {
     $minThumb: number;
     $maxThumb: number;
+    $isSingle: boolean;
 }

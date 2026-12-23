@@ -20,8 +20,7 @@ export const StyledOverlay = styled(m.div)<StyledOverlayProps>`
     ${({ $shouldTintOverlay, $overlayColor }) =>
         $shouldTintOverlay &&
         css`
-            background: ${$overlayColor ||
-            'var(--bg-subtle-alpha-overlay, #16191dcc)'};
+            background: ${$overlayColor || 'var(--alpha-overlay, #16191dcc)'};
         `}
 
     ${({ $shouldBlurOverlay }) =>
@@ -55,4 +54,25 @@ export const StyledOverlayContent = styled.div<StyledOverlayContentProps>`
 export const StyledOverlayContentChildren = styled.div`
     width: fit-content;
     height: fit-content;
+    outline: none;
+`;
+
+export const StyledOverlayHeader = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: var(--spacing-12px, 12px);
+    padding: var(--spacing-16px, 16px);
+`;
+
+export const StyledOverlayTitle = styled.h2`
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--text-emphasis-primary-default, #16191d);
+    font-size: var(--font-size-18px, 18px);
+    font-weight: var(--font-weight-semibold, 550);
+    line-height: var(--line-height-24px, 24px);
+    overflow-wrap: anywhere;
 `;

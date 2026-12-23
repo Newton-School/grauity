@@ -92,6 +92,10 @@ export interface TooltipProps {
      * The children that the tooltip is wrapping
      * */
     children: TooltipChildren;
+
+    delay?: number;
+
+    isPortaled?: boolean;
 }
 
 export interface StyledTooltipProps extends StyledDivProps {

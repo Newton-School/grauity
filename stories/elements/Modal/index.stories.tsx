@@ -32,3 +32,16 @@ export const Component = Template.bind({});
 Component.args = {
     ...singleStepArgs,
 };
+
+export const WithScrollableBody = Template.bind({});
+
+WithScrollableBody.args = {
+    ...singleStepArgs,
+    banner: null,
+    children: null,
+    isBodyScrollable: true,
+    maxHeight: '60vh',
+    body: Array.from({ length: 30 }, (_, index) => (
+        <p key={index}>Paragraph {index + 1}</p>
+    )),
+};

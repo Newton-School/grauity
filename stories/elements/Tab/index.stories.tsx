@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import React from 'react';
+import { Icon } from 'ui/elements/Icon';
 import Tab from 'ui/elements/Tab';
 
 import { ExampleTab } from './Example';
@@ -44,3 +45,9 @@ export const Component = Template.bind({});
 Component.args = { ...args };
 
 export const Example = ExampleTab.bind({});
+
+export const WithSuffix = Template.bind({});
+WithSuffix.args = {
+    ...args,
+    suffix: <Icon name="lock" size="16" color="inherit" />,
+};

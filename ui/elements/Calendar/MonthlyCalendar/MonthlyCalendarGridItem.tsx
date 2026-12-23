@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { getDateFullLabel } from '../utils';
+import { addMonths, getDateFullLabel } from '../utils';
 import DateCircle from './DateCircle';
 import { StyledMonthlyCalendarGridItem } from './MonthlyCalendar.styles';
 import OverflowIndicator from './OverflowIndicator';
 import { MonthlyCalendarGridItemProps } from './types';
-import { numberOfElementsOverflowing } from './utils';
+import { getEventKey, numberOfElementsOverflowing } from './utils';
 
 function MonthlyCalendarGridItem<T>(props: MonthlyCalendarGridItemProps<T>) {
     const {
@@ -44,8 +44,7 @@ function MonthlyCalendarGridItem<T>(props: MonthlyCalendarGridItemProps<T>) {
     const eventsToRender = eventsForTheDay.slice(0, lengthOfArray);
 
     const moreEventsText = `+${numberOfEventsToRemove} more`;
-    const currentActiveMonth = new Date();
-    currentActiveMonth.setMonth(currentActiveMonth.getMonth() + monthOffset);
+    const currentActiveMonth = addMonths(new Date(), monthOffset);
 
     const isInActiveMonth =
         currentActiveMonth.getMonth() === cellDate.getMonth();
@@ -58,7 +57,7 @@ function MonthlyCalendarGridItem<T>(props: MonthlyCalendarGridItemProps<T>) {
         return (
             <>
                 {eventsToRender.map((event) => (
-                    <React.Fragment key={event?.id}>
+                    <React.Fragment key={getEventKey(event)}>
                         {renderDayItem(event)}
                     </React.Fragment>
                 ))}
@@ -73,7 +72,7 @@ function MonthlyCalendarGridItem<T>(props: MonthlyCalendarGridItemProps<T>) {
         >
             <DateCircle date={cellDate} />
             {eventsToRender.map((event) => (
-                <React.Fragment key={event?.id}>
+                <React.Fragment key={getEventKey(event)}>
                     {eventRenderer(event)}
                 </React.Fragment>
             ))}

@@ -82,4 +82,24 @@ describe('RadioButtonGroup', () => {
         expect(screen.getByLabelText('Option 1')).not.toBeChecked();
         expect(screen.getByLabelText('Option 2')).toBeChecked();
     });
+
+    it('Should link the label and the messages to the group', () => {
+        render(
+            <RadioButtonGroup
+                {...defaultProps}
+                helpMessage="This is a help message"
+                errorMessage="This is an error message"
+            />
+        );
+        const group = screen.getByRole('group', { name: 'Radio Button group' });
+        expect(group).toHaveAccessibleDescription(
+            'This is a help message This is an error message'
+        );
+    });
+    it('Should have no dangling aria references without label and messages', () => {
+        render(<RadioButtonGroup {...defaultProps} label={undefined} />);
+        const group = screen.getByRole('group');
+        expect(group).not.toHaveAttribute('aria-labelledby');
+        expect(group).not.toHaveAttribute('aria-describedby');
+    });
 });

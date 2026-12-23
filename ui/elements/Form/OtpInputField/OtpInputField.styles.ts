@@ -1,4 +1,4 @@
-import { styled } from 'styled-components';
+import { css, styled } from 'styled-components';
 
 import { getTextFieldStyles } from '../TextField/utils';
 import { StyledOtpInputProps } from './types';
@@ -24,12 +24,18 @@ export const StyledOtpInput = styled.input<StyledOtpInputProps>`
     padding: 4px 8px;
     justify-content: center;
     align-items: center;
-    gap: var(--spacing-sp-5, 8px);
-    border-radius: var(--corner-radius-cr-4, 8px);
+    gap: var(--spacing-8px, 8px);
+    border-radius: var(--corner-radius-8px, 8px);
     border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
     background: var(--bg-subtle-primary-default, #fff);
     color: var(--text-emphasis-primary-default, #16191d);
     text-align: center;
+
+    ${({ $isFluid }) =>
+        $isFluid &&
+        css`
+            min-width: 0;
+        `}
 
     &::placeholder {
         color: var(--text-emphasis-primary-disabled, #8c95a6);

@@ -10,6 +10,7 @@ import {
     FormConfig,
     FormFields,
     FormFieldType,
+    FormValidationType,
     useForm,
     UseFormProps,
 } from '.';
@@ -306,14 +307,15 @@ describe('useForm', () => {
     it('Should change combobox fields', () => {
         render(<TestForm formConfig={formConfig} />);
 
-        const favouriteFoodsCombobox = screen.getByText('Select Favourite Foods');
+        const favouriteFoodsCombobox = screen.getByText(
+            'Select Favourite Foods'
+        );
 
         fireEvent.click(favouriteFoodsCombobox);
         fireEvent.click(screen.getByRole('option', { name: 'Pizza' }));
         fireEvent.click(screen.getByRole('option', { name: 'Burger' }));
         fireEvent.mouseDown(document.body);
         fireEvent.click(screen.getByTestId('testid-overlay'));
-
 
         expect(screen.getByTestId('form-data')).toHaveTextContent(
             JSON.stringify({
@@ -459,5 +461,87 @@ describe('useForm', () => {
         expect(
             screen.queryByText('Please agree to the terms and conditions')
         ).toBeInTheDocument();
+    });
+
+    describe('Latest values', () => {
+        const passwordConfig: FormConfig = {
+            fieldNames: ['password', 'confirm_password'],
+            initialState: { password: '', confirm_password: '' },
+            rows: [
+                {
+                    items: [
+                        {
+                            type: FormFieldType.TEXTFIELD,
+                            rendererProps: {
+                                name: 'password',
+                                label: 'Password',
+                            },
+                        },
+                        {
+                            type: FormFieldType.TEXTFIELD,
+                            rendererProps: {
+                                name: 'confirm_password',
+                                label: 'Confirm password',
+                            },
+                        },
+                    ],
+                },
+            ],
+            schema: object({
+                password: string(),
+                confirm_password: string().test(
+                    'matches',
+                    'Passwords do not match',
+                    (value, context) => value === context.parent.password
+                ),
+            }),
+        };
+
+        const PasswordForm = ({
+            onSubmit,
+        }: {
+            onSubmit?: UseFormProps['onSubmit'];
+        }) => {
+            const { formRenderer } = useForm({
+                formConfig: passwordConfig,
+                whenToValidate: FormValidationType.ON_CHANGE,
+                onSubmit,
+            });
+            return <>{formRenderer}</>;
+        };
+
+        const fill = (label: string, value: string) =>
+            fireEvent.change(screen.getByLabelText(label), {
+                target: { value },
+            });
+
+        it('validates a change against the current values of the other fields', () => {
+            render(<PasswordForm />);
+            fill('Password', 'secret');
+            fill('Confirm password', 'secret');
+            expect(
+                screen.queryByText('Passwords do not match')
+            ).not.toBeInTheDocument();
+            fill('Confirm password', 'secre');
+            expect(
+                screen.getByText('Passwords do not match')
+            ).toBeInTheDocument();
+        });
+
+        it('calls the latest onSubmit with the current values', () => {
+            const first = jest.fn();
+            const second = jest.fn();
+            const { rerender } = render(<PasswordForm onSubmit={first} />);
+            fill('Password', 'secret');
+            fill('Confirm password', 'secret');
+            rerender(<PasswordForm onSubmit={second} />);
+            fireEvent.click(screen.getByText('Submit'));
+            expect(first).not.toHaveBeenCalled();
+            expect(second).toHaveBeenCalledTimes(1);
+            expect(second).toHaveBeenCalledWith({
+                password: 'secret',
+                confirm_password: 'secret',
+            });
+        });
     });
 });

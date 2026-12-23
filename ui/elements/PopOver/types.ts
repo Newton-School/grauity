@@ -102,6 +102,8 @@ export interface PopOverProps {
      * @default true
      */
     shouldFocusOnFirstElement?: boolean;
+
+    closeOnEscape?: boolean;
 }
 
 export interface StyledPopOverContainerProps extends StyledDivProps {

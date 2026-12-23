@@ -5,6 +5,8 @@ import { TextFieldColors } from '../TextField/types';
 
 export type OtpFieldColors = TextFieldColors;
 
+export type OtpInputType = 'numeric' | 'alphanumeric';
+
 export interface OtpInputFieldProps {
     /**
      * The initial value of the OTP input fields.
@@ -31,6 +33,10 @@ export interface OtpInputFieldProps {
      * @default 4
      */
     length?: number;
+
+    type?: OtpInputType;
+
+    isFluid?: boolean;
 
     /**
      * Callback triggered when the OTP value changes.
@@ -117,4 +123,6 @@ export interface StyledOtpInputProps extends StyledInputProps {
      * @type OtpFieldColors
      */
     $color?: OtpFieldColors;
+
+    $isFluid?: boolean;
 }

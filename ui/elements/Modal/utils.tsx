@@ -1,3 +1,4 @@
+import { MOTION_TRANSITIONS } from '../../foundations';
 import {
     MODAL_MOTION_ANIMATION_TYPES,
     MODAL_MOTION_VARIANT_TYPES_ENUM,
@@ -27,10 +28,21 @@ const getEmanateModalAnimationProps = (clientX: number, clientY: number) => {
         exit: 'exit',
         variants: {
             hidden: { scale: 0, opacity: 0, x, y },
-            visible: { scale: 1, opacity: 1, x: 0, y: 0 },
-            exit: { scale: 0, opacity: 0, x, y },
+            visible: {
+                scale: 1,
+                opacity: 1,
+                x: 0,
+                y: 0,
+                transition: MOTION_TRANSITIONS.modalEnter,
+            },
+            exit: {
+                scale: 0,
+                opacity: 0,
+                x,
+                y,
+                transition: MOTION_TRANSITIONS.modalExit,
+            },
         },
-        transition: { duration: 0.3 },
     };
 };
 

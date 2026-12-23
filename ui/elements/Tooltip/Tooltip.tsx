@@ -8,10 +8,21 @@ import {
     shift,
     size,
 } from '@floating-ui/dom';
-import React, { cloneElement, useEffect, useRef, useState } from 'react';
+import React, {
+    cloneElement,
+    useCallback,
+    useEffect,
+    useId,
+    useRef,
+    useState,
+} from 'react';
+import ReactDOM from 'react-dom';
 
+import { useEscapeKey, useMergedRefs } from '../../../hooks';
+import ThemeScope from '../ThemeScope';
 import { StyledTooltipArrow, StyledTooltipWrapper } from './Tooltip.styles';
 import { TooltipProps } from './types';
+import { getElementRef, isFocusVisible } from './utils';
 
 const Tooltip = (props: TooltipProps) => {
     const {
@@ -28,19 +39,37 @@ const Tooltip = (props: TooltipProps) => {
         color = 'var(--text-emphasis-invert-primary-default, #ffffff)',
         backgroundColor = 'var(--bg-subtle-invert-primary-default, #0b0c0e)',
         children,
+        delay = 0,
+        isPortaled = false,
     } = props;
+    const isControlled = isOpen !== null;
+    const tooltipId = useId();
+    const delayTimer = useRef<ReturnType<typeof setTimeout>>();
+    const [referenceNode, setReferenceNode] = useState<HTMLElement | null>(
+        null
+    );
     const [showTooltip, setShowTooltip] = useState(isOpen || defaultOpen);
     const floatingEl = useRef<HTMLDivElement>(null);
-    const referenceEl = useRef<HTMLDivElement>(null);
+    const referenceEl = useRef<HTMLElement>(null);
     const arrowEl = useRef<HTMLDivElement>(null);
 
-    const showTooltipHandler = () => {
-        setShowTooltip(true);
-    };
+    const showTooltipHandler = useCallback(() => {
+        clearTimeout(delayTimer.current);
+        if (delay > 0) {
+            delayTimer.current = setTimeout(() => setShowTooltip(true), delay);
+        } else {
+            setShowTooltip(true);
+        }
+    }, [delay]);
 
-    const hideTooltipHandler = () => {
+    const hideTooltipHandler = useCallback(() => {
+        clearTimeout(delayTimer.current);
         setShowTooltip(false);
-    };
+    }, []);
+
+    useEscapeKey(!isControlled && !!showTooltip, hideTooltipHandler);
+
+    useEffect(() => () => clearTimeout(delayTimer.current), []);
 
     useEffect(() => {
         setShowTooltip(isOpen || defaultOpen);
@@ -62,7 +91,7 @@ const Tooltip = (props: TooltipProps) => {
         return () => {
             document.removeEventListener('click', onClickOutSide);
         };
-    }, []);
+    }, [isOpen]);
 
     useEffect(() => {
         let cleanup: () => void;
@@ -161,71 +190,100 @@ const Tooltip = (props: TooltipProps) => {
                 cleanup();
             }
         };
-    }, [showTooltip, fixedPositioning, recomputedTrigger, content]);
+    }, [
+        showTooltip,
+        fixedPositioning,
+        recomputedTrigger,
+        content,
+        placement,
+        hideArrow,
+        isPortaled,
+    ]);
 
     useEffect(() => {
-        if (referenceEl.current && isOpen === null) {
-            referenceEl.current.addEventListener(
-                'mouseleave',
-                hideTooltipHandler
-            );
-            referenceEl.current.addEventListener(
-                'mouseenter',
-                showTooltipHandler
-            );
-            referenceEl.current.addEventListener(
-                'onmouseover',
-                showTooltipHandler
-            );
+        if (!referenceNode || isControlled) {
+            return undefined;
         }
-        return () => {
-            if (referenceEl.current && isOpen === null) {
-                referenceEl.current.removeEventListener(
-                    'mouseenter',
-                    showTooltipHandler
-                );
-                referenceEl.current.removeEventListener(
-                    'mouseleave',
-                    hideTooltipHandler
-                );
-                referenceEl.current.removeEventListener(
-                    'onmouseover',
-                    showTooltipHandler
-                );
+        const handleFocusIn = (event: FocusEvent) => {
+            if (isFocusVisible(event.target as Element)) {
+                showTooltipHandler();
             }
         };
-    }, []);
+        referenceNode.addEventListener('mouseenter', showTooltipHandler);
+        referenceNode.addEventListener('mouseleave', hideTooltipHandler);
+        referenceNode.addEventListener('focusin', handleFocusIn);
+        referenceNode.addEventListener('focusout', hideTooltipHandler);
+        return () => {
+            referenceNode.removeEventListener('mouseenter', showTooltipHandler);
+            referenceNode.removeEventListener('mouseleave', hideTooltipHandler);
+            referenceNode.removeEventListener('focusin', handleFocusIn);
+            referenceNode.removeEventListener('focusout', hideTooltipHandler);
+        };
+    }, [referenceNode, isControlled, showTooltipHandler, hideTooltipHandler]);
 
-    const cloneChildren = React.isValidElement(children)
-        ? cloneElement(children as React.ReactElement<any>, {
-            ref: referenceEl,
-            style: {
-                position: 'relative',
-            },
-        })
-        : children;
+    const isVisible = !!showTooltip && !!content && !hidden;
+    const child = React.isValidElement(children)
+        ? (children as React.ReactElement<any>)
+        : null;
+    const mergedRef = useMergedRefs<HTMLElement>(
+        referenceEl,
+        setReferenceNode,
+        getElementRef(child)
+    );
+
+    const renderTrigger = () => {
+        if (!child) {
+            return children;
+        }
+        const describedBy = [
+            child.props['aria-describedby'],
+            isVisible && tooltipId,
+        ].filter(Boolean);
+        return cloneElement(child, {
+            ref: mergedRef,
+            style: { position: 'relative', ...child.props.style },
+            'aria-describedby': describedBy.join(' ') || undefined,
+        });
+    };
+
+    const tooltip = isVisible && (
+        <StyledTooltipWrapper
+            ref={floatingEl}
+            id={tooltipId}
+            role="tooltip"
+            $padding={config?.tooltip?.padding}
+            $backgroundColor={backgroundColor}
+            $color={color}
+            className={className}
+        >
+            {content}
+            {!hideArrow && (
+                <StyledTooltipArrow
+                    ref={arrowEl}
+                    data-testid="testid-tooltip-arrow"
+                    $backgroundColor={backgroundColor}
+                />
+            )}
+        </StyledTooltipWrapper>
+    );
+
+    const renderTooltip = () => {
+        if (!isPortaled || !tooltip) {
+            return tooltip;
+        }
+        if (typeof document === 'undefined') {
+            return null;
+        }
+        return ReactDOM.createPortal(
+            <ThemeScope>{tooltip}</ThemeScope>,
+            document.body
+        );
+    };
 
     return (
         <>
-            {cloneChildren}
-            {showTooltip && content && !hidden && (
-                <StyledTooltipWrapper
-                    ref={floatingEl}
-                    $padding={config?.tooltip?.padding}
-                    $backgroundColor={backgroundColor}
-                    $color={color}
-                    className={className}
-                >
-                    {content}
-                    {!hideArrow && (
-                        <StyledTooltipArrow
-                            ref={arrowEl}
-                            data-testid="testid-tooltip-arrow"
-                            $backgroundColor={backgroundColor}
-                        />
-                    )}
-                </StyledTooltipWrapper>
-            )}
+            {renderTrigger()}
+            {renderTooltip()}
         </>
     );
 };

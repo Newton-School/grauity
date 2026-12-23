@@ -14,7 +14,7 @@ import {
 export const StyledModal = styled(m.div)<StyledModalContainerProps>`
     background: var(--bg-subtle-primary-default, #ffffff);
     z-index: var(--z-index-modal, 1100);
-    box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--elevation-dialog, 0px 8px 24px rgba(0, 0, 0, 0.25));
     border-radius: var(--corner-radius-12px, 12px);
     padding: var(--spacing-20px, 20px);
     display: flex;
@@ -110,6 +110,13 @@ export const StyledModalMain = styled.div<ModalBodyMainProps>`
             overflow: ${$overflow};
         `}
 
+    ${({ $isBodyScrollable }) =>
+        $isBodyScrollable &&
+        css`
+            min-height: 0;
+            overflow: visible;
+        `}
+
     @media only screen and (max-width: 600px) {
         padding: 0;
     }
@@ -166,6 +173,14 @@ export const StyledModalBody = styled.div<StyledModalBodyProps>`
     width: 100%;
     flex: 1;
 
+    ${({ $isBodyScrollable }) =>
+        $isBodyScrollable &&
+        css`
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        `}
+
     @media only screen and (max-width: 600px) {
         font-size: var(--font-size-14px, 14px);
         line-height: var(--spacing-24px, 24px);
@@ -193,8 +208,21 @@ export const StyledModalPaginationItem = styled.div<ModalPaginationItemProps>`
     height: 6px;
     border-radius: var(--corner-radius-50percent, 50%);
     background: var(--border-subtle-primary-default, #e1e5ea);
+    position: relative;
+    padding: 0;
+    border: 0;
     cursor: pointer;
-    transition: all 0.1s ease-in-out;
+    transition: background-color var(--motion-control-hover, 100ms ease);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -9px -5px;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+    }
 
     ${({ $active }) =>
         $active

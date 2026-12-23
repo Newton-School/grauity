@@ -101,6 +101,7 @@ const AlertBanner = forwardRef<HTMLDivElement, AlertBannerProps>(
                                     type
                                 )}
                                 icon="close"
+                                ariaLabel="Close"
                                 onClick={onClose}
                                 size="small"
                             />

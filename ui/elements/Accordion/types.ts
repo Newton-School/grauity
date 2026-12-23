@@ -73,11 +73,14 @@ export interface AccordionProps {
      * @default true
      */
     showSeparator?: boolean;
+
+    isDisabled?: boolean;
 }
 
 export interface StyledAccordionHeaderProps extends StyledDivProps {
     onClick: () => void;
     $headerBackgroundColor: string;
+    $isDisabled?: boolean;
 }
 
 export interface StyledAccordionContentProps extends StyledDivProps {

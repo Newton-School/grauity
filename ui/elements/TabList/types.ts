@@ -40,4 +40,5 @@ export interface TabListProps {
 
 export interface StyledTabListProps extends StyledDivProps {
     $variant: TabVariant;
+    $isOverflowing?: boolean;
 }

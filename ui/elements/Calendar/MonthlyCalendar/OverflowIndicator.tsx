@@ -19,10 +19,30 @@ function OverflowIndicator<T extends CalendarEventRequiredProps>(
         setIsOpen(true);
     };
 
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (
+            event.target === event.currentTarget &&
+            (event.key === 'Enter' || event.key === ' ')
+        ) {
+            event.preventDefault();
+            setIsOpen(true);
+        }
+    };
+
     return (
-        <StyledOverflowIndicator onClick={onClick}>
+        <StyledOverflowIndicator
+            role="button"
+            tabIndex={0}
+            aria-expanded={isOpen}
+            onClick={onClick}
+            onKeyDown={handleKeyDown}
+        >
             <StyledOverflowIndicatorText>{text}</StyledOverflowIndicatorText>
-            <Icon color="var(--text-emphasis-primary-default, #16191d)" name="arrow-right" size="16" />
+            <Icon
+                color="var(--text-emphasis-primary-default, #16191d)"
+                name="arrow-right"
+                size="16"
+            />
             {isOpen && (
                 <OverflowEventsList
                     events={events}

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import Tab from '../Tab';
@@ -113,7 +113,7 @@ describe('TabList', () => {
         const tablist = screen.getByRole('tablist');
         const tabs = screen.getAllByRole('tab');
 
-        tabs[0].focus();
+        act(() => tabs[0].focus());
         fireEvent.keyDown(tablist, { key: 'ArrowRight' });
 
         expect(tabs[1]).toHaveFocus();
@@ -125,7 +125,7 @@ describe('TabList', () => {
         const tablist = screen.getByRole('tablist');
         const tabs = screen.getAllByRole('tab');
 
-        tabs[1].focus();
+        act(() => tabs[1].focus());
         fireEvent.keyDown(tablist, { key: 'ArrowLeft' });
 
         expect(tabs[0]).toHaveFocus();
@@ -137,7 +137,7 @@ describe('TabList', () => {
         const tablist = screen.getByRole('tablist');
         const tabs = screen.getAllByRole('tab');
 
-        tabs[2].focus();
+        act(() => tabs[2].focus());
         fireEvent.keyDown(tablist, { key: 'ArrowRight' });
 
         expect(tabs[0]).toHaveFocus();
@@ -149,7 +149,7 @@ describe('TabList', () => {
         const tablist = screen.getByRole('tablist');
         const tabs = screen.getAllByRole('tab');
 
-        tabs[0].focus();
+        act(() => tabs[0].focus());
         fireEvent.keyDown(tablist, { key: 'ArrowLeft' });
 
         expect(tabs[2]).toHaveFocus();
@@ -249,5 +249,219 @@ describe('TabList', () => {
 
         fireEvent.click(tabs[1]);
         expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    describe('keyboard with disabled tabs', () => {
+        const renderTabs = (props = {}) => {
+            render(
+                <TabList {...props}>
+                    <Tab disabled>A</Tab>
+                    <Tab>B</Tab>
+                    <Tab disabled>C</Tab>
+                    <Tab>D</Tab>
+                    <Tab disabled>E</Tab>
+                </TabList>
+            );
+            return screen.getAllByRole('tab');
+        };
+
+        it('skips disabled tabs with the arrow keys and wraps', () => {
+            const [, b, , d] = renderTabs({ activeIndex: 1 });
+            act(() => b.focus());
+            fireEvent.keyDown(b, { key: 'ArrowRight' });
+            expect(d).toHaveFocus();
+            fireEvent.keyDown(d, { key: 'ArrowRight' });
+            expect(b).toHaveFocus();
+            fireEvent.keyDown(b, { key: 'ArrowLeft' });
+            expect(d).toHaveFocus();
+            fireEvent.keyDown(d, { key: 'ArrowLeft' });
+            expect(b).toHaveFocus();
+        });
+
+        it('goes to the first and last enabled tab with Home and End', () => {
+            const [, b, , d] = renderTabs({ activeIndex: 1 });
+            act(() => b.focus());
+            expect(fireEvent.keyDown(b, { key: 'End' })).toBe(false);
+            expect(d).toHaveFocus();
+            expect(fireEvent.keyDown(d, { key: 'Home' })).toBe(false);
+            expect(b).toHaveFocus();
+        });
+
+        it('gives the tab stop to an enabled tab', () => {
+            const tabs = renderTabs({ activeIndex: 0 });
+            expect(tabs.map((tab) => tab.tabIndex)).toEqual([
+                -1, 0, -1, -1, -1,
+            ]);
+        });
+
+        it('does nothing when all tabs are disabled', () => {
+            const handleChange = jest.fn();
+            render(
+                <TabList onChange={handleChange}>
+                    <Tab disabled>A</Tab>
+                    <Tab disabled>B</Tab>
+                </TabList>
+            );
+            const tablist = screen.getByRole('tablist');
+            ['ArrowRight', 'ArrowLeft', 'Home', 'End', 'Enter', ' '].forEach(
+                (key) => fireEvent.keyDown(tablist, { key })
+            );
+            expect(handleChange).not.toHaveBeenCalled();
+            expect(document.body).toHaveFocus();
+        });
+    });
+
+    it('moves the tab stop with the focus and gives it back on blur', () => {
+        render(<TabList>{defaultTabs}</TabList>);
+        const tabs = screen.getAllByRole('tab');
+        act(() => tabs[0].focus());
+        fireEvent.keyDown(tabs[0], { key: 'End' });
+        expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
+        act(() => tabs[2].blur());
+        expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    });
+
+    it('calls the onClick of the tab first, then onChange', () => {
+        const calls: string[] = [];
+        render(
+            <TabList onChange={(index) => calls.push(`change ${index}`)}>
+                <Tab>A</Tab>
+                <Tab onClick={() => calls.push('click')}>B</Tab>
+            </TabList>
+        );
+        const tab = screen.getAllByRole('tab')[1];
+        fireEvent.click(tab);
+        expect(calls).toEqual(['click', 'change 1']);
+        act(() => tab.focus());
+        fireEvent.keyDown(tab, { key: 'Enter' });
+        fireEvent.keyDown(tab, { key: ' ' });
+        expect(calls).toEqual([
+            'click',
+            'change 1',
+            'click',
+            'change 1',
+            'click',
+            'change 1',
+        ]);
+    });
+
+    it('ignores other keys', () => {
+        const handleChange = jest.fn();
+        render(<TabList onChange={handleChange}>{defaultTabs}</TabList>);
+        const [tab] = screen.getAllByRole('tab');
+        act(() => tab.focus());
+        expect(fireEvent.keyDown(tab, { key: 'a' })).toBe(true);
+        expect(tab).toHaveFocus();
+        expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    describe('size changes', () => {
+        const observe = jest.fn();
+        const disconnect = jest.fn();
+        let notify: () => void;
+        let layout: { client: number; scroll: number; tab: number };
+
+        const originals: Record<string, PropertyDescriptor | undefined> = {};
+        const mocks: Record<string, (element: HTMLElement) => number> = {
+            clientWidth: () => layout.client,
+            scrollWidth: () => layout.scroll,
+            offsetWidth: () => layout.tab,
+            offsetLeft: (element) =>
+                Array.from(element.parentElement?.children ?? []).indexOf(
+                    element
+                ) * layout.tab,
+        };
+
+        beforeEach(() => {
+            layout = { client: 300, scroll: 300, tab: 100 };
+            observe.mockClear();
+            disconnect.mockClear();
+            Object.defineProperty(window, 'ResizeObserver', {
+                configurable: true,
+                writable: true,
+                value: class {
+                    constructor(callback: () => void) {
+                        notify = callback;
+                    }
+
+                    observe = observe;
+
+                    disconnect = disconnect;
+                },
+            });
+            Object.keys(mocks).forEach((name) => {
+                originals[name] = Object.getOwnPropertyDescriptor(
+                    HTMLElement.prototype,
+                    name
+                );
+                Object.defineProperty(HTMLElement.prototype, name, {
+                    configurable: true,
+                    get(this: HTMLElement) {
+                        return mocks[name](this);
+                    },
+                });
+            });
+        });
+
+        afterEach(() => {
+            delete (window as { ResizeObserver?: unknown }).ResizeObserver;
+            Object.keys(mocks).forEach((name) => {
+                if (originals[name]) {
+                    Object.defineProperty(
+                        HTMLElement.prototype,
+                        name,
+                        originals[name]
+                    );
+                } else {
+                    delete (
+                        HTMLElement.prototype as unknown as Record<
+                            string,
+                            unknown
+                        >
+                    )[name];
+                }
+            });
+        });
+
+        it('measures the indicator again after a resize', () => {
+            render(<TabList activeIndex={1}>{defaultTabs}</TabList>);
+            const indicator = screen
+                .getByRole('tablist')
+                .querySelector('.ns-tab-indicator');
+            expect(indicator).toHaveStyle({ left: '100px', width: '100px' });
+            expect(observe).toHaveBeenCalledTimes(4);
+            layout.tab = 80;
+            act(() => notify());
+            expect(indicator).toHaveStyle({ left: '80px', width: '80px' });
+        });
+
+        it('scrolls only when the tabs overflow', () => {
+            render(<TabList activeIndex={2}>{defaultTabs}</TabList>);
+            const tablist = screen.getByRole('tablist');
+            expect(tablist).not.toHaveStyle('overflow-x: auto');
+            expect(tablist.scrollLeft).toBe(0);
+            layout.client = 150;
+            act(() => notify());
+            expect(tablist).toHaveStyle('overflow-x: auto');
+            expect(tablist.scrollLeft).toBe(150);
+        });
+
+        it('scrolls back to an active tab on the left', () => {
+            layout.client = 150;
+            const { rerender } = render(
+                <TabList activeIndex={2}>{defaultTabs}</TabList>
+            );
+            const tablist = screen.getByRole('tablist');
+            expect(tablist.scrollLeft).toBe(150);
+            rerender(<TabList activeIndex={0}>{defaultTabs}</TabList>);
+            expect(tablist.scrollLeft).toBe(0);
+        });
+
+        it('stops the observer on unmount', () => {
+            const { unmount } = render(<TabList>{defaultTabs}</TabList>);
+            disconnect.mockClear();
+            unmount();
+            expect(disconnect).toHaveBeenCalledTimes(1);
+        });
     });
 });

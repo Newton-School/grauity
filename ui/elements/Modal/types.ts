@@ -13,6 +13,8 @@ export type ModalAnimationType =
     | 'fade'
     | 'emanate';
 
+export type ModalCloseReason = 'escape' | 'overlay' | 'close-button';
+
 interface ModalStep {
     /**
      * Banner for the modal, can be a valid React node
@@ -238,6 +240,14 @@ export interface ModalProps {
      * Additional class name to be passed to the Modal.
      */
     className?: string;
+
+    ariaLabel?: string;
+
+    closeOnEscape?: boolean;
+
+    onCloseWithReason?: (reason: ModalCloseReason) => void;
+
+    isBodyScrollable?: boolean;
 }
 
 export interface MultiStepModalProps {
@@ -461,12 +471,14 @@ export interface ModalBodyProps extends StyledDivProps {
 }
 export interface StyledModalBodyProps {
     $modalBodyMargin?: React.CSSProperties['margin'];
+    $isBodyScrollable?: boolean;
 }
 
 // Components interface for ModalBodyMain
 export interface ModalBodyMainProps {
     children: React.ReactNode;
     $overflow?: string;
+    $isBodyScrollable?: boolean;
 }
 
 // Components interface for ModalPaginationItemProps
@@ -476,6 +488,8 @@ export interface ModalPaginationItemProps {
 }
 
 export interface ConfirmationDialogProps {
+    isConfirmLoading?: boolean;
+
     /**
      * Determines if the modal is open
      * */

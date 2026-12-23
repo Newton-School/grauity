@@ -34,3 +34,20 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+export const Alphanumeric = Template.bind({});
+
+Alphanumeric.args = {
+    ...defaultArgs,
+    length: 6,
+    type: 'alphanumeric',
+    label: 'Enter invite code',
+};
+
+export const Fluid = Template.bind({});
+
+Fluid.args = {
+    ...defaultArgs,
+    length: 6,
+    isFluid: true,
+};

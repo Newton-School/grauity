@@ -1,14 +1,19 @@
 /* eslint-disable indent */
 import { AnimatePresence } from 'framer-motion';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
+import { useEscapeKey } from '../../../../hooks';
+import { MOTION_DURATIONS } from '../../../foundations';
 import DropdownMenu, { BaseItemOptionProps } from '../../DropdownMenu';
 import { DROPDOWN_MENU_MAX_HEIGHT } from '../../DropdownMenu/constants';
-import { getSelectedValuesForDropdownType } from '../../DropdownMenu/utils';
+import {
+    getListboxId,
+    getSelectedValuesForDropdownType,
+} from '../../DropdownMenu/utils';
 import Overlay from '../../Overlay';
 import DropdownTrigger from './DropdownTrigger';
 import { DropdownProps } from './types';
-import { calculateDropdownMenuPosition } from './utils';
+import { calculateDropdownMenuPosition, focusDropdownTrigger } from './utils';
 
 const Dropdown = (props: DropdownProps) => {
     const {
@@ -19,6 +24,7 @@ const Dropdown = (props: DropdownProps) => {
         onChange = () => {},
         onClose = () => {},
         showActionButtons = false,
+        id,
     } = props;
 
     let width;
@@ -31,6 +37,9 @@ const Dropdown = (props: DropdownProps) => {
         fullWidth = true;
     }
 
+    const generatedId = useId();
+    const dropdownMenuId = id ?? `dropdown-menu-${generatedId}`;
+
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [dropdownMenuHeight, setDropdownMenuHeight] = useState(
         DROPDOWN_MENU_MAX_HEIGHT
@@ -39,8 +48,16 @@ const Dropdown = (props: DropdownProps) => {
         BaseItemOptionProps | BaseItemOptionProps[]
     >(getSelectedValuesForDropdownType(multiple, value));
 
+    const appliedOptions = useRef(selectedOptions);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const dropdownMenuRef = useRef<HTMLDivElement>(null);
+
+    const applyOptions = (
+        values: BaseItemOptionProps | BaseItemOptionProps[]
+    ) => {
+        appliedOptions.current = values;
+        setSelectedOptions(values);
+    };
 
     const handleDropdownMenuClose = (
         values: BaseItemOptionProps | BaseItemOptionProps[]
@@ -51,11 +68,16 @@ const Dropdown = (props: DropdownProps) => {
         } else {
             onClose(values);
         }
-        triggerRef?.current?.focus();
+        focusDropdownTrigger(triggerRef.current);
     };
 
+    const closeWithoutChange = () =>
+        handleDropdownMenuClose(appliedOptions.current);
+
+    useEscapeKey(isOpen, closeWithoutChange);
+
     useEffect(() => {
-        setSelectedOptions(getSelectedValuesForDropdownType(multiple, value));
+        applyOptions(getSelectedValuesForDropdownType(multiple, value));
     }, [value, items, multiple]);
 
     useEffect(() => {
@@ -75,6 +97,8 @@ const Dropdown = (props: DropdownProps) => {
                 }}
                 selectedValues={selectedOptions}
                 multiple={multiple}
+                isOpen={isOpen}
+                listboxId={getListboxId(dropdownMenuId)}
             />
             {isOpen && (
                 <Overlay
@@ -85,12 +109,12 @@ const Dropdown = (props: DropdownProps) => {
                     )}
                     shouldFocusOnFirstElement
                     shouldDisableScroll={isOpen}
-                    onOverlayClick={() => {
-                        handleDropdownMenuClose(selectedOptions);
-                    }}
+                    exitAnimationDuration={MOTION_DURATIONS['200ms'] / 1000}
+                    onOverlayClick={closeWithoutChange}
                 >
                     <DropdownMenu
                         {...props}
+                        id={dropdownMenuId}
                         width={
                             fullWidth
                                 ? `${
@@ -101,12 +125,14 @@ const Dropdown = (props: DropdownProps) => {
                         }
                         ref={dropdownMenuRef}
                         onChange={(values) => {
-                            setSelectedOptions(values);
+                            applyOptions(values);
                             onChange(values);
                             if (!multiple || showActionButtons) {
                                 handleDropdownMenuClose(values);
                             }
                         }}
+                        onEscape={() => {}}
+                        onTabOut={closeWithoutChange}
                     />
                 </Overlay>
             )}

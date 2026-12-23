@@ -33,7 +33,7 @@ export interface OverlayProps {
 
     /**
      * Color of the overlay
-     * @default 'var(--bg-subtle-alpha-overlay, #16191dcc)'
+     * @default 'var(--alpha-overlay, #16191dcc)'
      */
     overlayColor?: string;
 
@@ -74,6 +74,12 @@ export interface OverlayProps {
      * @default true
      */
     shouldFocusOnFirstElement?: boolean;
+
+    exitAnimationDuration?: number;
+
+    shouldTrapFocus?: boolean;
+
+    shouldReturnFocus?: boolean;
 }
 
 export interface StyledOverlayProps extends StyledDivProps {

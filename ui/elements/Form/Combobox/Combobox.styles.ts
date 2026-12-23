@@ -66,9 +66,9 @@ export const StyledComboboxTagsContainer = styled.div`
 
 const comboboxTextInputStyles = css`
     font-family: var(--font-family);
-    font-size: var(--font-size-fs-20, 14px);
-    font-weight: var(--font-weight-fw-10, 500);
-    line-height: var(--line-height-lh-50, 22px);
+    font-size: var(--font-size-14px, 14px);
+    font-weight: var(--font-weight-500, 500);
+    line-height: var(--line-height-22px, 22px);
     letter-spacing: var(--letter-spacing-ls-30, 0.1px);
 `;
 

@@ -1,9 +1,10 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
 import RadioButton from '../RadioButton/RadioButton';
+import { useFieldMessages } from '../useFieldMessages';
 import { StyledRadioButtonGroup } from './RadioButtonGroup.styles';
 import { RadioButtonGroupProps } from './types';
 
@@ -47,14 +48,24 @@ const RadioButtonGroup = forwardRef<HTMLDivElement, RadioButtonGroupProps>(
             className,
         } = props;
 
+        const labelId = useId();
+        const { helpMessageId, errorMessageId, ariaDescribedBy } =
+            useFieldMessages({
+                hasHelpMessage: !!helpMessage,
+                hasErrorMessage: !!errorMessage,
+            });
+
         return (
             <StyledRadioButtonGroup
                 ref={ref}
                 className={className}
                 role="group"
+                aria-labelledby={label ? labelId : undefined}
+                aria-describedby={ariaDescribedBy}
             >
                 {label && (
                     <Label
+                        id={labelId}
                         name={name}
                         isRequired={isRequired}
                         color={color === 'brand' ? 'primary' : color}
@@ -74,8 +85,14 @@ const RadioButtonGroup = forwardRef<HTMLDivElement, RadioButtonGroupProps>(
                         }}
                     />
                 ))}
-                {helpMessage && <HelpMessage>{helpMessage}</HelpMessage>}
-                {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+                {helpMessage && (
+                    <HelpMessage id={helpMessageId}>{helpMessage}</HelpMessage>
+                )}
+                {errorMessage && (
+                    <ErrorMessage id={errorMessageId}>
+                        {errorMessage}
+                    </ErrorMessage>
+                )}
             </StyledRadioButtonGroup>
         );
     }

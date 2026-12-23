@@ -111,5 +111,5 @@ export interface UnifiedCalendarHeaderProps {
     initialActiveTab: number;
     setDate: React.Dispatch<React.SetStateAction<Date>>;
     label: string;
-    epochDiffForDateChange: number;
+    view: CalendarView;
 }

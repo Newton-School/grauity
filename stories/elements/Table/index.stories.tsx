@@ -18,5 +18,33 @@ Component.args = {
 
 export const ComplexRowsAndColumns = Template.bind({});
 ComplexRowsAndColumns.args = {
-    ...complexArgs
+    ...complexArgs,
+};
+
+export const Loading = Template.bind({});
+Loading.args = {
+    ...simpleArgs,
+    loading: true,
+};
+
+export const Empty = Template.bind({});
+Empty.args = {
+    ...simpleArgs,
+    rows: [],
+    emptyState: 'No results',
+};
+
+const ScrollTemplate = (args: TableProps) => (
+    <div style={{ width: '320px', height: '180px' }}>
+        <Table {...args} />
+    </div>
+);
+
+export const ScrollableWithStickyHeader = ScrollTemplate.bind({});
+ScrollableWithStickyHeader.args = {
+    ...simpleArgs,
+    ariaLabel: 'Students',
+    isScrollable: true,
+    hasStickyHeader: true,
+    style: { minWidth: '600px' },
 };

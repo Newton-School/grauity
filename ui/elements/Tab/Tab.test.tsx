@@ -132,7 +132,7 @@ describe('Tab', () => {
         const { rerender } = render(<Tab variant="rounded">Tab</Tab>);
         let tab = screen.getByRole('tab');
         expect(window.getComputedStyle(tab).borderRadius).toBe(
-            'var(--corner-radius-cr-3, 4px)'
+            'var(--corner-radius-4px, 4px)'
         );
 
         rerender(<Tab variant="bordered">Tab</Tab>);
@@ -140,5 +140,33 @@ describe('Tab', () => {
         expect(window.getComputedStyle(tab).borderRadius).toBe(
             'var(--corner-radius-0px, 0px)'
         );
+    });
+
+    it('renders the suffix after the text and the subtext', () => {
+        render(
+            <Tab subText="3" suffix={<b>new</b>}>
+                Inbox
+            </Tab>
+        );
+        expect(screen.getByRole('tab')).toHaveTextContent('Inbox3new');
+    });
+
+    it('renders a suffix without other content', () => {
+        render(<Tab suffix={<b>new</b>} />);
+        expect(screen.getByText('new')).toBeInTheDocument();
+    });
+
+    it('sets id and aria-controls only when they are given', () => {
+        const { rerender } = render(<Tab>Inbox</Tab>);
+        const tab = screen.getByRole('tab');
+        expect(tab).not.toHaveAttribute('id');
+        expect(tab).not.toHaveAttribute('aria-controls');
+        rerender(
+            <Tab id="inbox" ariaControls="inbox-panel">
+                Inbox
+            </Tab>
+        );
+        expect(tab).toHaveAttribute('id', 'inbox');
+        expect(tab).toHaveAttribute('aria-controls', 'inbox-panel');
     });
 });

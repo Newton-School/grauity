@@ -40,6 +40,8 @@ export interface FloatingActionButtonProps {
      * @default ''
      */
     className?: string;
+
+    ariaLabel?: string;
 }
 
 export interface StyledFloatingButtonProps extends StyledDivProps {

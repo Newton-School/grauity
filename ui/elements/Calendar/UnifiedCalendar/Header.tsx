@@ -11,6 +11,7 @@ import {
     StyledCalendarMonthCalendarControl,
     StyledTabContainer,
 } from './UnifiedCalendar.styles';
+import { shiftDateByView } from './utils';
 
 const TAB_ITEMS: CalendarView[] = ['monthly', 'weekly'];
 
@@ -22,18 +23,16 @@ function UnifiedCalendarHeader(props: UnifiedCalendarHeaderProps) {
         setDate,
         onViewChange,
         initialActiveTab,
-        epochDiffForDateChange,
+        view,
     } = props;
     const monthLabel = getMonthLabel(date);
 
-    const decrementTimeBy = () => {
-        const newDate = new Date(date.getTime() - epochDiffForDateChange);
-        setDate(newDate);
+    const goToPrevious = () => {
+        setDate(shiftDateByView(date, view, -1));
     };
 
-    const incrementTimeBy = () => {
-        const newDate = new Date(date.getTime() + epochDiffForDateChange);
-        setDate(newDate);
+    const goToNext = () => {
+        setDate(shiftDateByView(date, view, 1));
     };
 
     const today = () => {
@@ -46,7 +45,7 @@ function UnifiedCalendarHeader(props: UnifiedCalendarHeaderProps) {
                 <IconButton
                     icon="chevron-left"
                     disabled={loading}
-                    onClick={decrementTimeBy}
+                    onClick={goToPrevious}
                     ariaLabel={`Go to ${label}`}
                 />
                 <StyledCalendarControlsText>
@@ -55,7 +54,7 @@ function UnifiedCalendarHeader(props: UnifiedCalendarHeaderProps) {
                 <IconButton
                     icon="chevron-right"
                     disabled={loading}
-                    onClick={incrementTimeBy}
+                    onClick={goToNext}
                     ariaLabel={`Go to ${label}`}
                 />
                 <Button disabled={loading} onClick={today}>

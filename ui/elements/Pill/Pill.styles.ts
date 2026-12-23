@@ -10,7 +10,7 @@ import {
 } from './types';
 
 export const StyledPillButton = styled(Button)<StyledPillButtonProps>`
-    border-radius: var(--corner-radius-cr-10, 9999px);
+    border-radius: var(--corner-radius-full, 9999px);
     padding: 5px 8px;
     min-height: unset;
     height: unset;
@@ -51,11 +51,10 @@ export const StyledPillContent = styled.span<StyledPillContentProps>`
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-    transition: all 0.2s ease-in-out;
 `;
 
 export const StyledPillLabel = styled.span<StyledPillLabelProps>`
-    padding: 0 var(--spacing-sp-3, 4px);
+    padding: 0 var(--spacing-4px, 4px);
 `;
 
 export const StyledPillCountIndicator = styled.span<StyledPillCountIndicatorProps>`
@@ -63,10 +62,11 @@ export const StyledPillCountIndicator = styled.span<StyledPillCountIndicatorProp
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    margin: 0 var(--spacing-sp-3, 4px);
+    margin: 0 var(--spacing-4px, 4px);
     padding: 0 6px;
     background: var(--bg-subtle-tertiary-default);
-    transition: all 0.2s ease-in-out;
+    transition: background-color var(--motion-control-hover, 100ms ease),
+        color var(--motion-control-hover, 100ms ease);
 
     ${({ $height }) =>
         $height &&

@@ -34,7 +34,8 @@ export const getCheckboxStyles = ({
         css`
             border-color: var(--border-emphasis-${color}-default);
             background: var(--bg-emphasis-${color}-default);
-            transition: border-color 150ms ease, background 150ms ease;
+            transition: border-color var(--motion-duration-150ms, 150ms) ease,
+                background var(--motion-duration-150ms, 150ms) ease;
             padding: 3px;
         `}
 
@@ -43,8 +44,9 @@ export const getCheckboxStyles = ({
             border-color: var(--bg-emphasis-${color}-default);
             background: var(--bg-emphasis-${color}-default);
             color: var(--bg-emphasis-${color}-default);
-            transition: border-color 150ms ease, background 150ms ease,
-                color 150ms ease;
+            transition: border-color var(--motion-duration-150ms, 150ms) ease,
+                background var(--motion-duration-150ms, 150ms) ease,
+                color var(--motion-duration-150ms, 150ms) ease;
         `}
 
         ${!checked &&

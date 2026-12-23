@@ -33,6 +33,8 @@ export interface GrauityInitProps {
     style?: React.CSSProperties;
 }
 
+const StyledGrauityInit = styled.div``;
+
 /**
  * This component is used to initialize the Grauity library. Ideally, it should be the root component of your application.
  * But nonetheless all the grauity components should be the children of this component.
@@ -45,21 +47,20 @@ function GrauityInit({
     style = {},
     children = null,
 }: GrauityInitProps) {
-    const ElementType: React.ElementType = styled.div.attrs(() => ({
-        as: as || 'div',
-    }))<GrauityInitProps>``;
-
     return (
-        <ElementType
+        <StyledGrauityInit
+            as={as || 'div'}
             className={className}
-            style={{
-                ...style,
-                fontSize,
-                '--multiplier': multiplier,
-            }}
+            style={
+                {
+                    ...style,
+                    fontSize,
+                    '--multiplier': multiplier,
+                } as React.CSSProperties
+            }
         >
             {children}
-        </ElementType>
+        </StyledGrauityInit>
     );
 }
 

@@ -4,6 +4,7 @@ import React, { forwardRef, useId } from 'react';
 import { Icon } from '../Icon';
 import { StyledButton, StyledButtonContent } from './Button.styles';
 import { ButtonColors, ButtonProps } from './types';
+import { getButtonElementProps } from './utils';
 
 /**
  * A Button is a component that is used to trigger an action.
@@ -34,6 +35,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
         children = '',
         buttonProps,
         showAnimationOnClick = true,
+        as,
+        href,
+        target,
+        rel,
         ...rest
     } = props;
 
@@ -56,18 +61,25 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
             className={classes}
             style={style}
             $isLoading={loading}
-            disabled={isButtonDisabled}
             $variant={variant}
             $color={color as ButtonColors}
             $size={size}
             $fullWidth={fullWidth}
             $iconPosition={iconPosition}
-            type={type}
             title={tooltip}
-            tabIndex={tabIndex}
+            {...getButtonElementProps({
+                as,
+                href,
+                target,
+                rel,
+                type,
+                tabIndex,
+                isDisabled: isButtonDisabled,
+            })}
             data-testid="testid-button"
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
+            aria-busy={loading || undefined}
             aria-label={ariaLabel}
             aria-labelledby={
                 !ariaLabel && children ? `button-content-${id}` : undefined

@@ -19,7 +19,20 @@ export type ButtonSizes = `${BUTTON_SIZES_ENUM}`;
 
 export type ButtonIconPositions = `${BUTTON_ICON_POSITIONS_ENUM}`;
 
-export interface ButtonProps extends StyledButtonProps {
+export interface ButtonLinkProps {
+    as?: React.ElementType;
+    href?: string;
+    target?: string;
+    rel?: string;
+}
+
+export interface ButtonElementProps extends ButtonLinkProps {
+    type: ButtonTypeAttribute;
+    tabIndex: number;
+    isDisabled: boolean;
+}
+
+export interface ButtonProps extends StyledButtonProps, ButtonLinkProps {
     /**
      * Variant of the button
      *
@@ -141,12 +154,12 @@ export interface ButtonProps extends StyledButtonProps {
     /**
      * Show button animation on click.
      *
-     * Default: `true` (scales to 95% of its size on click)
+     * Default: `true` (scales to 97% of its size on click)
      * */
     showAnimationOnClick?: boolean;
 }
 
-export interface IconButtonProps {
+export interface IconButtonProps extends StyledButtonProps, ButtonLinkProps {
     /**
      * Variant of the button
      *
@@ -261,12 +274,15 @@ export interface IconButtonProps {
     /**
      * Show button animation on click.
      *
-     * Default: `true` (scales to 95% of its size on click)
+     * Default: `true` (scales to 97% of its size on click)
      * */
     showAnimationOnClick?: boolean;
 }
 
-export interface StyledButtonComponentProps extends StyledButtonProps {
+export interface StyledButtonComponentProps
+    extends StyledButtonProps,
+        ButtonLinkProps {
+    $isInert?: boolean;
     $variant?: ButtonVariants;
     $color?: ButtonColors;
     $size?: ButtonSizes;

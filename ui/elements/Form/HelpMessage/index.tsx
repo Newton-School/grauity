@@ -9,14 +9,14 @@ import {
 import { HelpMessageProps } from '../types';
 
 export const HelpMessage = (props: HelpMessageProps) => {
-    const { children, currentLength, maxLength } = props;
+    const { id, children, currentLength, maxLength } = props;
 
     if (!children && !maxLength) {
         return null;
     }
 
     return (
-        <StyledHelpMessage>
+        <StyledHelpMessage id={id}>
             {children && (
                 <>
                     <Icon

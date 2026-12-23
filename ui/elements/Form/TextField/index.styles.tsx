@@ -25,7 +25,7 @@ export const StyledTextFieldLeftAdornment = styled.div<StyledDivProps>`
     position: absolute;
     left: 0;
     top: 0;
-    gap: var(--spacing-spacing5, 8px);
+    gap: var(--spacing-8px, 8px);
 `;
 
 export const StyledTextFieldRightAdornment = styled(
@@ -41,19 +41,21 @@ export const StyledTextFieldInput = styled.input<StyledTextFieldInputProps>`
     min-height: 32px;
     padding: 4px 8px;
     align-items: center;
-    gap: var(--spacing-spacing5, 8px);
+    gap: var(--spacing-8px, 8px);
     align-self: stretch;
-    border-radius: var(--corner-radius-radius4, 8px);
+    border-radius: var(--corner-radius-8px, 8px);
     border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
     background: var(--bg-subtle-primary-default, #fff);
     width: 100%;
     box-sizing: border-box;
-    transition: border-color 0.15s ease-in-out,
-        background-color 0.15s ease-in-out, outline 0.2s ease-in-out;
+    transition: border-color var(--motion-duration-150ms, 150ms) ease-in-out,
+        background-color var(--motion-duration-150ms, 150ms) ease-in-out,
+        outline var(--motion-duration-200ms, 200ms) ease-in-out;
     outline: 0px solid transparent;
     color: var(--text-emphasis-primary-default, #16191d);
+    color-scheme: var(--color-scheme, light);
     font-family: var(--font-family);
-    font-weight: var(--font-weight-fw-10, 500);
+    font-weight: var(--font-weight-500, 500);
 
     &:hover {
         background: var(--bg-subtle-primary-hover, #f6f7f9);
@@ -75,10 +77,10 @@ export const StyledTextFieldInput = styled.input<StyledTextFieldInputProps>`
 
     &::placeholder {
         color: var(--text-emphasis-primary-disabled, #5b6271);
-        font-size: var(--font-size-fs-20, 14px);
+        font-size: var(--font-size-14px, 14px);
         font-style: normal;
-        font-weight: var(--font-weight-fw-10, 500);
-        line-height: var(--line-height-lh-50, 22px);
+        font-weight: var(--font-weight-500, 500);
+        line-height: var(--line-height-22px, 22px);
         letter-spacing: var(--letter-spacing-ls-30, 0.1px);
         font-family: var(--font-family);
         opacity: 1;
@@ -103,7 +105,7 @@ export const StyledTextFieldContainer = styled.div<StyledTextFieldContainerProps
     color: var(--text-emphasis-primary-default, #1a1d24);
 
     ${StyledTextFieldLeftAdornment}, ${StyledTextFieldRightAdornment} {
-        font-weight: var(--font-weight-fw-10, 500);
+        font-weight: var(--font-weight-500, 500);
 
         ${({ $size }) =>
         $size &&

@@ -1,4 +1,6 @@
-export const ANIMATION_DURATION_IN_MILLISECONDS = 200;
+import { MOTION_DURATIONS } from '../../foundations';
+
+export const ANIMATION_DURATION_IN_MILLISECONDS = MOTION_DURATIONS['200ms'];
 export const DROPDOWN_MENU_MAX_HEIGHT = 500;
 
 export const FRAMER_MOTION_PROPS = {

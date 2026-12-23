@@ -1,7 +1,14 @@
 import React from 'react';
 
-import Button, { IconButton } from '../Button';
-import { StyledPagination, StyledPaginationPages } from './Pagination.styles';
+import { useControllableState } from '../../../hooks';
+import Button from '../Button';
+import { ICON_BUTTON_SIZE_TO_ICON_SIZE_MAPPING } from '../Button/constants';
+import { Icon } from '../Icon';
+import {
+    StyledPagination,
+    StyledPaginationEllipsis,
+    StyledPaginationPages,
+} from './Pagination.styles';
 import { PaginationProps } from './types';
 
 /**
@@ -10,6 +17,7 @@ import { PaginationProps } from './types';
 const Pagination = (props: PaginationProps) => {
     const {
         totalPageCount = 0,
+        currentPage: currentPageProp,
         defaultCurrentPage = 1,
         onPageChange,
         size = 'small',
@@ -23,50 +31,62 @@ const Pagination = (props: PaginationProps) => {
         className = '',
     } = props;
 
-    const [currentPage, setCurrentPage] = React.useState(defaultCurrentPage);
-
-    const handlePageChange = (pageNumber: number) => {
-        onPageChange(pageNumber);
-        setCurrentPage(pageNumber);
-    };
+    const [currentPage, setCurrentPage] = useControllableState(
+        currentPageProp,
+        defaultCurrentPage,
+        onPageChange
+    );
 
     const handlePrevPage = () => {
         if (currentPage > 1) {
-            onPageChange(currentPage - 1);
-            setCurrentPage((prevPage) => prevPage - 1);
+            setCurrentPage(currentPage - 1);
         }
     };
 
     const handleNextPage = () => {
         if (currentPage < totalPageCount) {
-            onPageChange(currentPage + 1);
-            setCurrentPage((prevPage) => prevPage + 1);
+            setCurrentPage(currentPage + 1);
         }
     };
+
+    const renderPageButton = (page: number) => {
+        const isCurrent = page === currentPage;
+        return (
+            <Button
+                key={page}
+                variant={isCurrent ? activeButtonVariant : buttonVariant}
+                color={isCurrent ? activeButtonColor : buttonColor}
+                onClick={() => setCurrentPage(page)}
+                size={size}
+                aria-current={isCurrent ? 'page' : undefined}
+            >
+                {page}
+            </Button>
+        );
+    };
+
+    const renderEllipsis = (key: string) => (
+        <StyledPaginationEllipsis
+            key={key}
+            $size={size}
+            aria-hidden="true"
+            data-testid="testid-iconbutton"
+        >
+            <Icon
+                name="kebab-horizontal"
+                size={ICON_BUTTON_SIZE_TO_ICON_SIZE_MAPPING[size]}
+                color="inherit"
+            />
+        </StyledPaginationEllipsis>
+    );
 
     const renderPaginationItems = () => {
         const maxDisplayedPages = 4;
 
         if (totalPageCount <= maxDisplayedPages) {
-            return Array.from({ length: totalPageCount }).map((_, index) => (
-                <Button
-                    key={index + 1}
-                    variant={
-                        index + 1 === currentPage
-                            ? activeButtonVariant
-                            : buttonVariant
-                    }
-                    color={
-                        index + 1 === currentPage
-                            ? activeButtonColor
-                            : buttonColor
-                    }
-                    onClick={() => handlePageChange(index + 1)}
-                    size={size}
-                >
-                    {index + 1}
-                </Button>
-            ));
+            return Array.from({ length: totalPageCount }).map((_, index) =>
+                renderPageButton(index + 1)
+            );
         }
 
         let firstPage;
@@ -92,79 +112,21 @@ const Pagination = (props: PaginationProps) => {
 
         if (showEllipsisBefore) {
             paginationItems.push(
-                <Button
-                    key={1}
-                    variant={
-                        currentPage === 1 ? activeButtonVariant : buttonVariant
-                    }
-                    color={currentPage === 1 ? activeButtonColor : buttonColor}
-                    onClick={() => handlePageChange(1)}
-                    size={size}
-                >
-                    1
-                </Button>
-            );
-            paginationItems.push(
-                <IconButton
-                    key="ellipsis-prev"
-                    variant="tertiary"
-                    color="neutral"
-                    icon="kebab-horizontal"
-                    size={size}
-                />
+                renderPageButton(1),
+                renderEllipsis('ellipsis-prev')
             );
         }
 
         for (let i = firstPage; i <= lastPage; i += 1) {
             if (i >= 1 && i <= totalPageCount) {
-                paginationItems.push(
-                    <Button
-                        key={i}
-                        variant={
-                            i === currentPage
-                                ? activeButtonVariant
-                                : buttonVariant
-                        }
-                        color={
-                            i === currentPage ? activeButtonColor : buttonColor
-                        }
-                        onClick={() => handlePageChange(i)}
-                        size={size}
-                    >
-                        {i}
-                    </Button>
-                );
+                paginationItems.push(renderPageButton(i));
             }
         }
 
         if (showEllipsisAfter) {
             paginationItems.push(
-                <IconButton
-                    key="ellipsis-after"
-                    variant="tertiary"
-                    color="neutral"
-                    icon="kebab-horizontal"
-                    size={size}
-                />
-            );
-            paginationItems.push(
-                <Button
-                    key={totalPageCount}
-                    variant={
-                        totalPageCount === currentPage
-                            ? activeButtonVariant
-                            : buttonVariant
-                    }
-                    color={
-                        totalPageCount === currentPage
-                            ? activeButtonColor
-                            : buttonColor
-                    }
-                    onClick={() => handlePageChange(totalPageCount)}
-                    size={size}
-                >
-                    {totalPageCount}
-                </Button>
+                renderEllipsis('ellipsis-after'),
+                renderPageButton(totalPageCount)
             );
         }
 
@@ -177,6 +139,8 @@ const Pagination = (props: PaginationProps) => {
 
     return (
         <StyledPagination
+            as="nav"
+            aria-label="Pagination"
             $justifyContent={justifyContent}
             className={className}
         >
@@ -187,6 +151,7 @@ const Pagination = (props: PaginationProps) => {
                 disabled={currentPage === 1}
                 icon="chevron-left"
                 size={size}
+                ariaLabel="Previous"
                 data-testid="data-testid-pagination-prev"
             >
                 <span className="pagination-button-text">Previous</span>
@@ -202,6 +167,7 @@ const Pagination = (props: PaginationProps) => {
                 icon="chevron-right"
                 iconPosition="right"
                 size={size}
+                ariaLabel="Next"
                 data-testid="data-testid-pagination-next"
             >
                 <span className="pagination-button-text">Next</span>

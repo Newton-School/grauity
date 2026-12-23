@@ -38,6 +38,10 @@ export const StyledTabItemContainer = styled.div<StyledTabItemContainerProps>`
     flex: 1;
     color: var(--text-emphasis-primary-default, #16191d);
 
+    &:focus-visible {
+        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+    }
+
     ${({ $backgroundColor }) =>
         $backgroundColor &&
         css`

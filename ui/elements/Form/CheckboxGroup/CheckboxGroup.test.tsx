@@ -110,4 +110,24 @@ describe('CheckboxGroup', () => {
         fireEvent.click(screen.getByLabelText('Option 4'));
         expect(onChange).not.toHaveBeenCalled();
     });
+
+    it('Should link the label and the messages to the group', () => {
+        render(
+            <CheckboxGroup
+                {...defaultProps}
+                helpMessage="This is a help message"
+                errorMessage="This is an error message"
+            />
+        );
+        const group = screen.getByRole('group', { name: 'Checkbox group' });
+        expect(group).toHaveAccessibleDescription(
+            'This is a help message This is an error message'
+        );
+    });
+    it('Should have no dangling aria references without label and messages', () => {
+        render(<CheckboxGroup {...defaultProps} label={undefined} />);
+        const group = screen.getByRole('group');
+        expect(group).not.toHaveAttribute('aria-labelledby');
+        expect(group).not.toHaveAttribute('aria-describedby');
+    });
 });
