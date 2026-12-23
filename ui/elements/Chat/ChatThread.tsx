@@ -1,0 +1,161 @@
+import React, {
+    forwardRef,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+
+import VisuallyHidden from '../VisuallyHidden';
+import {
+    StyledChatThread,
+    StyledJumpButton,
+    StyledJumpToLatest,
+    StyledMessages,
+    StyledViewport,
+} from './ChatThread.styles';
+import { ChatThreadContext, ChatThreadContextValue } from './ChatThreadContext';
+import { ChatThreadProps } from './types';
+import { getReadableText, hasMessages, isLastMessage } from './utils';
+
+const BOTTOM_THRESHOLD = 32;
+
+const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
+    const {
+        children,
+        ariaLabel = 'Conversation',
+        jumpToLatestLabel = 'Jump to latest',
+        ...rest
+    } = props;
+
+    const viewportRef = useRef<HTMLDivElement | null>(null);
+    const messagesRef = useRef<HTMLDivElement>(null);
+    const isFollowing = useRef(true);
+    const lastScrollTop = useRef(0);
+    const hadMessages = useRef(false);
+    const [isBehind, setIsBehind] = useState(false);
+    const [announcement, setAnnouncement] = useState({ id: 0, text: '' });
+
+    const scrollToLatest = useCallback(() => {
+        const viewport = viewportRef.current;
+        if (viewport) {
+            viewport.scrollTop = viewport.scrollHeight;
+            lastScrollTop.current = viewport.scrollTop;
+        }
+        isFollowing.current = true;
+        setIsBehind(false);
+    }, []);
+
+    const handleViewportRef = useCallback((node: HTMLDivElement | null) => {
+        viewportRef.current = node;
+        if (node) {
+            Object.assign(node, { scrollTop: node.scrollHeight });
+            lastScrollTop.current = node.scrollTop;
+        }
+    }, []);
+
+    const handleScroll = () => {
+        const { scrollTop, scrollHeight, clientHeight } = viewportRef.current;
+        const distance = scrollHeight - scrollTop - clientHeight;
+        const isMovingUp = scrollTop < lastScrollTop.current;
+        if (distance <= 1 || (!isMovingUp && distance <= BOTTOM_THRESHOLD)) {
+            isFollowing.current = true;
+        } else if (isMovingUp) {
+            isFollowing.current = false;
+        }
+        lastScrollTop.current = scrollTop;
+        setIsBehind(!isFollowing.current && distance > BOTTOM_THRESHOLD);
+    };
+
+    useEffect(() => {
+        if (typeof ResizeObserver === 'undefined') {
+            return undefined;
+        }
+        const viewport = viewportRef.current;
+        const observer = new ResizeObserver(() => {
+            if (isFollowing.current) {
+                scrollToLatest();
+                return;
+            }
+            const { scrollTop, scrollHeight, clientHeight } = viewport;
+            setIsBehind(
+                scrollHeight - scrollTop - clientHeight > BOTTOM_THRESHOLD
+            );
+        });
+        observer.observe(viewport);
+        observer.observe(messagesRef.current);
+        return () => observer.disconnect();
+    }, [scrollToLatest]);
+
+    const contextValue = useMemo<ChatThreadContextValue>(() => {
+        const announce = (element: HTMLElement) =>
+            setAnnouncement(({ id }) => ({
+                id: id + 1,
+                text: getReadableText(element),
+            }));
+        return {
+            onMessageAdded: (element, sender, isFinished) => {
+                if (!hadMessages.current || !isLastMessage(element)) {
+                    return;
+                }
+                if (sender === 'user') {
+                    scrollToLatest();
+                } else if (sender === 'assistant' && isFinished) {
+                    announce(element);
+                }
+            },
+            onAnswerFinished: announce,
+        };
+    }, [scrollToLatest]);
+
+    useEffect(() => {
+        hadMessages.current = hasMessages(messagesRef.current);
+    });
+
+    const handleJump = () => {
+        scrollToLatest();
+        viewportRef.current?.focus({ preventScroll: true });
+    };
+
+    return (
+        <ChatThreadContext.Provider value={contextValue}>
+            <StyledChatThread {...rest} ref={ref}>
+                <StyledViewport
+                    ref={handleViewportRef}
+                    role="log"
+                    aria-live="off"
+                    aria-label={ariaLabel}
+                    onScroll={handleScroll}
+                >
+                    <StyledMessages ref={messagesRef}>
+                        {children}
+                    </StyledMessages>
+                </StyledViewport>
+                {isBehind && (
+                    <StyledJumpToLatest>
+                        <StyledJumpButton
+                            variant="secondary"
+                            color="neutral"
+                            size="small"
+                            icon="arrow-down"
+                            iconSize="16"
+                            onClick={handleJump}
+                        >
+                            {jumpToLatestLabel}
+                        </StyledJumpButton>
+                    </StyledJumpToLatest>
+                )}
+                <VisuallyHidden role="status">
+                    {announcement.text && (
+                        <span key={announcement.id}>{announcement.text}</span>
+                    )}
+                </VisuallyHidden>
+            </StyledChatThread>
+        </ChatThreadContext.Provider>
+    );
+});
+
+ChatThread.displayName = 'ChatThread';
+
+export default ChatThread;
