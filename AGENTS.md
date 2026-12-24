@@ -254,6 +254,24 @@ interface IconButtonProps {
 }
 ```
 
+#### NSHoldButton
+An `NSButton` for an action that needs care. It acts only after a full hold, not on a click. It works with a mouse, a finger, Enter and Space. A screen reader presses it two times.
+```typescript
+interface HoldButtonProps extends Omit<ButtonProps, 'onClick' | 'type' | 'showAnimationOnClick'> {
+  onConfirm: () => void                              // Required. Runs after the full hold
+  onHoldStart?: () => void
+  onHoldCancel?: () => void                          // The person stops before the end
+  holdDuration?: number                              // Milliseconds. Default: 1000
+  holdingText?: React.ReactNode                      // Replaces the text during the hold
+  labels?: { description?: string; pressAgain?: string } // Texts for a screen reader
+}
+```
+```jsx
+<NSHoldButton color="error" icon="bin" holdingText="Keep holding" onConfirm={deleteProject}>
+  Hold to delete
+</NSHoldButton>
+```
+
 ### 2. Typography
 
 #### NSTypography

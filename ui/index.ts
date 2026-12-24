@@ -339,6 +339,13 @@ export {
     default as NSBreadcrumb,
 } from './elements/Breadcrumb';
 
+// NSHoldButton
+export {
+    type HoldButtonLabels,
+    type HoldButtonProps,
+    default as NSHoldButton,
+} from './elements/HoldButton';
+
 // NSEmptyState
 export {
     type EmptyStateProps,
