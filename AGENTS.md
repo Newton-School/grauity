@@ -388,6 +388,49 @@ interface ModalProps {
 }
 ```
 
+#### NSMultiStepModal
+Shows its steps one after the other. If one step has a `target`, the steps show as a tour of the page: the page goes dark, and the card points to the target. A step without a target, or with a target that is not on the page, shows in the centre.
+```typescript
+interface MultiStepModalProps {
+  modalSteps: ModalStep[]                           // Required
+  isOpen?: boolean                                  // Default: true
+  onClose?: () => void                              // Also after the last step and after Skip
+  onFinalStep?: () => void
+  onStepChange?: (currentStep: number) => void
+  showModalStepsPagination?: boolean                // Default: true
+  showCloseButton?: boolean                         // Default: false
+  hideOnClickAway?: boolean                         // Default: false
+  width?: string                                    // Default: '500px', and '340px' in a tour
+  backButtonText?: string                           // Default: 'Back'
+  showSkipButton?: boolean                          // Tour only. Default: true
+  skipButtonText?: string                           // Tour only. Default: 'Skip'
+  highlightPadding?: number                         // Tour only. Default: 6
+}
+
+interface ModalStep {
+  title: React.ReactNode                            // Required
+  description?: string
+  banner?: React.ReactNode
+  body?: React.ReactNode
+  target?: string | React.RefObject<HTMLElement>    // CSS selector or ref
+  placement?: Placement                             // Tour only. Default: 'bottom'
+  nextButtonText?: string                           // Default in a tour: 'Next', and 'Done' in the last step
+  showBackButton?: boolean                          // Default: false, and true in a tour
+  buttonVariant?: ButtonVariants
+  buttonColor?: ButtonColors
+}
+```
+```jsx
+<NSMultiStepModal
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  modalSteps={[
+    { title: 'Welcome', description: 'Two short steps.' },
+    { target: '#timetable', title: 'Your timetable', description: 'All lectures of this week.' },
+  ]}
+/>
+```
+
 #### NSAlert
 ```typescript
 interface AlertProps {
