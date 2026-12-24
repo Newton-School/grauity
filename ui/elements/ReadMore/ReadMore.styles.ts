@@ -1,4 +1,4 @@
-import { styled } from 'styled-components';
+import { css, styled } from 'styled-components';
 
 import Button from '../Button';
 import { StyledReadMoreContentProps } from './types';
@@ -7,7 +7,7 @@ export const StyledReadMore = styled.div`
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--spacing-4px, 4px);
+    gap: var(--spacing-8px, 8px);
     min-width: 0;
 `;
 
@@ -26,6 +26,17 @@ export const StyledReadMoreContent = styled.div<StyledReadMoreContentProps>`
         overflow: hidden;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: ${({ $lines }) => $lines};
+
+        ${({ $showFade }) =>
+        $showFade &&
+            css`
+                text-overflow: clip;
+                mask-image: linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.12),
+                    #000 44px
+                );
+            `}
     }
 `;
 

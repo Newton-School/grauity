@@ -81,6 +81,66 @@ describe('PasswordField', () => {
         expect(getInput()).toHaveAttribute('type', 'password');
     });
 
+    it('keeps the input and the focus when the checks come and go', () => {
+        const props = { name: 'password', label: 'Password' };
+        const requirements = [{ label: 'One digit', test: () => false }];
+        const { rerender } = render(<PasswordField {...props} />);
+        const input = getInput();
+        fireEvent.change(input, { target: { value: 'abc' } });
+        input.focus();
+        rerender(<PasswordField {...props} requirements={requirements} />);
+        expect(getInput()).toBe(input);
+        expect(input).toHaveFocus();
+        expect(input).toHaveValue('abc');
+        rerender(<PasswordField {...props} />);
+        expect(getInput()).toBe(input);
+        expect(input).toHaveFocus();
+    });
+
+    it('describes the input with the requirements and other texts', () => {
+        const requirements = [
+            {
+                label: '8 characters',
+                test: (value: string) => value.length > 7,
+            },
+        ];
+        render(
+            <>
+                <p id="note">Never share it.</p>
+                <PasswordField
+                    name="password"
+                    label="Password"
+                    helpMessage="Pick a new one."
+                    aria-describedby="note"
+                    requirements={requirements}
+                />
+            </>
+        );
+        expect(getInput()).toHaveAccessibleDescription(
+            /Never share it\..*Not met: ?8 characters/
+        );
+        expect(getInput()).toHaveAccessibleDescription(/Pick a new one\./);
+        fireEvent.change(getInput(), { target: { value: 'long enough' } });
+        expect(getInput()).toHaveAccessibleDescription(/ Met: ?8 characters/);
+    });
+
+    it('puts className and style on the root', () => {
+        const { container } = render(
+            <PasswordField
+                name="password"
+                label="Password"
+                className="own"
+                classNames={{ root: 'root' }}
+                style={{ marginTop: 4 }}
+            />
+        );
+        const root = container.firstElementChild;
+        expect(root).toHaveAttribute('data-slot', 'password-field');
+        expect(root).toHaveClass('own', 'root');
+        expect(root).toHaveStyle({ marginTop: '4px' });
+        expect(getInput()).not.toHaveAttribute('style');
+    });
+
     it('passes the ref and TextField props', () => {
         const ref = React.createRef<HTMLInputElement>();
         render(

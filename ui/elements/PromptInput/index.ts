@@ -1,2 +1,6 @@
 export { default } from './PromptInput';
-export type { PromptInputProps } from './types';
+export type {
+    PromptInputLabels,
+    PromptInputProps,
+    PromptInputState,
+} from './types';

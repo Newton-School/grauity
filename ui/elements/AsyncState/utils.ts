@@ -1,15 +1,15 @@
 import { AsyncStateProps, AsyncStatus } from './types';
 
 export const getAsyncStatus = ({
-    isLoading,
+    loading,
     isRefreshing,
     error,
     isEmpty,
 }: Pick<
     AsyncStateProps,
-    'isLoading' | 'isRefreshing' | 'error' | 'isEmpty'
+    'loading' | 'isRefreshing' | 'error' | 'isEmpty'
 >): AsyncStatus => {
-    if (isLoading && !isRefreshing) {
+    if (loading && !isRefreshing) {
         return 'loading';
     }
     if (error) {

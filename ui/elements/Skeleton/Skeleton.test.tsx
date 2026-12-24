@@ -60,11 +60,11 @@ describe('Skeleton.Avatar', () => {
 describe('Skeleton.Card', () => {
     it('renders an avatar, a heading and the text lines with one status', () => {
         const { container } = render(
-            <Skeleton.Card lines={4} label="Loading course" />
+            <Skeleton.Card lines={4} label="Loading project" />
         );
 
         expect(screen.getAllByTestId(PLACEHOLDER)).toHaveLength(7);
-        expectOneHiddenBlock(container, 'Loading course');
+        expectOneHiddenBlock(container, 'Loading project');
     });
 });
 
@@ -135,5 +135,18 @@ describe('Skeleton', () => {
         const html = renderToString(<Skeleton.Card />);
         expect(html).toContain('Loading');
         expect(html).toContain('aria-hidden="true"');
+    });
+
+    it('takes the width of each line and another animation', () => {
+        const { container } = render(
+            <Skeleton.Text widths={['40%', '90%']} animation="pulse" />
+        );
+        const lines = screen.getAllByTestId('data-testid-placeholder');
+        expect(lines).toHaveLength(2);
+        expect(lines[0]).toHaveStyle({ width: '40%' });
+        expect(lines[1]).toHaveStyle({ width: '90%' });
+        const { className } = container.firstElementChild;
+        render(<Skeleton.Text data-testid="shimmer" />);
+        expect(screen.getByTestId('shimmer').className).not.toBe(className);
     });
 });

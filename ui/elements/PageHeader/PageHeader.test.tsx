@@ -39,17 +39,17 @@ describe('PageHeader', () => {
         const { container } = render(
             <PageHeader
                 breadcrumb={<nav>Path</nav>}
-                title="Batch"
+                title="Team"
                 status={<span>Active</span>}
-                description="128 students"
+                description="128 members"
                 actions={<button type="button">Export</button>}
                 tabs={<div>Tabs</div>}
             />
         );
         expect(container).toHaveTextContent(
-            'PathBatchActive128 studentsExportTabs'
+            'PathTeamActive128 membersExportTabs'
         );
-        expect(screen.getByRole('heading')).toHaveTextContent(/^Batch$/);
+        expect(screen.getByRole('heading')).toHaveTextContent(/^Team$/);
     });
 
     it('forwards the ref and DOM props', () => {
@@ -57,7 +57,7 @@ describe('PageHeader', () => {
         render(
             <PageHeader
                 ref={ref}
-                title="Batch"
+                title="Team"
                 className="custom"
                 style={{ marginTop: 4 }}
                 data-testid="header"
@@ -69,6 +69,6 @@ describe('PageHeader', () => {
     });
 
     it('renders on the server', () => {
-        expect(renderToString(<PageHeader title="Batch" />)).toContain('Batch');
+        expect(renderToString(<PageHeader title="Team" />)).toContain('Team');
     });
 });

@@ -6,7 +6,7 @@ import React, {
     useState,
 } from 'react';
 
-import { Icon } from '../Icon';
+import { IconSlot } from '../Icon';
 import {
     StyledAvatar,
     StyledAvatarContent,
@@ -14,15 +14,23 @@ import {
     StyledAvatarStatus,
 } from './Avatar.styles';
 import AvatarGroupContext from './AvatarGroupContext';
+import { configureAvatar, useAvatarSlot } from './config';
 import { AVATAR_SIZE_MAPPING, AVATAR_STATUS_LABEL_MAPPING } from './constants';
 import { AvatarProps } from './types';
-import { getInitials } from './utils';
+import { getColorFromName, getInitials } from './utils';
 
 const Avatar = forwardRef<HTMLSpanElement, AvatarProps>((props, ref) => {
+    const slot = useAvatarSlot();
+
     const groupSize = useContext(AvatarGroupContext);
     const {
         src,
         name,
+        initials = getInitials(name),
+        icon = 'person-filled',
+        fallbackLabel = 'Avatar',
+        color = 'auto',
+        shape = 'circle',
         size = groupSize ?? 'medium',
         status,
         statusLabel = AVATAR_STATUS_LABEL_MAPPING[status],
@@ -32,7 +40,7 @@ const Avatar = forwardRef<HTMLSpanElement, AvatarProps>((props, ref) => {
     const imageRef = useRef<HTMLImageElement>(null);
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
     const hasImage = Boolean(src) && src !== failedSrc;
-    const initials = getInitials(name);
+    const contentColor = color === 'auto' ? getColorFromName(name) : color;
 
     useEffect(() => {
         const image = imageRef.current;
@@ -43,8 +51,8 @@ const Avatar = forwardRef<HTMLSpanElement, AvatarProps>((props, ref) => {
 
     const renderFallback = () =>
         initials || (
-            <Icon
-                name="person-filled"
+            <IconSlot
+                icon={icon}
                 size={AVATAR_SIZE_MAPPING[size].iconSize}
                 color="currentColor"
             />
@@ -52,17 +60,24 @@ const Avatar = forwardRef<HTMLSpanElement, AvatarProps>((props, ref) => {
 
     return (
         <StyledAvatar
+            {...slot('root')}
             ref={ref}
             role="img"
-            aria-label={[name?.trim() || 'Avatar', status && statusLabel]
+            aria-label={[name?.trim() || fallbackLabel, status && statusLabel]
                 .filter(Boolean)
                 .join(', ')}
             $size={size}
+            $shape={shape}
             {...rest}
         >
-            <StyledAvatarContent aria-hidden="true">
+            <StyledAvatarContent
+                {...slot('content')}
+                aria-hidden="true"
+                $color={contentColor}
+            >
                 {hasImage ? (
                     <StyledAvatarImage
+                        {...slot('image')}
                         ref={imageRef}
                         src={src}
                         alt=""
@@ -74,6 +89,7 @@ const Avatar = forwardRef<HTMLSpanElement, AvatarProps>((props, ref) => {
             </StyledAvatarContent>
             {status && (
                 <StyledAvatarStatus
+                    {...slot('status')}
                     aria-hidden="true"
                     title={statusLabel}
                     $status={status}
@@ -83,6 +99,6 @@ const Avatar = forwardRef<HTMLSpanElement, AvatarProps>((props, ref) => {
     );
 });
 
-Avatar.displayName = 'Avatar';
+Avatar.displayName = 'NSAvatar';
 
-export default Avatar;
+export default configureAvatar(Avatar);

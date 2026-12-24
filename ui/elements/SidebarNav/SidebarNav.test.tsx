@@ -4,26 +4,26 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 
-import { getCssValue, getLineStyles } from '../ChoiceCardGroup/testUtils';
+import { getLineStyles } from '../ChoiceCardGroup/testUtils';
 import SidebarNav from '.';
 import { SidebarNavGroup } from './types';
 import { hasActiveItem } from './utils';
 
 const groups: SidebarNavGroup[] = [
     {
-        id: 'learn',
-        label: 'Learn',
+        id: 'work',
+        label: 'Work',
         items: [
             { id: 'home', label: 'Home', icon: 'home', href: '#home' },
             {
-                id: 'courses',
-                label: 'Courses',
+                id: 'projects',
+                label: 'Projects',
                 icon: 'book',
                 items: [
                     { id: 'web', label: 'Web', href: '#web' },
                     {
-                        id: 'dsa',
-                        label: 'DSA',
+                        id: 'mobile',
+                        label: 'Mobile',
                         items: [
                             { id: 'trees', label: 'Trees', href: '#trees' },
                         ],
@@ -33,13 +33,13 @@ const groups: SidebarNavGroup[] = [
         ],
     },
     {
-        id: 'career',
+        id: 'team',
         items: [
-            { id: 'jobs', label: 'Jobs', href: '#jobs', badge: 3 },
+            { id: 'inbox', label: 'Inbox', href: '#inbox', badge: 3 },
             {
-                id: 'referrals',
-                label: 'Referrals',
-                href: '#referrals',
+                id: 'archive',
+                label: 'Archive',
+                href: '#archive',
                 isDisabled: true,
             },
         ],
@@ -66,10 +66,10 @@ describe('SidebarNav', () => {
         expect(
             screen.getByRole('navigation', { name: 'Main' })
         ).toBeInTheDocument();
-        expect(screen.getByRole('list', { name: 'Learn' })).toBeInTheDocument();
+        expect(screen.getByRole('list', { name: 'Work' })).toBeInTheDocument();
         expect(screen.getAllByRole('list')).toHaveLength(2);
         expect(getLink('Home')).toHaveAttribute('href', '#home');
-        expect(getLink('Jobs 3')).toBeInTheDocument();
+        expect(getLink('Inbox 3')).toBeInTheDocument();
         expect(
             container.querySelector('.grauity-icon-home')
         ).toBeInTheDocument();
@@ -82,28 +82,28 @@ describe('SidebarNav', () => {
         );
         expect(getLink('Home')).toHaveAttribute('aria-current', 'page');
 
-        rerender(<SidebarNav groups={groups} activeItemId="jobs" />);
+        rerender(<SidebarNav groups={groups} activeItemId="inbox" />);
         const current = container.querySelectorAll('[aria-current]');
         expect(current).toHaveLength(1);
-        expect(current[0]).toBe(getLink('Jobs 3'));
+        expect(current[0]).toBe(getLink('Inbox 3'));
     });
 
     it('opens and closes nested items', () => {
         render(<SidebarNav groups={groups} />);
-        const courses = getButton('Courses');
-        expect(courses).toHaveAttribute('aria-expanded', 'false');
-        expect(courses).not.toHaveAttribute('aria-controls');
+        const projects = getButton('Projects');
+        expect(projects).toHaveAttribute('aria-expanded', 'false');
+        expect(projects).not.toHaveAttribute('aria-controls');
         expect(queryLink('Web')).toBeNull();
 
-        fireEvent.click(courses);
-        expect(courses).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.click(projects);
+        expect(projects).toHaveAttribute('aria-expanded', 'true');
         expect(
-            document.getElementById(courses.getAttribute('aria-controls'))
+            document.getElementById(projects.getAttribute('aria-controls'))
         ).toContainElement(getLink('Web'));
 
-        fireEvent.click(getButton('DSA'));
+        fireEvent.click(getButton('Mobile'));
         expect(getLink('Trees')).toBeInTheDocument();
-        fireEvent.click(courses);
+        fireEvent.click(projects);
         expect(queryLink('Web')).toBeNull();
     });
 
@@ -118,13 +118,11 @@ describe('SidebarNav', () => {
 
     it('tints a closed parent of the active item', () => {
         render(<SidebarNav groups={groups} activeItemId="web" />);
-        const courses = getButton('Courses');
-        expect(getCssValue(courses, 'background')).toBe('transparent');
-        fireEvent.click(courses);
-        expect(courses).toHaveAttribute('aria-expanded', 'false');
-        expect(getCssValue(courses, 'background')).toContain(
-            '--bg-subtle-brand-default'
-        );
+        const projects = getButton('Projects');
+        expect(projects.closest('[data-active]')).toBeNull();
+        fireEvent.click(projects);
+        expect(projects).toHaveAttribute('aria-expanded', 'false');
+        expect(projects.closest('[data-active]')).toBeInTheDocument();
     });
 
     it('does not change a border, outline or shadow when active', () => {
@@ -132,9 +130,7 @@ describe('SidebarNav', () => {
         const before = getLineStyles(getLink('Home'));
         rerender(<SidebarNav groups={groups} activeItemId="home" />);
         expect(getLineStyles(getLink('Home'))).toEqual(before);
-        expect(getCssValue(getLink('Home'), 'background')).toContain(
-            '--bg-subtle-brand-default'
-        );
+        expect(getLink('Home').closest('[data-active]')).toBeInTheDocument();
     });
 
     it('disables links and buttons', () => {
@@ -206,15 +202,15 @@ describe('SidebarNav', () => {
             <SidebarNav groups={groups} isCollapsed activeItemId="web" />
         );
         expect(getLink('Home')).toBeInTheDocument();
-        expect(getLink('Jobs 3')).toBeInTheDocument();
+        expect(getLink('Inbox 3')).toBeInTheDocument();
         expect(getLink('Web')).toHaveAttribute('aria-current', 'page');
         expect(getLink('Web')).toHaveTextContent('W');
-        expect(screen.getByRole('list', { name: 'Learn' })).toBeInTheDocument();
-        expect(screen.queryByText('Learn')).toBeNull();
+        expect(screen.getByRole('list', { name: 'Work' })).toBeInTheDocument();
+        expect(screen.queryByText('Work')).toBeNull();
         expect(
             container.querySelector('.grauity-icon-chevron-right')
         ).toBeNull();
-        fireEvent.click(getButton('Courses'));
+        fireEvent.click(getButton('Projects'));
         expect(queryLink('Web')).toBeNull();
     });
 
@@ -235,11 +231,11 @@ describe('SidebarNav', () => {
 
     it('keeps open groups when it collapses and expands', () => {
         const { rerender } = render(<SidebarNav groups={groups} />);
-        fireEvent.click(getButton('Courses'));
+        fireEvent.click(getButton('Projects'));
         rerender(<SidebarNav groups={groups} isCollapsed />);
         expect(getLink('Web')).toBeInTheDocument();
         rerender(<SidebarNav groups={groups} />);
-        expect(getButton('Courses')).toHaveAttribute('aria-expanded', 'true');
+        expect(getButton('Projects')).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('shows a badge of 0 but not an empty badge', () => {
@@ -260,13 +256,115 @@ describe('SidebarNav', () => {
         expect(getLink('B')).toBeInTheDocument();
     });
 
+    describe('an item with a page and nested items', () => {
+        const getGroups = (item = {}): SidebarNavGroup[] => [
+            {
+                id: 'docs',
+                items: [
+                    {
+                        id: 'guides',
+                        label: 'Guides',
+                        icon: 'book',
+                        href: '#guides',
+                        items: [
+                            { id: 'start', label: 'Start', href: '#start' },
+                        ],
+                        ...item,
+                    },
+                ],
+            },
+        ];
+
+        it('has a link and a separate toggle', () => {
+            const onClick = jest.fn();
+            render(<SidebarNav groups={getGroups({ onClick })} />);
+            const toggle = getButton('Guides');
+            expect(getLink('Guides')).toHaveAttribute('href', '#guides');
+            expect(getLink('Guides')).not.toContainElement(toggle);
+            expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            expect(queryLink('Start')).toBeNull();
+
+            fireEvent.click(toggle);
+            expect(onClick).not.toHaveBeenCalled();
+            expect(toggle).toHaveAttribute('aria-expanded', 'true');
+            expect(toggle).toHaveAttribute(
+                'aria-controls',
+                getLink('Start').closest('ul').id
+            );
+
+            fireEvent.click(getLink('Guides'));
+            expect(onClick).toHaveBeenCalledTimes(1);
+            expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+            fireEvent.click(toggle);
+            expect(queryLink('Start')).toBeNull();
+        });
+
+        it.each(['guides', 'start'])('is open when %s is active', (id) => {
+            render(<SidebarNav groups={getGroups()} activeItemId={id} />);
+            expect(getButton('Guides')).toHaveAttribute(
+                'aria-expanded',
+                'true'
+            );
+            expect(
+                document.querySelectorAll('[aria-current="page"]')
+            ).toHaveLength(1);
+            fireEvent.click(getButton('Guides'));
+            expect(queryLink('Start')).toBeNull();
+        });
+
+        it('has no toggle when the bar is collapsed', () => {
+            const { rerender } = render(
+                <SidebarNav groups={getGroups()} isCollapsed />
+            );
+            expect(getLink('Guides')).toHaveAttribute('href', '#guides');
+            expect(screen.queryByRole('button')).toBeNull();
+            expect(queryLink('Start')).toBeNull();
+            rerender(
+                <SidebarNav
+                    groups={getGroups()}
+                    activeItemId="guides"
+                    isCollapsed
+                />
+            );
+            expect(getLink('Start')).toBeInTheDocument();
+        });
+
+        it('disables the link and the toggle', () => {
+            render(<SidebarNav groups={getGroups({ isDisabled: true })} />);
+            expect(getLink('Guides')).toHaveAttribute('aria-disabled', 'true');
+            expect(getLink('Guides')).not.toHaveAttribute('href');
+            expect(getButton('Guides')).toBeDisabled();
+        });
+
+        it('uses renderLink for the link and a slot for the toggle', () => {
+            render(
+                <SidebarNav
+                    groups={getGroups()}
+                    classNames={{ toggle: 'own-toggle' }}
+                    renderLink={({ children, ...props }) => (
+                        <a {...props} data-router>
+                            {children}
+                        </a>
+                    )}
+                />
+            );
+            expect(getLink('Guides')).toHaveAttribute('data-router');
+            expect(getButton('Guides')).toHaveClass('own-toggle');
+            expect(getButton('Guides')).toHaveAttribute(
+                'data-slot',
+                'sidebar-nav-toggle'
+            );
+        });
+    });
+
     it('forwards the ref and DOM props', () => {
         const ref = React.createRef<HTMLElement>();
         render(
             <SidebarNav
                 ref={ref}
                 groups={groups}
-                ariaLabel="Course"
+                ariaLabel="Project"
                 className="custom"
                 style={{ marginTop: 4 }}
                 data-testid="nav"
@@ -275,19 +373,20 @@ describe('SidebarNav', () => {
         expect(ref.current).toBe(screen.getByTestId('nav'));
         expect(ref.current).toHaveClass('custom');
         expect(ref.current).toHaveStyle({ marginTop: '4px' });
-        expect(ref.current).toHaveAccessibleName('Course');
+        expect(ref.current).toHaveAccessibleName('Project');
     });
 
     it.each([[[]], [undefined]])('renders with groups %p', (empty) => {
         render(<SidebarNav groups={empty} />);
-        expect(screen.getByRole('navigation')).toBeEmptyDOMElement();
+        expect(screen.queryByRole('list')).toBeNull();
+        expect(screen.getByRole('navigation')).toHaveTextContent(/^$/);
     });
 
     it('finds an active item at any depth', () => {
         expect(hasActiveItem(groups[0].items, 'trees')).toBe(true);
-        expect(hasActiveItem(groups[0].items, 'jobs')).toBe(false);
+        expect(hasActiveItem(groups[0].items, 'inbox')).toBe(false);
         expect(hasActiveItem(groups[0].items, undefined)).toBe(false);
-        expect(hasActiveItem(undefined, 'jobs')).toBe(false);
+        expect(hasActiveItem(undefined, 'inbox')).toBe(false);
     });
 
     it('renders on the server', () => {

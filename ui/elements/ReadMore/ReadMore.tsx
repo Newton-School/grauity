@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 
 import { useControllableState } from '../../../hooks';
+import { configureReadMore, useReadMoreSlot } from './config';
 import {
     StyledReadMore,
     StyledReadMoreContent,
@@ -8,11 +9,20 @@ import {
 } from './ReadMore.styles';
 import { ReadMoreProps } from './types';
 
+const hasHiddenText = (element: HTMLElement) =>
+    element.scrollHeight - element.clientHeight > 1;
+
 const isOverflowing = (element: HTMLElement) => {
-    const wasClamped = element.getAttribute('data-clamped');
+    if (element.getAttribute('data-clamped') === 'true') {
+        return hasHiddenText(element);
+    }
+    const wrapper = element.parentElement;
+    const { minHeight } = wrapper.style;
+    wrapper.style.minHeight = getComputedStyle(wrapper).height;
     element.setAttribute('data-clamped', 'true');
-    const hasOverflow = element.scrollHeight - element.clientHeight > 1;
-    element.setAttribute('data-clamped', wasClamped);
+    const hasOverflow = hasHiddenText(element);
+    element.setAttribute('data-clamped', 'false');
+    wrapper.style.minHeight = minHeight;
     return hasOverflow;
 };
 
@@ -20,13 +30,19 @@ const ReadMore = forwardRef<HTMLDivElement, ReadMoreProps>((props, ref) => {
     const {
         children,
         lines = 3,
-        moreLabel = 'Read more',
-        lessLabel = 'Read less',
+        moreText = 'Read more',
+        lessText = 'Read less',
+        moreIcon = 'chevron-down',
+        lessIcon = 'chevron-up',
+        showFade = true,
+        color = 'brand',
+        renderToggle,
         isExpanded,
         defaultExpanded = false,
         onToggle,
         ...rest
     } = props;
+    const slot = useReadMoreSlot();
 
     const contentId = useId();
     const contentRef = useRef<HTMLDivElement>(null);
@@ -55,29 +71,43 @@ const ReadMore = forwardRef<HTMLDivElement, ReadMoreProps>((props, ref) => {
     }, []);
 
     return (
-        <StyledReadMore ref={ref} {...rest}>
+        <StyledReadMore {...slot('root')} ref={ref} {...rest}>
             <StyledReadMoreContent
+                {...slot('content')}
                 ref={contentRef}
                 id={contentId}
                 data-clamped={!isOpen}
                 $lines={lines}
+                $showFade={showFade && hasOverflow}
             >
                 {children}
             </StyledReadMoreContent>
-            {hasOverflow && (
-                <StyledReadMoreToggle
-                    variant="text"
-                    aria-expanded={isOpen}
-                    aria-controls={contentId}
-                    onClick={() => setIsOpen(!isOpen)}
-                >
-                    {isOpen ? lessLabel : moreLabel}
-                </StyledReadMoreToggle>
-            )}
+            {hasOverflow &&
+                (renderToggle ? (
+                    renderToggle({
+                        isExpanded: isOpen,
+                        toggle: () => setIsOpen(!isOpen),
+                        contentId,
+                    })
+                ) : (
+                    <StyledReadMoreToggle
+                        {...slot('toggle')}
+                        variant="text"
+                        color={color}
+                        icon={isOpen ? lessIcon : moreIcon}
+                        iconSize="16"
+                        iconPosition="right"
+                        aria-expanded={isOpen}
+                        aria-controls={contentId}
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        {isOpen ? lessText : moreText}
+                    </StyledReadMoreToggle>
+                ))}
         </StyledReadMore>
     );
 });
 
-ReadMore.displayName = 'ReadMore';
+ReadMore.displayName = 'NSReadMore';
 
-export default ReadMore;
+export default configureReadMore(ReadMore);

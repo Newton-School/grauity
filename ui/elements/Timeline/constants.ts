@@ -3,6 +3,16 @@ import { TypographyVariantType } from '../Typography/types';
 import { TimelineSize, TimelineStatus } from './types';
 
 export const LOADING_ITEMS_COUNT = 3;
+export const MAX_VISIBLE_ATTACHMENTS = 3;
+
+export const LINE_WIDTH = 2;
+export const LINE_COLOR = 'var(--border-subtle-primary-default, #e1e5ea)';
+export const SECONDARY_COLOR =
+    'var(--text-emphasis-secondary-default, #5b6271)';
+export const PAGE_COLOR = 'var(--bg-subtle-primary-default, #ffffff)';
+
+export const getMoreAttachmentsText = (hiddenCount: number) =>
+    `${hiddenCount} more`;
 
 export const TIMELINE_STATUS_LABELS: Record<TimelineStatus, string> = {
     completed: 'Completed',

@@ -1,4 +1,5 @@
 import { InputAdornments, TextFieldProps } from '../Form/TextField/types';
+import { IconValue } from '../Icon';
 
 export interface NumberFieldProps
     extends Omit<
@@ -18,5 +19,11 @@ export interface NumberFieldProps
     min?: number;
     max?: number;
     step?: number;
+    formatValue?: (value: number) => string;
+    showStepButtons?: boolean;
+    decreaseIcon?: IconValue;
+    increaseIcon?: IconValue;
+    decreaseLabel?: string;
+    increaseLabel?: string;
     adornments?: Pick<InputAdornments, 'start'>;
 }

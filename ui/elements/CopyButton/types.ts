@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { ButtonProps } from '../Button';
+import { IconValue } from '../Icon';
 
 export interface CopyButtonProps
     extends Pick<ButtonProps, 'variant' | 'color' | 'size'>,
@@ -9,11 +10,15 @@ export interface CopyButtonProps
             'children' | 'color' | 'disabled' | 'onClick' | 'onCopy' | 'type'
         > {
     text: string;
-    label?: string;
-    copiedLabel?: string;
-    failedLabel?: string;
+    buttonText?: string;
+    copiedText?: string;
+    failedText?: string;
+    copyIcon?: IconValue;
+    copiedIcon?: IconValue;
+    failedIcon?: IconValue;
+    resetAfter?: number;
     isIconOnly?: boolean;
-    isDisabled?: boolean;
+    disabled?: boolean;
     onCopy?: (isCopied: boolean) => void;
     ariaLabel?: string;
 }

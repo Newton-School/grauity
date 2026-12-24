@@ -20,7 +20,7 @@ import { getKeys } from './utils';
 const LINE_RADIUS = 'var(--corner-radius-4px, 4px)';
 
 export const SkeletonText = forwardRef<HTMLDivElement, SkeletonTextProps>(
-    ({ lines = 3, ...rest }, ref) => {
+    ({ widths, lines = widths?.length ?? 3, ...rest }, ref) => {
         const keys = getKeys(lines, 'line');
 
         return (
@@ -30,9 +30,10 @@ export const SkeletonText = forwardRef<HTMLDivElement, SkeletonTextProps>(
                         <Placeholder
                             key={key}
                             width={
-                                index > 0 && index === keys.length - 1
+                                widths?.[index] ??
+                                (index > 0 && index === keys.length - 1
                                     ? '60%'
-                                    : '100%'
+                                    : '100%')
                             }
                             height="14px"
                             borderRadius={LINE_RADIUS}
@@ -44,7 +45,7 @@ export const SkeletonText = forwardRef<HTMLDivElement, SkeletonTextProps>(
     }
 );
 
-SkeletonText.displayName = 'Skeleton.Text';
+SkeletonText.displayName = 'NSSkeleton.Text';
 
 export const SkeletonAvatar = forwardRef<HTMLDivElement, SkeletonAvatarProps>(
     ({ size = 'medium', ...rest }, ref) => {
@@ -62,7 +63,7 @@ export const SkeletonAvatar = forwardRef<HTMLDivElement, SkeletonAvatarProps>(
     }
 );
 
-SkeletonAvatar.displayName = 'Skeleton.Avatar';
+SkeletonAvatar.displayName = 'NSSkeleton.Avatar';
 
 export const SkeletonCard = forwardRef<HTMLDivElement, SkeletonCardProps>(
     ({ lines = 3, ...rest }, ref) => (
@@ -78,7 +79,7 @@ export const SkeletonCard = forwardRef<HTMLDivElement, SkeletonCardProps>(
     )
 );
 
-SkeletonCard.displayName = 'Skeleton.Card';
+SkeletonCard.displayName = 'NSSkeleton.Card';
 
 export const SkeletonTableRows = forwardRef<
     HTMLDivElement,
@@ -101,4 +102,4 @@ export const SkeletonTableRows = forwardRef<
     </SkeletonRoot>
 ));
 
-SkeletonTableRows.displayName = 'Skeleton.TableRows';
+SkeletonTableRows.displayName = 'NSSkeleton.TableRows';

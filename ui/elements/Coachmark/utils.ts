@@ -8,12 +8,12 @@ import {
     shift,
 } from '@floating-ui/dom';
 
+import { isMotionReduced, MOTION_DURATIONS } from '../../foundations';
 import { CoachmarkStep } from './types';
 
-const HIGHLIGHT_PADDING = 4;
 const CARD_OFFSET = 16;
 const VIEWPORT_PADDING = 8;
-const ARROW_INSET = '-7px';
+const ARROW_INSET = '-8px';
 
 const ARROW_SIDES: Record<string, string> = {
     top: 'bottom',
@@ -54,13 +54,44 @@ export const findStepIndex = (
 const toPixels = (value?: number) =>
     typeof value === 'number' ? `${value}px` : '';
 
-const positionHighlight = (target: HTMLElement, highlight: HTMLElement) => {
+const positionHighlight = (
+    target: HTMLElement,
+    highlight: HTMLElement,
+    padding: number
+) => {
     const { top, left, width, height } = target.getBoundingClientRect();
     Object.assign(highlight.style, {
-        top: `${top - HIGHLIGHT_PADDING}px`,
-        left: `${left - HIGHLIGHT_PADDING}px`,
-        width: `${width + HIGHLIGHT_PADDING * 2}px`,
-        height: `${height + HIGHLIGHT_PADDING * 2}px`,
+        top: `${top - padding}px`,
+        left: `${left - padding}px`,
+        width: `${width + padding * 2}px`,
+        height: `${height + padding * 2}px`,
+    });
+};
+
+const getBox = ({ style }: HTMLElement) => ({
+    top: style.top,
+    left: style.left,
+    width: style.width,
+    height: style.height,
+});
+
+export const travelToTarget = (
+    target: HTMLElement,
+    highlight: HTMLElement,
+    padding: number
+) => {
+    const from = getBox(highlight);
+    positionHighlight(target, highlight, padding);
+    if (
+        !from.width ||
+        typeof highlight.animate !== 'function' ||
+        isMotionReduced(highlight)
+    ) {
+        return;
+    }
+    highlight.animate([from, getBox(highlight)], {
+        duration: MOTION_DURATIONS['400ms'],
+        easing: 'cubic-bezier(0.3, 0, 0, 1.08)',
     });
 };
 
@@ -69,10 +100,11 @@ export const attachToTarget = (
     highlight: HTMLElement,
     card: HTMLElement,
     arrowElement: HTMLElement,
-    placement: Placement
+    placement: Placement,
+    highlightPadding: number
 ) =>
     autoUpdate(target, card, () => {
-        positionHighlight(target, highlight);
+        positionHighlight(target, highlight, highlightPadding);
         computePosition(target, card, {
             placement,
             strategy: 'fixed',

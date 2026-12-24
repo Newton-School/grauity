@@ -16,8 +16,14 @@ import {
     StyledViewport,
 } from './ChatThread.styles';
 import { ChatThreadContext, ChatThreadContextValue } from './ChatThreadContext';
+import { configureChatThread, useChatThreadSlot } from './config';
 import { ChatThreadProps } from './types';
-import { getReadableText, hasMessages, isLastMessage } from './utils';
+import {
+    getMessages,
+    getReadableText,
+    isAfterMessage,
+    isLastMessage,
+} from './utils';
 
 const BOTTOM_THRESHOLD = 32;
 
@@ -25,15 +31,17 @@ const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
     const {
         children,
         ariaLabel = 'Conversation',
-        jumpToLatestLabel = 'Jump to latest',
+        jumpToLatestText = 'Jump to latest',
+        jumpToLatestIcon = 'arrow-down',
         ...rest
     } = props;
+    const slot = useChatThreadSlot();
 
     const viewportRef = useRef<HTMLDivElement | null>(null);
     const messagesRef = useRef<HTMLDivElement>(null);
     const isFollowing = useRef(true);
     const lastScrollTop = useRef(0);
-    const hadMessages = useRef(false);
+    const lastMessage = useRef<Element | null>(null);
     const [isBehind, setIsBehind] = useState(false);
     const [announcement, setAnnouncement] = useState({ id: 0, text: '' });
 
@@ -50,7 +58,9 @@ const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
     const handleViewportRef = useCallback((node: HTMLDivElement | null) => {
         viewportRef.current = node;
         if (node) {
-            Object.assign(node, { scrollTop: node.scrollHeight });
+            Object.assign(node, {
+                scrollTop: node.scrollHeight,
+            });
             lastScrollTop.current = node.scrollTop;
         }
     }, []);
@@ -95,13 +105,23 @@ const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
                 text: getReadableText(element),
             }));
         return {
+            hasMessages: () => lastMessage.current !== null,
             onMessageAdded: (element, sender, isFinished) => {
-                if (!hadMessages.current || !isLastMessage(element)) {
+                if (!lastMessage.current) {
                     return;
                 }
+                const messages = getMessages(messagesRef.current);
                 if (sender === 'user') {
-                    scrollToLatest();
-                } else if (sender === 'assistant' && isFinished) {
+                    if (
+                        isAfterMessage(messages, element, lastMessage.current)
+                    ) {
+                        scrollToLatest();
+                    }
+                } else if (
+                    sender === 'assistant' &&
+                    isFinished &&
+                    isLastMessage(messages, element)
+                ) {
                     announce(element);
                 }
             },
@@ -110,7 +130,8 @@ const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
     }, [scrollToLatest]);
 
     useEffect(() => {
-        hadMessages.current = hasMessages(messagesRef.current);
+        const messages = getMessages(messagesRef.current);
+        lastMessage.current = messages[messages.length - 1] ?? null;
     });
 
     const handleJump = () => {
@@ -120,29 +141,31 @@ const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
 
     return (
         <ChatThreadContext.Provider value={contextValue}>
-            <StyledChatThread {...rest} ref={ref}>
+            <StyledChatThread {...slot('root')} {...rest} ref={ref}>
                 <StyledViewport
+                    {...slot('viewport')}
                     ref={handleViewportRef}
                     role="log"
                     aria-live="off"
                     aria-label={ariaLabel}
                     onScroll={handleScroll}
                 >
-                    <StyledMessages ref={messagesRef}>
+                    <StyledMessages {...slot('messages')} ref={messagesRef}>
                         {children}
                     </StyledMessages>
                 </StyledViewport>
                 {isBehind && (
-                    <StyledJumpToLatest>
+                    <StyledJumpToLatest {...slot('jumpToLatest')}>
                         <StyledJumpButton
+                            {...slot('jumpButton')}
                             variant="secondary"
                             color="neutral"
                             size="small"
-                            icon="arrow-down"
+                            icon={jumpToLatestIcon}
                             iconSize="16"
                             onClick={handleJump}
                         >
-                            {jumpToLatestLabel}
+                            {jumpToLatestText}
                         </StyledJumpButton>
                     </StyledJumpToLatest>
                 )}
@@ -156,6 +179,6 @@ const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>((props, ref) => {
     );
 });
 
-ChatThread.displayName = 'ChatThread';
+ChatThread.displayName = 'NSChatThread';
 
-export default ChatThread;
+export default configureChatThread(ChatThread);

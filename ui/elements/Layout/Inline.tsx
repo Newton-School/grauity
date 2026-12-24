@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { withDefaultProps } from '../../config';
 import { StyledInline } from './Layout.styles';
 import { InlineProps } from './types';
 
@@ -9,6 +10,7 @@ const Inline = forwardRef<HTMLElement, InlineProps>(
         ref: React.Ref<any>
     ) => (
         <StyledInline
+            data-slot="inline"
             ref={ref}
             $gap={gap}
             $align={align}
@@ -18,6 +20,6 @@ const Inline = forwardRef<HTMLElement, InlineProps>(
     )
 );
 
-Inline.displayName = 'Inline';
+Inline.displayName = 'NSInline';
 
-export default Inline;
+export default withDefaultProps('Inline', Inline);

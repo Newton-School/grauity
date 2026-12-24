@@ -119,6 +119,56 @@ describe('NumberField', () => {
         expect(onBlur).toHaveBeenCalledTimes(2);
     });
 
+    it('commits and limits the number on Enter', () => {
+        const onChange = jest.fn();
+        render(
+            <NumberField {...props} max={10} value={50} onChange={onChange} />
+        );
+        type('500');
+        press('Enter');
+        expect(onChange.mock.calls).toEqual([[500], [10]]);
+    });
+
+    it('shows the limit after Enter before the form is sent', () => {
+        const { container } = render(
+            <form>
+                <NumberField {...props} max={10} />
+            </form>
+        );
+        type('50');
+        expect(press('Enter')).toBe(true);
+        expect(getInput()).toHaveValue('10');
+        const data = new FormData(container.querySelector('form'));
+        expect(data.getAll('seats')).toEqual(['10']);
+    });
+
+    it('sends the number and not its formatted text in a form', () => {
+        const { container, rerender } = render(
+            <form>
+                <NumberField
+                    {...props}
+                    defaultValue={1000}
+                    formatValue={(value) => `$${value.toLocaleString('en-US')}`}
+                />
+            </form>
+        );
+        const read = () =>
+            new FormData(container.querySelector('form')).getAll('seats');
+        expect(getInput()).toHaveValue('$1,000');
+        expect(getInput()).toHaveAttribute('id', 'seats');
+        expect(read()).toEqual(['1000']);
+        rerender(
+            <form>
+                <NumberField
+                    {...props}
+                    formatValue={(value) => `$${value}`}
+                    isDisabled
+                />
+            </form>
+        );
+        expect(read()).toEqual([]);
+    });
+
     it('does not change the value on blur without typing', () => {
         const onChange = jest.fn();
         render(

@@ -117,7 +117,7 @@ describe('Switch', () => {
         control.focus();
 
         rerender(
-            <Switch label="Email alerts" onChange={handleChange} isLoading />
+            <Switch label="Email alerts" onChange={handleChange} loading />
         );
         expect(control).toHaveFocus();
         expect(control).toBeEnabled();
@@ -159,9 +159,9 @@ describe('Switch', () => {
     });
 
     it.each([
-        ['small', '22px', '12px'],
-        ['medium', '28px', '16px'],
-        ['large', '36px', '20px'],
+        ['small', '28px', '16px'],
+        ['medium', '36px', '20px'],
+        ['large', '44px', '24px'],
     ] as const)('renders the %s size', (size, width, height) => {
         render(<Switch ariaLabel="Dark mode" size={size} />);
         const control = screen.getByRole('switch').parentElement;

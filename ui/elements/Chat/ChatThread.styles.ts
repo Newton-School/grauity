@@ -1,6 +1,6 @@
 import { styled } from 'styled-components';
 
-import { fadeInUp } from '../../foundations';
+import { ELEVATIONS, fadeInUp, focusRing } from '../../foundations';
 import Button from '../Button';
 
 export const StyledChatThread = styled.div`
@@ -20,7 +20,7 @@ export const StyledViewport = styled.div.attrs({ tabIndex: 0 })`
     outline: none;
 
     &:focus-visible {
-        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+        ${focusRing}
         outline-offset: -3px;
     }
 `;
@@ -46,5 +46,5 @@ export const StyledJumpToLatest = styled.div`
 export const StyledJumpButton = styled(Button)`
     pointer-events: auto;
     border-radius: var(--corner-radius-full, 9999px);
-    box-shadow: var(--elevation-popover, 0px 0px 24px 0px rgba(0, 0, 0, 0.12));
+    box-shadow: ${ELEVATIONS.lift};
 `;

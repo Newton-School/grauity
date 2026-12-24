@@ -1,5 +1,6 @@
 import React, { createContext, forwardRef, useContext } from 'react';
 
+import { withDefaultProps } from '../../config';
 import VisuallyHidden from '../VisuallyHidden';
 import { StyledSkeleton } from './Skeleton.styles';
 import { SkeletonProps } from './types';
@@ -7,7 +8,7 @@ import { SkeletonProps } from './types';
 const SkeletonContext = createContext(false);
 
 const SkeletonRoot = forwardRef<HTMLDivElement, SkeletonProps>(
-    ({ label = 'Loading', children, ...rest }, ref) => {
+    ({ label = 'Loading', animation = 'shimmer', children, ...rest }, ref) => {
         const isNested = useContext(SkeletonContext);
 
         if (isNested) {
@@ -20,7 +21,12 @@ const SkeletonRoot = forwardRef<HTMLDivElement, SkeletonProps>(
 
         return (
             <SkeletonContext.Provider value>
-                <StyledSkeleton ref={ref} {...rest}>
+                <StyledSkeleton
+                    data-slot="skeleton"
+                    ref={ref}
+                    $animation={animation}
+                    {...rest}
+                >
                     <VisuallyHidden role="status">{label}</VisuallyHidden>
                     <div aria-hidden="true">{children}</div>
                 </StyledSkeleton>
@@ -29,6 +35,6 @@ const SkeletonRoot = forwardRef<HTMLDivElement, SkeletonProps>(
     }
 );
 
-SkeletonRoot.displayName = 'Skeleton';
+SkeletonRoot.displayName = 'NSSkeleton';
 
-export default SkeletonRoot;
+export default withDefaultProps('Skeleton', SkeletonRoot);

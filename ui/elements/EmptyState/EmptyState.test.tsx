@@ -13,14 +13,12 @@ const getIcon = (container: HTMLElement, name: string) =>
 describe('EmptyState', () => {
     it('renders the title and the default icon only', () => {
         const { container } = render(
-            <EmptyState title="No assignments yet" data-testid="state" />
+            <EmptyState title="No tasks yet" data-testid="state" />
         );
 
-        expect(screen.getByText('No assignments yet')).toBeInTheDocument();
+        expect(screen.getByText('No tasks yet')).toBeInTheDocument();
         expect(getIcon(container, 'folder-open')).toBeInTheDocument();
-        expect(screen.getByTestId('state')).toHaveTextContent(
-            /^No assignments yet$/
-        );
+        expect(screen.getByTestId('state')).toHaveTextContent(/^No tasks yet$/);
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
@@ -90,7 +88,7 @@ describe('EmptyState', () => {
         const icon = getIcon(container, 'folder-open');
 
         expect(icon).toHaveStyle('font-size: 20px');
-        expect(icon.parentElement).toHaveStyle('width: 32px');
+        expect(icon.parentElement).toHaveStyle('width: 40px');
     });
 
     it('forwards the ref, class name, style and DOM props', () => {
@@ -116,5 +114,39 @@ describe('EmptyState', () => {
         expect(
             renderToString(<EmptyState title="No results" variant="search" />)
         ).toContain('No results');
+    });
+    it('follows the pointer unless shouldFollowPointer is off', () => {
+        const box = { left: 0, top: 0, width: 100, height: 100 } as DOMRect;
+        jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+            box
+        );
+        const onPointerMove = jest.fn();
+        const move = () =>
+            fireEvent(
+                screen.getByTestId('state'),
+                new MouseEvent('pointermove', {
+                    bubbles: true,
+                    clientX: 90,
+                    clientY: 10,
+                })
+            );
+        const getTilt = () =>
+            screen.getByTestId('state').style.getPropertyValue('--tilt-x');
+        const { unmount } = render(
+            <EmptyState
+                title="Title"
+                data-testid="state"
+                shouldFollowPointer={false}
+                onPointerMove={onPointerMove}
+            />
+        );
+        move();
+        expect(onPointerMove).toHaveBeenCalledTimes(1);
+        expect(getTilt()).toBe('');
+        unmount();
+        render(<EmptyState title="Title" data-testid="state" />);
+        move();
+        expect(Number(getTilt())).toBeGreaterThan(0);
+        jest.restoreAllMocks();
     });
 });

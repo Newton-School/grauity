@@ -1,22 +1,29 @@
-import React, { forwardRef, useContext, useEffect, useRef } from 'react';
+import React, {
+    forwardRef,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import Button from '../Button';
-import { Icon } from '../Icon';
-import Typography from '../Typography';
+import { IconSlot } from '../Icon';
 import {
     StyledActions,
+    StyledAttachments,
     StyledAvatar,
     StyledBody,
     StyledCaret,
     StyledChatMessage,
     StyledContent,
     StyledError,
+    StyledMessageHeader,
+    StyledMessageName,
 } from './ChatMessage.styles';
 import { ChatThreadContext } from './ChatThreadContext';
+import { configureChatMessage, useChatMessageSlot } from './config';
 import { MESSAGE_LABELS } from './constants';
 import { ChatMessageProps } from './types';
-
-const ERROR_COLOR = 'var(--text-emphasis-error-default, #d22d3a)';
 
 const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>((props, ref) => {
     const {
@@ -24,15 +31,26 @@ const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>((props, ref) => {
         children,
         ariaLabel = MESSAGE_LABELS[sender],
         avatar,
+        name,
+        timestamp,
+        variant = sender === 'user' ? 'bubble' : 'plain',
+        color = sender === 'user' ? 'brand' : 'neutral',
+        attachments,
         actions,
+        showActionsOnHover = false,
+        shouldAnimateOnMount = true,
         isStreaming = false,
         errorMessage,
+        errorIcon = 'exclamation-circle',
         onRetry,
-        retryLabel = 'Retry',
+        retryText = 'Retry',
+        retryIcon = 'refresh',
         ...rest
     } = props;
+    const slot = useChatMessageSlot();
 
     const thread = useContext(ChatThreadContext);
+    const [isNew] = useState(() => thread?.hasMessages() ?? false);
     const contentRef = useRef<HTMLDivElement>(null);
     const isAdded = useRef(false);
     const wasStreaming = useRef(isStreaming);
@@ -54,6 +72,7 @@ const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>((props, ref) => {
 
     return (
         <StyledChatMessage
+            {...slot('root')}
             {...rest}
             ref={ref}
             aria-label={ariaLabel}
@@ -61,52 +80,77 @@ const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>((props, ref) => {
             data-chat-message={sender}
             $sender={sender}
         >
-            {avatar && <StyledAvatar>{avatar}</StyledAvatar>}
-            <StyledBody $sender={sender}>
+            {avatar && (
+                <StyledAvatar {...slot('avatar')}>{avatar}</StyledAvatar>
+            )}
+            <StyledBody
+                {...slot('body')}
+                $sender={sender}
+                $isNew={shouldAnimateOnMount && isNew}
+            >
+                {(name || timestamp) && (
+                    <StyledMessageHeader {...slot('header')}>
+                        {name && (
+                            <StyledMessageName {...slot('name')}>
+                                {name}
+                            </StyledMessageName>
+                        )}
+                        {timestamp}
+                    </StyledMessageHeader>
+                )}
+                {attachments && (
+                    <StyledAttachments {...slot('attachments')}>
+                        {attachments}
+                    </StyledAttachments>
+                )}
                 <StyledContent
+                    {...slot('content')}
                     ref={contentRef}
                     $sender={sender}
+                    $isBubble={variant === 'bubble' && sender !== 'system'}
+                    $color={color}
                     $isPlainText={typeof children === 'string'}
                 >
                     {children}
-                    {isStreaming && <StyledCaret aria-hidden="true" />}
+                    {isStreaming && (
+                        <StyledCaret {...slot('caret')} aria-hidden="true" />
+                    )}
                 </StyledContent>
                 {errorMessage && (
-                    <StyledError role="alert">
-                        <Icon
-                            name="exclamation-circle"
+                    <StyledError {...slot('error')} role="alert">
+                        <IconSlot
+                            icon={errorIcon}
                             size="16"
-                            color={ERROR_COLOR}
+                            color="currentColor"
                         />
-                        <Typography
-                            variant="paragraph-md-p3"
-                            as="span"
-                            color={ERROR_COLOR}
-                        >
-                            {errorMessage}
-                        </Typography>
+                        <span>{errorMessage}</span>
                         {onRetry && (
                             <Button
-                                variant="tertiary"
+                                variant="text"
                                 color="error"
                                 size="small"
-                                icon="refresh"
+                                icon={retryIcon}
                                 iconSize="16"
                                 onClick={() => onRetry()}
                             >
-                                {retryLabel}
+                                {retryText}
                             </Button>
                         )}
                     </StyledError>
                 )}
                 {actions && !isStreaming && (
-                    <StyledActions>{actions}</StyledActions>
+                    <StyledActions
+                        {...slot('actions')}
+                        $hasHover={showActionsOnHover}
+                    >
+                        {actions}
+                    </StyledActions>
                 )}
             </StyledBody>
         </StyledChatMessage>
     );
 });
 
-ChatMessage.displayName = 'ChatMessage';
+ChatMessage.displayName = 'NSChatMessage';
 
-export default ChatMessage;
+export default configureChatMessage(ChatMessage);

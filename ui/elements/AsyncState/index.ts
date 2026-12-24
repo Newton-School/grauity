@@ -1,2 +1,6 @@
 export { default } from './AsyncState';
-export type { AsyncStateProps } from './types';
+export type {
+    AsyncStateContext,
+    AsyncStateProps,
+    AsyncStateSlot,
+} from './types';

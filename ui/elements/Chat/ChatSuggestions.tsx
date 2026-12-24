@@ -1,9 +1,13 @@
 import React, { forwardRef } from 'react';
 
+import { IconSlot } from '../Icon';
 import {
     StyledChatSuggestions,
     StyledSuggestionButton,
+    StyledSuggestionDescription,
+    StyledSuggestionText,
 } from './ChatSuggestions.styles';
+import { configureChatSuggestions, useChatSuggestionsSlot } from './config';
 import { ChatSuggestionsProps } from './types';
 
 const ChatSuggestions = forwardRef<HTMLUListElement, ChatSuggestionsProps>(
@@ -11,29 +15,48 @@ const ChatSuggestions = forwardRef<HTMLUListElement, ChatSuggestionsProps>(
         const {
             suggestions,
             onSelect,
+            layout = 'wrap',
             isDisabled = false,
             ariaLabel = 'Suggestions',
             ...rest
         } = props;
+        const slot = useChatSuggestionsSlot();
 
         if (!suggestions?.length) {
             return null;
         }
 
         return (
-            <StyledChatSuggestions {...rest} ref={ref} aria-label={ariaLabel}>
+            <StyledChatSuggestions
+                {...slot('root')}
+                {...rest}
+                ref={ref}
+                aria-label={ariaLabel}
+                $layout={layout}
+            >
                 {suggestions.map((suggestion, index) => (
                     <li key={suggestion.id ?? index}>
                         <StyledSuggestionButton
-                            variant="secondary"
-                            color="neutral"
-                            size="small"
-                            icon={suggestion.icon}
-                            iconSize="16"
+                            {...slot('button')}
+                            type="button"
                             disabled={isDisabled}
                             onClick={() => onSelect(suggestion, index)}
                         >
-                            {suggestion.label}
+                            <IconSlot
+                                icon={suggestion.icon}
+                                size="16"
+                                color="currentColor"
+                            />
+                            <StyledSuggestionText {...slot('text')}>
+                                {suggestion.label}
+                                {suggestion.description && (
+                                    <StyledSuggestionDescription
+                                        {...slot('description')}
+                                    >
+                                        {suggestion.description}
+                                    </StyledSuggestionDescription>
+                                )}
+                            </StyledSuggestionText>
                         </StyledSuggestionButton>
                     </li>
                 ))}
@@ -42,6 +65,6 @@ const ChatSuggestions = forwardRef<HTMLUListElement, ChatSuggestionsProps>(
     }
 );
 
-ChatSuggestions.displayName = 'ChatSuggestions';
+ChatSuggestions.displayName = 'NSChatSuggestions';
 
-export default ChatSuggestions;
+export default configureChatSuggestions(ChatSuggestions);

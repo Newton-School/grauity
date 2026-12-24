@@ -1,42 +1,82 @@
 import React, { forwardRef } from 'react';
 
-import Typography from '../Typography';
+import { IconSlot } from '../Icon';
 import VisuallyHidden from '../VisuallyHidden';
 import {
     StyledChatSources,
     StyledSource,
     StyledSourceLink,
     StyledSourceList,
+    StyledSourceMark,
     StyledSourceMeta,
-    StyledSourceNumber,
+    StyledSourcesTitle,
     StyledSourceText,
 } from './ChatSources.styles';
+import { configureChatSources, useChatSourcesSlot } from './config';
 import { ChatSourcesProps } from './types';
 import { getHostName, getSafeUrl } from './utils';
 
 const ChatSources = forwardRef<HTMLElement, ChatSourcesProps>((props, ref) => {
-    const { sources, title = 'Sources', onSourceClick, ...rest } = props;
+    const {
+        sources,
+        title = 'Sources',
+        layout = 'cards',
+        newTabLabel = 'opens in a new tab',
+        renderSource,
+        onSourceClick,
+        ...rest
+    } = props;
+    const slot = useChatSourcesSlot();
 
     if (!sources?.length) {
         return null;
     }
 
     return (
-        <StyledChatSources aria-label={title} {...rest} ref={ref}>
-            <Typography variant="paragraph-sb-p3" as="p">
-                {title}
-            </Typography>
-            <StyledSourceList>
+        <StyledChatSources
+            {...slot('root')}
+            aria-label={title}
+            {...rest}
+            ref={ref}
+        >
+            {title && (
+                <StyledSourcesTitle {...slot('title')}>
+                    {title}
+                </StyledSourcesTitle>
+            )}
+            <StyledSourceList {...slot('list')} role="list" $layout={layout}>
                 {sources.map((source, index) => {
                     const hostName = getHostName(source.url);
+                    if (renderSource) {
+                        return (
+                            <li key={source.id ?? index}>
+                                {renderSource(source, index)}
+                            </li>
+                        );
+                    }
                     return (
-                        <StyledSource key={source.id ?? index}>
-                            <StyledSourceNumber aria-hidden="true">
-                                {index + 1}
-                            </StyledSourceNumber>
-                            <StyledSourceText>
+                        <StyledSource
+                            {...slot('source')}
+                            key={source.id ?? index}
+                        >
+                            <StyledSourceMark
+                                {...slot('mark')}
+                                aria-hidden="true"
+                            >
+                                {source.icon ? (
+                                    <IconSlot
+                                        icon={source.icon}
+                                        size="16"
+                                        color="currentColor"
+                                    />
+                                ) : (
+                                    index + 1
+                                )}
+                            </StyledSourceMark>
+                            <StyledSourceText {...slot('text')}>
                                 {getSafeUrl(source.url) ? (
                                     <StyledSourceLink
+                                        {...slot('link')}
                                         href={source.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -46,19 +86,19 @@ const ChatSources = forwardRef<HTMLElement, ChatSourcesProps>((props, ref) => {
                                     >
                                         {source.title}
                                         <VisuallyHidden>
-                                            {' (opens in a new tab)'}
+                                            {` (${newTabLabel})`}
                                         </VisuallyHidden>
                                     </StyledSourceLink>
                                 ) : (
                                     <span>{source.title}</span>
                                 )}
                                 {hostName && (
-                                    <StyledSourceMeta>
+                                    <StyledSourceMeta {...slot('meta')}>
                                         {hostName}
                                     </StyledSourceMeta>
                                 )}
                                 {source.description && (
-                                    <StyledSourceMeta>
+                                    <StyledSourceMeta {...slot('meta')}>
                                         {source.description}
                                     </StyledSourceMeta>
                                 )}
@@ -71,6 +111,6 @@ const ChatSources = forwardRef<HTMLElement, ChatSourcesProps>((props, ref) => {
     );
 });
 
-ChatSources.displayName = 'ChatSources';
+ChatSources.displayName = 'NSChatSources';
 
-export default ChatSources;
+export default configureChatSources(ChatSources);

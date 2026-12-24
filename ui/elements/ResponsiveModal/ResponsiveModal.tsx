@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 
 import { useMediaQuery } from '../../../hooks';
+import { withDefaultProps } from '../../config';
 import { BREAKPOINTS } from '../../foundations';
 import BottomSheet from '../BottomSheet';
 import Modal from '../Modal/Modal';
@@ -46,6 +47,7 @@ const ResponsiveModal = forwardRef<HTMLDivElement, ResponsiveModalProps>(
             onCloseWithReason,
             closeOnEscape,
             showCloseButton = false,
+            closeLabel,
             shouldFocusOnFirstElement,
             shouldDisableScroll,
             className,
@@ -65,6 +67,7 @@ const ResponsiveModal = forwardRef<HTMLDivElement, ResponsiveModalProps>(
                 closeOnPullDown={hideOnClickAway}
                 closeOnEscape={closeOnEscape ?? hideOnClickAway}
                 showCloseButton={showCloseButton}
+                closeLabel={closeLabel}
                 shouldFocusOnFirstElement={shouldFocusOnFirstElement}
                 shouldDisableScroll={shouldDisableScroll}
                 className={className}
@@ -87,6 +90,6 @@ const ResponsiveModal = forwardRef<HTMLDivElement, ResponsiveModalProps>(
     }
 );
 
-ResponsiveModal.displayName = 'ResponsiveModal';
+ResponsiveModal.displayName = 'NSResponsiveModal';
 
-export default ResponsiveModal;
+export default withDefaultProps('ResponsiveModal', ResponsiveModal);

@@ -36,10 +36,14 @@ describe('SearchField', () => {
     });
 
     it('uses the label or the ariaLabel as its name', () => {
-        const { rerender } = render(<SearchField ariaLabel="Search mentors" />);
-        expect(getInput()).toHaveAccessibleName('Search mentors');
-        rerender(<SearchField label="Mentors" ariaLabel="Search mentors" />);
-        expect(getInput()).toHaveAccessibleName('Mentors');
+        const { rerender } = render(
+            <SearchField ariaLabel="Search reviewers" />
+        );
+        expect(getInput()).toHaveAccessibleName('Search reviewers');
+        rerender(
+            <SearchField label="Reviewers" ariaLabel="Search reviewers" />
+        );
+        expect(getInput()).toHaveAccessibleName('Reviewers');
     });
 
     it('has a unique id for each field', () => {
@@ -107,6 +111,26 @@ describe('SearchField', () => {
         fireEvent.keyDown(getInput(), { key: 'Enter' });
         act(() => jest.advanceTimersByTime(1000));
         expect(onSearch.mock.calls).toEqual([['react']]);
+    });
+
+    it.each([
+        ['isComposing', { isComposing: true }],
+        ['key code 229', { keyCode: 229 }],
+    ])('leaves the keys to an IME that composes: %s', (_, init) => {
+        const onSearch = jest.fn();
+        const onChange = jest.fn();
+        render(
+            <SearchField
+                defaultValue="にほん"
+                onSearch={onSearch}
+                onChange={onChange}
+            />
+        );
+        fireEvent.keyDown(getInput(), { key: 'Enter', ...init });
+        fireEvent.keyDown(getInput(), { key: 'Escape', ...init });
+        expect(onSearch).not.toHaveBeenCalled();
+        expect(onChange).not.toHaveBeenCalled();
+        expect(getInput()).toHaveValue('にほん');
     });
 
     it('clears with the button and focuses the input', () => {

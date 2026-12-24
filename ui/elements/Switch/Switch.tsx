@@ -2,7 +2,9 @@ import React, { forwardRef, useId } from 'react';
 
 import { useControllableState } from '../../../hooks';
 import { HelpMessage } from '../Form/HelpMessage';
+import IconSwap from '../IconSwap';
 import Spinner from '../Spinner';
+import { configureSwitch, useSwitchSlot } from './config';
 import {
     StyledSwitch,
     StyledSwitchControl,
@@ -26,11 +28,14 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>((props, ref) => {
         isChecked,
         defaultChecked = false,
         isDisabled = false,
-        isLoading = false,
+        loading = false,
+        checkedIcon,
+        uncheckedIcon,
         onChange,
         ariaLabel,
         ...rest
     } = props;
+    const slot = useSwitchSlot();
 
     const generatedId = useId();
     const inputId = id ?? generatedId;
@@ -42,16 +47,17 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>((props, ref) => {
     );
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        if (!isLoading) {
+        if (!loading) {
             setIsOn(event.target.checked);
         }
     };
 
     return (
-        <StyledSwitch {...rest}>
-            <StyledSwitchRow $labelPosition={labelPosition}>
-                <StyledSwitchControl $size={size}>
+        <StyledSwitch {...slot('root')} {...rest}>
+            <StyledSwitchRow {...slot('row')} $labelPosition={labelPosition}>
+                <StyledSwitchControl {...slot('control')} $size={size}>
                     <StyledSwitchInput
+                        {...slot('input')}
                         ref={ref}
                         id={inputId}
                         type="checkbox"
@@ -63,23 +69,34 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>((props, ref) => {
                         onChange={handleChange}
                         aria-label={ariaLabel}
                         aria-describedby={helpMessage ? messageId : undefined}
-                        aria-disabled={isLoading || undefined}
-                        aria-busy={isLoading || undefined}
+                        aria-disabled={loading || undefined}
+                        aria-busy={loading || undefined}
                     />
-                    <StyledSwitchTrack aria-hidden="true">
-                        <StyledSwitchKnob>
-                            {isLoading && (
+                    <StyledSwitchTrack {...slot('track')} aria-hidden="true">
+                        <StyledSwitchKnob {...slot('knob')}>
+                            {loading ? (
                                 <Spinner
                                     size="small"
                                     label={null}
                                     style={{ width: '100%', height: '100%' }}
                                 />
+                            ) : (
+                                (checkedIcon || uncheckedIcon) && (
+                                    <IconSwap
+                                        icon={
+                                            isOn ? checkedIcon : uncheckedIcon
+                                        }
+                                        swapKey={isOn ? 'on' : 'off'}
+                                        size={size === 'large' ? '14' : '12'}
+                                    />
+                                )
                             )}
                         </StyledSwitchKnob>
                     </StyledSwitchTrack>
                 </StyledSwitchControl>
                 {label && (
                     <StyledSwitchLabel
+                        {...slot('label')}
                         htmlFor={inputId}
                         $isDisabled={isDisabled}
                     >
@@ -96,6 +113,6 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>((props, ref) => {
     );
 });
 
-Switch.displayName = 'Switch';
+Switch.displayName = 'NSSwitch';
 
-export default Switch;
+export default configureSwitch(Switch);

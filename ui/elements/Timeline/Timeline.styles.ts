@@ -1,37 +1,96 @@
-import { css, styled } from 'styled-components';
+import { css, keyframes, styled } from 'styled-components';
 
-import { fadeInUp, media } from '../../foundations';
-import { TIMELINE_SIZES } from './constants';
+import {
+    comfortableTarget,
+    COMPONENT_COLORS,
+    ComponentColor,
+    container,
+    fadeInUp,
+    focusRing,
+    media,
+    SURFACES,
+} from '../../foundations';
+import { LINE_COLOR, LINE_WIDTH, TIMELINE_SIZES } from './constants';
+import { branchFrom, trunk } from './TimelineAttachments.styles';
 import {
     StyledTimelineListProps,
     StyledTimelineMarkerProps,
     TimelineAlign,
+    TimelineSize,
     TimelineStatus,
+    TimelineTimestampPosition,
 } from './types';
 
-const LINE_WIDTH = 2;
-const FOCUS_RING_WIDTH = 3;
+const LINE_GAP = 2;
+const FOCUS_RING_WIDTH = 4;
+const CONTENT_GAP = 12;
 
-const MARKER_STATUS_STYLES: Record<TimelineStatus, ReturnType<typeof css>> = {
-    completed: css`
-        background: var(--bg-emphasis-success-default, #009965);
-        color: var(--text-emphasis-white-default, #ffffff);
-    `,
-    current: css`
-        background: var(--bg-emphasis-brand-default, #0673f9);
-        color: var(--text-emphasis-white-default, #ffffff);
-    `,
-    pending: css`
-        background: var(--bg-subtle-tertiary-default, #edeff3);
-        color: var(--text-emphasis-secondary-default, #5b6271);
-    `,
-    failed: css`
-        background: var(--bg-emphasis-error-default, #d22d3a);
-        color: var(--text-emphasis-white-default, #ffffff);
-    `,
+const getBranchLength = (size: TimelineSize) =>
+    (TIMELINE_SIZES[size].railSize + LINE_WIDTH) / 2 + CONTENT_GAP;
+
+const land = keyframes`
+    40% { transform: scale(1.22); }
+`;
+
+const arrive = keyframes`
+    from { transform: scale(0.72); box-shadow: 0 0 0 0 transparent; }
+    60% { transform: scale(1.12); }
+`;
+
+const landing = css`
+    animation: ${land} var(--motion-release, 400ms ease-out);
+`;
+
+const getSolidMarker = (color: ComponentColor) => css`
+    background: linear-gradient(
+            rgba(255, 255, 255, 0.16),
+            rgba(255, 255, 255, 0)
+        ),
+        ${COMPONENT_COLORS[color].solid};
+    color: var(--text-emphasis-white-default, #ffffff);
+`;
+
+const getMarkerStyles = (status?: TimelineStatus, color?: ComponentColor) => {
+    switch (status) {
+        case 'completed':
+            return [getSolidMarker(color ?? 'success'), landing];
+        case 'failed':
+            return [getSolidMarker(color ?? 'error'), landing];
+        case 'current':
+            return css`
+                background: ${SURFACES.raised};
+                box-shadow: inset 0 0 0 2px
+                        ${COMPONENT_COLORS[color ?? 'brand'].solid},
+                    0 0 0 4px
+                        color-mix(
+                            in srgb,
+                            ${COMPONENT_COLORS[color ?? 'brand'].solid} 18%,
+                            transparent
+                        );
+                color: ${COMPONENT_COLORS[color ?? 'brand'].text};
+                animation: ${arrive}
+                    var(--motion-listitem-enter, 400ms ease-out)
+                    var(--motion-duration-200ms, 200ms) backwards;
+            `;
+        case 'pending':
+            return css`
+                background: ${SURFACES.raised};
+                box-shadow: inset 0 0 0 1.5px
+                    var(--border-moderate-primary-default, #c9cfd9);
+                color: var(--text-emphasis-secondary-default, #5b6271);
+            `;
+        default:
+            return css`
+                background: ${COMPONENT_COLORS[color ?? 'neutral'].subtle};
+                box-shadow: inset 0 0 0 1px ${SURFACES.line};
+                color: ${COMPONENT_COLORS[color ?? 'neutral'].text};
+            `;
+    }
 };
 
 export const StyledTimeline = styled.div`
+    --timeline-time-width: 88px;
+
     width: 100%;
     font-family: var(--font-family, 'Mona Sans');
 `;
@@ -39,13 +98,15 @@ export const StyledTimeline = styled.div`
 export const StyledTimelineConnector = styled.span`
     position: absolute;
     overflow: hidden;
-    background: var(--border-subtle-primary-default, #e1e5ea);
+    border-radius: var(--corner-radius-full, 9999px);
+    background: ${LINE_COLOR};
 
     &::after {
         content: '';
         position: absolute;
         inset: 0;
-        background: var(--bg-emphasis-success-default, #009965);
+        border-radius: inherit;
+        background: var(--timeline-line-color);
         transition: transform var(--motion-progress, 400ms ease);
     }
 `;
@@ -65,11 +126,24 @@ export const StyledTimelineContent = styled.div<{ $offset?: string }>`
     overflow-wrap: anywhere;
 `;
 
-export const StyledTimelineHeader = styled.div`
+export const StyledTimelineTime = styled.div<{ $offset?: string }>`
+    flex: none;
+    box-sizing: border-box;
+    width: var(--timeline-time-width, 88px);
+    padding-top: calc(${({ $offset }) => $offset} + 1px);
+    text-align: right;
+`;
+
+export const StyledTimelineHeader = styled.div<{ $isSpread?: boolean }>`
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 var(--spacing-8px, 8px);
+    ${({ $isSpread }) => $isSpread && '&&& { justify-content: space-between; }'}
+`;
+
+export const StyledTimelineText = styled.div`
+    position: relative;
 `;
 
 export const StyledTimelineExtra = styled.div<{ $hasGap: boolean }>`
@@ -83,22 +157,79 @@ export const StyledTimelineMarker = styled.span<StyledTimelineMarkerProps>`
     width: ${({ $size }) => TIMELINE_SIZES[$size].circleSize}px;
     height: ${({ $size }) => TIMELINE_SIZES[$size].circleSize}px;
     border-radius: var(--corner-radius-full, 9999px);
-    background: var(--bg-subtle-tertiary-default, #edeff3);
-    color: var(--text-emphasis-secondary-default, #5b6271);
-    ${({ $status }) => $status && MARKER_STATUS_STYLES[$status]}
+    transition: background-color var(--motion-progress, 400ms ease),
+        box-shadow var(--motion-progress, 400ms ease);
+    ${({ $status, $color }) => getMarkerStyles($status, $color)}
+
+    ${media.reducedMotion} {
+        animation: none;
+        transition: none;
+    }
 `;
 
 export const StyledTimelineDot = styled.span<StyledTimelineMarkerProps>`
     width: ${({ $size }) => TIMELINE_SIZES[$size].dotSize}px;
     height: ${({ $size }) => TIMELINE_SIZES[$size].dotSize}px;
     border-radius: var(--corner-radius-full, 9999px);
-    background: ${({ $status }) =>
-        $status
-            ? 'currentColor'
-            : 'var(--text-emphasis-primary-disabled, #8c95a6)'};
+    background: ${({ $status, $color }) => {
+        if ($status) {
+            return 'currentColor';
+        }
+        return $color
+            ? COMPONENT_COLORS[$color].solid
+            : 'var(--text-emphasis-primary-disabled, #8c95a6)';
+    }};
+    ${({ $status, $color }) =>
+        !$status &&
+        css`
+            box-shadow: 0 0 0 4px
+                color-mix(
+                    in srgb,
+                    ${$color
+        ? COMPONENT_COLORS[$color].solid
+        : 'var(--neutral-600, #8c95a6)'}
+                        18%,
+                    transparent
+                );
+        `}
 `;
 
-export const StyledTimelineItem = styled.li<{ $isCompleted: boolean }>`
+export const StyledTimelineDetailsButton = styled.button`
+    ${comfortableTarget}
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--corner-radius-full, 9999px);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: transform var(--motion-release, 400ms ease-out);
+
+    ${media.hover} {
+        &:hover {
+            transform: scale(1.16);
+        }
+    }
+
+    &:focus-visible {
+        ${focusRing}
+        outline-offset: 2px;
+    }
+`;
+
+export const StyledTimelineItem = styled.li<{
+    $isCompleted: boolean;
+    $isUpcoming: boolean;
+    $hasBranches?: boolean;
+    $lineColor?: string;
+}>`
+    --timeline-line-color: ${({ $lineColor }) => $lineColor};
+    --timeline-branch-color: ${({ $isCompleted, $lineColor }) =>
+        $isCompleted ? $lineColor : LINE_COLOR};
+
     position: relative;
     display: flex;
     margin: 0;
@@ -113,28 +244,63 @@ export const StyledTimelineItem = styled.li<{ $isCompleted: boolean }>`
         transform: ${({ $isCompleted }) =>
         $isCompleted ? 'none' : 'var(--timeline-line-start)'};
     }
+
+    ${({ $isUpcoming }) =>
+        $isUpcoming &&
+        css`
+            > ${StyledTimelineConnector} {
+                border-radius: 0;
+                background: var(--timeline-line-dashes);
+            }
+        `}
+
+    ${({ $hasBranches }) =>
+        $hasBranches &&
+        css`
+            &:last-child {
+                --timeline-trunk-display: block;
+            }
+
+            &:last-child > * > ${StyledTimelineText}::before {
+                ${trunk}
+                top: var(--timeline-trunk-top);
+                bottom: 0;
+            }
+        `}
 `;
 
-const leftStyles = css<StyledTimelineListProps>`
-    > li {
+const getLineStart = (
+    size: TimelineSize,
+    timestampPosition: TimelineTimestampPosition
+) => {
+    const start = (TIMELINE_SIZES[size].railSize - LINE_WIDTH) / 2;
+    return timestampPosition === 'start'
+        ? `calc(var(--timeline-time-width, 88px) + 12px + ${start}px)`
+        : `${start}px`;
+};
+
+const getLeftStyles = (item: string) => css<StyledTimelineListProps>`
+    > ${item} {
+        ${({ $size }) => branchFrom('left', getBranchLength($size))}
         flex-direction: row;
         width: auto;
         margin-left: 0;
         text-align: left;
     }
 
-    > li > ${StyledTimelineConnector} {
+    > ${item} > ${StyledTimelineConnector} {
         right: auto;
-        left: ${({ $size }) =>
-        (TIMELINE_SIZES[$size].railSize - LINE_WIDTH) / 2}px;
+        left: ${({ $size, $timestampPosition }) =>
+        getLineStart($size, $timestampPosition)};
     }
 
-    > li ${StyledTimelineHeader} {
+    > ${item} ${StyledTimelineHeader} {
         justify-content: flex-start;
     }
 `;
 
 const rightStyles = css<StyledTimelineListProps>`
+    ${({ $size }) => branchFrom('right', getBranchLength($size))}
     flex-direction: row-reverse;
     text-align: right;
 
@@ -170,6 +336,18 @@ const alternateStyles = css<StyledTimelineListProps>`
 
 const verticalStyles = css<StyledTimelineListProps>`
     --timeline-line-start: scaleY(0);
+    --timeline-line-dashes: linear-gradient(
+            to bottom,
+            ${LINE_COLOR} 60%,
+            transparent 60%
+        )
+        0 0 / 100% 7px;
+    --timeline-trunk-top: calc(
+        ${({ $size }) =>
+        `${TIMELINE_SIZES[$size].railSize + LINE_GAP}px - ${
+            TIMELINE_SIZES[$size].contentOffset
+        }`}
+    );
 
     display: flex;
     flex-direction: column;
@@ -187,8 +365,8 @@ const verticalStyles = css<StyledTimelineListProps>`
     }
 
     > li > ${StyledTimelineConnector} {
-        top: ${({ $size }) => TIMELINE_SIZES[$size].railSize / 2}px;
-        bottom: ${({ $size }) => TIMELINE_SIZES[$size].railSize / -2}px;
+        top: ${({ $size }) => TIMELINE_SIZES[$size].railSize + LINE_GAP}px;
+        bottom: ${LINE_GAP}px;
         width: ${LINE_WIDTH}px;
 
         &::after {
@@ -196,7 +374,7 @@ const verticalStyles = css<StyledTimelineListProps>`
         }
     }
 
-    ${leftStyles}
+    ${getLeftStyles('li')}
 
     ${({ $align }) =>
         $align === 'right' &&
@@ -212,11 +390,19 @@ const verticalStyles = css<StyledTimelineListProps>`
             ${media.above('mobile')} {
                 ${alternateStyles}
             }
+
+            ${container.whenNarrow('mobile', getLeftStyles('li:nth-child(n)'))}
         `}
 `;
 
 const horizontalStyles = css<StyledTimelineListProps>`
     --timeline-line-start: scaleX(0);
+    --timeline-line-dashes: linear-gradient(
+            to right,
+            ${LINE_COLOR} 60%,
+            transparent 60%
+        )
+        0 0 / 7px 100%;
 
     display: flex;
     margin: -${FOCUS_RING_WIDTH}px;
@@ -225,7 +411,7 @@ const horizontalStyles = css<StyledTimelineListProps>`
     overflow-x: auto;
 
     &:focus-visible {
-        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+        ${focusRing}
     }
 
     > li {
@@ -239,8 +425,8 @@ const horizontalStyles = css<StyledTimelineListProps>`
     > li > ${StyledTimelineConnector} {
         top: ${({ $size }) =>
         (TIMELINE_SIZES[$size].railSize - LINE_WIDTH) / 2}px;
-        right: 0;
-        left: 0;
+        right: var(--spacing-8px, 8px);
+        left: ${({ $size }) => TIMELINE_SIZES[$size].circleSize + 8}px;
         height: ${LINE_WIDTH}px;
 
         &::after {
@@ -281,7 +467,15 @@ export const StyledTimelineFooter = styled.div<{ $align: TimelineAlign }>`
         $align === 'right' ? 'flex-end' : 'flex-start'};
     margin-top: var(--spacing-16px, 16px);
 
+    button {
+        ${comfortableTarget}
+    }
+
     ${media.above('mobile')} {
         ${({ $align }) => $align === 'alternate' && 'justify-content: center;'}
     }
+
+    ${({ $align }) =>
+        $align === 'alternate' &&
+        container.whenNarrow('mobile', 'justify-content: flex-start;')}
 `;

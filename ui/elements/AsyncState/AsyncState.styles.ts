@@ -5,6 +5,7 @@ import { StyledAsyncStateProps } from './types';
 export const StyledAsyncState = styled.div<StyledAsyncStateProps>`
     position: relative;
     outline: none;
+    font-family: var(--font-family, 'Mona Sans');
     opacity: ${({ $isRefreshing }) => ($isRefreshing ? 0.6 : 1)};
     transition: opacity var(--motion-control-hover, 100ms ease);
 `;

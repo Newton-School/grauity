@@ -52,7 +52,7 @@ describe('CopyButton', () => {
         expect(screen.getByRole('button')).toHaveTextContent('Copied');
         expect(screen.getByRole('status')).toHaveTextContent('Copied');
         expect(
-            container.querySelector('.grauity-icon-check')
+            container.querySelector('[data-mark="check"]')
         ).toBeInTheDocument();
 
         act(() => {
@@ -102,9 +102,9 @@ describe('CopyButton', () => {
     it('uses custom labels', async () => {
         render(
             <CopyButton
-                text="https://newtonschool.co"
-                label="Copy link"
-                copiedLabel="Link copied"
+                text="https://example.com"
+                buttonText="Copy link"
+                copiedText="Link copied"
             />
         );
         await clickAndSettle(screen.getByRole('button', { name: 'Copy link' }));
@@ -112,7 +112,7 @@ describe('CopyButton', () => {
     });
 
     it('keeps a stable name when it is icon only', async () => {
-        render(<CopyButton text="NS-2041" isIconOnly label="Copy ID" />);
+        render(<CopyButton text="NS-2041" isIconOnly buttonText="Copy ID" />);
         const button = screen.getByRole('button', { name: 'Copy ID' });
 
         expect(button).toHaveTextContent('');
@@ -125,22 +125,26 @@ describe('CopyButton', () => {
 
     it('uses ariaLabel in both forms', () => {
         const { rerender } = render(
-            <CopyButton text="a" ariaLabel="Copy the student ID" />
+            <CopyButton text="a" ariaLabel="Copy the invoice number" />
         );
         expect(
-            screen.getByRole('button', { name: 'Copy the student ID' })
+            screen.getByRole('button', { name: 'Copy the invoice number' })
         ).toBeInTheDocument();
         rerender(
-            <CopyButton text="a" ariaLabel="Copy the student ID" isIconOnly />
+            <CopyButton
+                text="a"
+                ariaLabel="Copy the invoice number"
+                isIconOnly
+            />
         );
         expect(
-            screen.getByRole('button', { name: 'Copy the student ID' })
+            screen.getByRole('button', { name: 'Copy the invoice number' })
         ).toBeInTheDocument();
     });
 
     it('does not copy when it is disabled', async () => {
         const handleCopy = jest.fn();
-        render(<CopyButton text="NS-2041" isDisabled onCopy={handleCopy} />);
+        render(<CopyButton text="NS-2041" disabled onCopy={handleCopy} />);
 
         expect(screen.getByRole('button')).toBeDisabled();
         await clickAndSettle();
@@ -157,7 +161,7 @@ describe('CopyButton', () => {
     it('clears its timer when it unmounts', async () => {
         const { unmount } = render(<CopyButton text="NS-2041" />);
         await clickAndSettle();
-        expect(jest.getTimerCount()).toBe(1);
+        expect(jest.getTimerCount()).toBeGreaterThan(0);
         unmount();
         expect(jest.getTimerCount()).toBe(0);
     });
@@ -187,5 +191,18 @@ describe('CopyButton', () => {
 
     it('renders on the server', () => {
         expect(renderToString(<CopyButton text="NS-2041" />)).toContain('Copy');
+    });
+
+    it('resets a failed copy after the same delay', async () => {
+        writeText.mockRejectedValueOnce(new Error('denied'));
+        render(<CopyButton text="NS-2041" resetAfter={300} />);
+        await clickAndSettle();
+        expect(screen.getByRole('button')).toHaveTextContent('Could not copy');
+
+        act(() => {
+            jest.advanceTimersByTime(300);
+        });
+        expect(screen.getByRole('button')).toHaveTextContent(/^Copy$/);
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 });

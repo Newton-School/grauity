@@ -1,15 +1,18 @@
 import { styled } from 'styled-components';
 
-import { TimelineSize } from '../Timeline/types';
-import { StepStatus } from './types';
+import {
+    COMPONENT_COLORS,
+    ComponentColor,
+    focusRing,
+    forcedFill,
+    media,
+    SURFACES,
+} from '../../foundations';
 
-export const StyledStepNumber = styled.span<{ $size: TimelineSize }>`
+export const StyledStepNumber = styled.span`
     font-family: var(--font-family, 'Mona Sans');
-    font-size: ${({ $size }) =>
-        $size === 'small'
-            ? 'var(--font-size-10px, 10px)'
-            : 'var(--font-size-12px, 12px)'};
-    font-weight: var(--font-weight-550, 550);
+    font-size: var(--font-size-12px, 12px);
+    font-weight: var(--font-weight-650, 650);
     line-height: 1;
 `;
 
@@ -23,6 +26,7 @@ export const StyledStepButton = styled.button`
     text-align: inherit;
     cursor: pointer;
     outline: none;
+    transition: color var(--motion-control-hover, 100ms ease);
 
     &::after {
         content: '';
@@ -32,18 +36,20 @@ export const StyledStepButton = styled.button`
         border-radius: var(--corner-radius-8px, 8px);
     }
 
-    &:hover {
-        text-decoration: underline;
+    ${media.hover} {
+        &:hover {
+            color: ${COMPONENT_COLORS.brand.text};
+        }
     }
 
     &:focus-visible::after {
-        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+        ${focusRing}
     }
 `;
 
 export const StyledStepperCompact = styled.div`
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--spacing-12px, 12px);
     font-family: var(--font-family, 'Mona Sans');
 `;
@@ -54,27 +60,66 @@ export const StyledStepperCompactText = styled.div`
     overflow-wrap: anywhere;
 `;
 
-export const StyledStepperTrack = styled.div`
-    height: 4px;
-    margin-top: var(--spacing-8px, 8px);
-    border-radius: var(--corner-radius-full, 9999px);
-    background: var(--bg-subtle-tertiary-default, #edeff3);
-    overflow: hidden;
+export const StyledStepperCount = styled.div`
+    flex: none;
+    align-self: flex-start;
+    color: var(--text-emphasis-secondary-default, #5b6271);
+    font-size: var(--font-size-12px, 12px);
+    font-weight: var(--font-weight-500, 500);
+    font-variant-numeric: tabular-nums;
+    line-height: 26px;
 `;
 
-export const StyledStepperBar = styled.div<{
-    $progress: number;
-    $status: StepStatus;
+export const StyledStepperTrack = styled.div`
+    display: flex;
+    gap: var(--spacing-4px, 4px);
+    margin-top: var(--spacing-12px, 12px);
+`;
+
+export const StyledStepperSegment = styled.span`
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--corner-radius-full, 9999px);
+    background: ${SURFACES.track};
+    outline: none;
+
+    &:is(button) {
+        cursor: pointer;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -10px 0;
+        }
+    }
+
+    &:focus-visible {
+        ${focusRing}
+    }
+`;
+
+export const StyledStepperBar = styled.span<{
+    $isReached: boolean;
+    $color: ComponentColor;
 }>`
-    height: 100%;
+    position: absolute;
+    inset: 0;
     border-radius: inherit;
-    background: ${({ $status }) =>
-        ({
-            completed: 'var(--bg-emphasis-success-default, #009965)',
-            failed: 'var(--bg-emphasis-error-default, #d22d3a)',
-            current: 'var(--bg-emphasis-brand-default, #0673f9)',
-            pending: 'var(--bg-emphasis-brand-default, #0673f9)',
-        }[$status])};
-    transform: translateX(${({ $progress }) => ($progress - 1) * 100}%);
-    transition: transform var(--motion-progress, 400ms ease);
+    background: ${({ $color }) => COMPONENT_COLORS[$color].solid};
+    clip-path: inset(
+        0 ${({ $isReached }) => ($isReached ? 0 : 100)}% 0 0 round 9999px
+    );
+    transition: clip-path var(--motion-progress, 400ms ease),
+        background-color var(--motion-progress, 400ms ease);
+
+    ${media.reducedMotion} {
+        transition: none;
+    }
+
+    ${forcedFill()}
 `;

@@ -9,7 +9,7 @@ import { TimelineItemData } from './types';
 
 const items: TimelineItemData[] = [
     {
-        id: 'applied',
+        id: 'planned',
         title: 'Application sent',
         description: 'Your profile went to the hiring team.',
         timestamp: '12 Mar, 10:30 AM',
@@ -17,8 +17,8 @@ const items: TimelineItemData[] = [
         status: 'completed',
     },
     { id: 'test', title: 'Online test', status: 'failed' },
-    { id: 'interview', title: 'Interview', status: 'current' },
-    { id: 'offer', title: 'Offer', status: 'pending' },
+    { id: 'build', title: 'Build', status: 'current' },
+    { id: 'launch', title: 'Launch', status: 'pending' },
 ];
 
 const styleRules = () =>
@@ -77,20 +77,19 @@ describe('Timeline', () => {
             expect(screen.getByText(label)).toBeInTheDocument();
         });
         expect(
-            container.querySelector('.grauity-icon-check')
+            container.querySelector('[data-mark="check"]')
         ).toBeInTheDocument();
         expect(
-            container.querySelector('.grauity-icon-close')
+            container.querySelector('[data-mark="close"]')
         ).toBeInTheDocument();
     });
 
     it('sets aria-current="step" on the current item only', () => {
         render(<Timeline items={items} />);
-        const [applied, test, interview, offer] =
-            screen.getAllByRole('listitem');
+        const [planned, test, build, launch] = screen.getAllByRole('listitem');
 
-        expect(interview).toHaveAttribute('aria-current', 'step');
-        [applied, test, offer].forEach((item) => {
+        expect(build).toHaveAttribute('aria-current', 'step');
+        [planned, test, launch].forEach((item) => {
             expect(item).not.toHaveAttribute('aria-current');
         });
     });
@@ -120,7 +119,7 @@ describe('Timeline', () => {
                     { title: 'Icon', icon: 'bell' },
                     {
                         title: 'Avatar',
-                        marker: <img src="a.png" alt="Asha Rao" />,
+                        marker: <img src="a.png" alt="Ana Ruiz" />,
                     },
                 ]}
             />
@@ -129,7 +128,7 @@ describe('Timeline', () => {
 
         expect(within(dot).queryByTestId('testid-icon')).toBeNull();
         expect(icon.querySelector('.grauity-icon-bell')).toBeInTheDocument();
-        expect(screen.getByAltText('Asha Rao')).toBeInTheDocument();
+        expect(screen.getByAltText('Ana Ruiz')).toBeInTheDocument();
         expect(container.querySelectorAll('.grauity-icon')).toHaveLength(1);
     });
 
@@ -143,7 +142,7 @@ describe('Timeline', () => {
         expect(
             container.querySelector('.grauity-icon-star')
         ).toBeInTheDocument();
-        expect(container.querySelector('.grauity-icon-check')).toBeNull();
+        expect(container.querySelector('[data-mark="check"]')).toBeNull();
     });
 
     it('renders free content', () => {
@@ -228,8 +227,8 @@ describe('Timeline', () => {
         render(
             <Timeline
                 maxVisibleItems={1}
-                showMoreLabel="View older"
-                showLessLabel="Hide older"
+                showMoreText="View older"
+                showLessText="Hide older"
             >
                 <Timeline.Item title="One" />
                 <Timeline.Item title="Two" />
@@ -257,7 +256,7 @@ describe('Timeline', () => {
 
     it('shows a skeleton and hides the items while it loads', () => {
         const { container, rerender } = render(
-            <Timeline items={items} maxVisibleItems={1} isLoading />
+            <Timeline items={items} maxVisibleItems={1} loading />
         );
 
         expect(container.firstChild).toHaveAttribute('aria-busy', 'true');

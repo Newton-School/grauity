@@ -26,7 +26,7 @@ export const StyledSpinner = styled.span<StyledSpinnerProps>`
 export const StyledSpinnerRing = styled.span`
     position: absolute;
     inset: 0;
-    animation: ${spin} 800ms linear infinite;
+    animation: ${spin} var(--motion-spin, 800ms linear) infinite;
 
     &::before,
     &::after {
@@ -48,6 +48,6 @@ export const StyledSpinnerRing = styled.span`
     }
 
     ${media.reducedMotion} {
-        animation-duration: 4s;
+        animation-duration: var(--motion-duration-3200ms, 3200ms);
     }
 `;

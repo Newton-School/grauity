@@ -1,8 +1,29 @@
-import { styled } from 'styled-components';
+import { css, styled } from 'styled-components';
 
-export const StyledSkeleton = styled.div`
+import { media, pulse } from '../../foundations';
+import { SkeletonAnimation } from './types';
+
+export const StyledSkeleton = styled.div<{ $animation: SkeletonAnimation }>`
     position: relative;
     width: 100%;
+
+    ${({ $animation }) =>
+        $animation !== 'shimmer' &&
+        css`
+            & *::after {
+                content: none;
+            }
+        `}
+
+    ${({ $animation }) =>
+        $animation === 'pulse' &&
+        css`
+            animation: ${pulse} var(--motion-pulse, 1600ms ease-in-out) infinite;
+
+            ${media.reducedMotion} {
+                animation: none;
+            }
+        `}
 `;
 
 export const StyledSkeletonText = styled.div`

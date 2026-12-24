@@ -6,4 +6,5 @@ import { SidebarNavContextValue } from './types';
 export const SidebarNavContext = createContext<SidebarNavContextValue>({
     isCollapsed: false,
     renderLink: renderAnchor,
+    expandIcon: 'chevron-right',
 });

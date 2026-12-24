@@ -1,6 +1,7 @@
 import React, { forwardRef, useState } from 'react';
 
 import { useControllableState } from '../../../hooks';
+import { withDefaultProps } from '../../config';
 import { IconButton } from '../Button';
 import TextField from '../Form/TextField';
 import { StyledStepButtons } from './NumberField.styles';
@@ -33,17 +34,26 @@ const getInputMode = (min: number | undefined, step: number) => {
 const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
     (props, ref) => {
         const {
+            id,
+            name,
             value: valueProp,
             defaultValue = null,
             onChange,
             min,
             max,
             step = 1,
+            formatValue,
+            showStepButtons = true,
+            decreaseIcon = 'remove',
+            increaseIcon = 'plus',
+            decreaseLabel = 'Decrease',
+            increaseLabel = 'Increase',
             isDisabled = false,
             isReadOnly = false,
             autoComplete = 'off',
             adornments,
             onKeyDown,
+            onFocus,
             onBlur,
             ...rest
         } = props;
@@ -53,11 +63,15 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
             onChange
         );
         const [draft, setDraft] = useState<string | null>(null);
+        const [isFocused, setIsFocused] = useState(false);
         const parsedDraft = draft === null ? null : parseNumber(draft);
         const isDraftCurrent =
             draft !== null &&
             (parsedDraft === undefined || parsedDraft === value);
         const isEditable = !isDisabled && !isReadOnly;
+        const canFormat =
+            !!formatValue && !isFocused && formatNumber(value) !== '';
+        const valueText = canFormat ? formatValue(value) : formatNumber(value);
 
         const commit = (nextValue: number | null) => {
             setDraft(null);
@@ -81,10 +95,15 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
             }
         };
 
-        const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+        const commitDraft = () => {
             if (draft !== null) {
                 commit(value === null ? null : clampNumber(value, min, max));
             }
+        };
+
+        const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+            setIsFocused(false);
+            commitDraft();
             onBlur?.(event);
         };
 
@@ -92,6 +111,9 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
             event: React.KeyboardEvent<HTMLInputElement>
         ) => {
             onKeyDown?.(event);
+            if (event.key === 'Enter' && !event.defaultPrevented) {
+                commitDraft();
+            }
             const isStepKey =
                 event.key === 'ArrowUp' || event.key === 'ArrowDown';
             if (isStepKey && isEditable && !event.defaultPrevented) {
@@ -101,56 +123,72 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
         };
 
         return (
-            <TextField
-                role="spinbutton"
-                aria-valuenow={value ?? undefined}
-                aria-valuemin={min}
-                aria-valuemax={max}
-                {...rest}
-                ref={ref}
-                type="text"
-                inputMode={getInputMode(min, step)}
-                autoComplete={autoComplete}
-                value={isDraftCurrent ? draft : formatNumber(value)}
-                isDisabled={isDisabled}
-                isReadOnly={isReadOnly}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                onKeyDown={handleKeyDown}
-                adornments={{
-                    start: adornments?.start,
-                    end: (
-                        <StyledStepButtons
-                            onMouseDown={(event) => event.preventDefault()}
-                        >
-                            <IconButton
-                                {...STEP_BUTTON_PROPS}
-                                icon="remove"
-                                ariaLabel="Decrease"
-                                disabled={
-                                    !isEditable ||
-                                    (value !== null && value <= min)
-                                }
-                                onClick={() => stepBy(-step)}
-                            />
-                            <IconButton
-                                {...STEP_BUTTON_PROPS}
-                                icon="plus"
-                                ariaLabel="Increase"
-                                disabled={
-                                    !isEditable ||
-                                    (value !== null && value >= max)
-                                }
-                                onClick={() => stepBy(step)}
-                            />
-                        </StyledStepButtons>
-                    ),
-                }}
-            />
+            <>
+                <TextField
+                    role="spinbutton"
+                    aria-valuenow={value ?? undefined}
+                    aria-valuemin={min}
+                    aria-valuemax={max}
+                    {...rest}
+                    ref={ref}
+                    id={id ?? name}
+                    name={formatValue ? undefined : name}
+                    type="text"
+                    inputMode={getInputMode(min, step)}
+                    autoComplete={autoComplete}
+                    value={isDraftCurrent ? draft : valueText}
+                    isDisabled={isDisabled}
+                    isReadOnly={isReadOnly}
+                    onChange={handleChange}
+                    onFocus={(event) => {
+                        setIsFocused(true);
+                        onFocus?.(event);
+                    }}
+                    onBlur={handleBlur}
+                    onKeyDown={handleKeyDown}
+                    adornments={{
+                        start: adornments?.start,
+                        end: showStepButtons && (
+                            <StyledStepButtons
+                                onMouseDown={(event) => event.preventDefault()}
+                            >
+                                <IconButton
+                                    {...STEP_BUTTON_PROPS}
+                                    icon={decreaseIcon}
+                                    ariaLabel={decreaseLabel}
+                                    disabled={
+                                        !isEditable ||
+                                        (value !== null && value <= min)
+                                    }
+                                    onClick={() => stepBy(-step)}
+                                />
+                                <IconButton
+                                    {...STEP_BUTTON_PROPS}
+                                    icon={increaseIcon}
+                                    ariaLabel={increaseLabel}
+                                    disabled={
+                                        !isEditable ||
+                                        (value !== null && value >= max)
+                                    }
+                                    onClick={() => stepBy(step)}
+                                />
+                            </StyledStepButtons>
+                        ),
+                    }}
+                />
+                {formatValue && name && (
+                    <input
+                        type="hidden"
+                        name={name}
+                        value={formatNumber(value)}
+                        disabled={isDisabled}
+                    />
+                )}
+            </>
         );
     }
 );
 
-NumberField.displayName = 'NumberField';
+NumberField.displayName = 'NSNumberField';
 
-export default NumberField;
+export default withDefaultProps('NumberField', NumberField);

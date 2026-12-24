@@ -1,7 +1,9 @@
-import React, { forwardRef, useId } from 'react';
+import React, { forwardRef, useEffect, useId, useRef } from 'react';
 
 import { useControllableState } from '../../../hooks';
-import { Icon } from '../Icon';
+import { stretchAcross } from '../Glide/stretch';
+import { IconSlot } from '../Icon';
+import { configureSegmentedControl, useSegmentedControlSlot } from './config';
 import { SEGMENTED_CONTROL_SIZES } from './constants';
 import {
     StyledSegment,
@@ -22,11 +24,13 @@ const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
             onChange,
             name,
             size = 'medium',
-            isFullWidth = false,
+            fullWidth = false,
             isDisabled = false,
             ariaLabel,
             ...rest
         } = props;
+        const slot = useSegmentedControlSlot();
+
         const fallbackName = useId();
         const [selectedValue, setSelectedValue] = useControllableState(
             value,
@@ -37,8 +41,23 @@ const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
             (option) => option.value === selectedValue
         );
 
+        const indicatorRef = useRef<HTMLSpanElement>(null);
+        const lastIndex = useRef(selectedIndex);
+
+        useEffect(() => {
+            if (indicatorRef.current && lastIndex.current >= 0) {
+                stretchAcross(
+                    indicatorRef.current,
+                    lastIndex.current,
+                    selectedIndex
+                );
+            }
+            lastIndex.current = selectedIndex;
+        }, [selectedIndex]);
+
         return (
             <StyledSegmentedControl
+                {...slot('root')}
                 role="radiogroup"
                 aria-label={ariaLabel}
                 aria-disabled={isDisabled || undefined}
@@ -46,10 +65,12 @@ const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
                 ref={ref}
                 $size={size}
                 $count={options.length || 1}
-                $isFullWidth={isFullWidth}
+                $fullWidth={fullWidth}
             >
                 {selectedIndex >= 0 && (
                     <StyledSegmentIndicator
+                        {...slot('segmentIndicator')}
+                        ref={indicatorRef}
                         aria-hidden="true"
                         $count={options.length}
                         $index={selectedIndex}
@@ -62,11 +83,13 @@ const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
 
                     return (
                         <StyledSegment
+                            {...slot('segment')}
                             key={option.value}
                             $isSelected={isSelected}
                             $isDisabled={isOptionDisabled}
                         >
                             <StyledSegmentInput
+                                {...slot('segmentInput')}
                                 type="radio"
                                 name={name ?? fallbackName}
                                 value={option.value}
@@ -75,19 +98,21 @@ const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
                                 aria-label={option.ariaLabel}
                                 onChange={() => setSelectedValue(option.value)}
                             />
-                            <StyledSegmentContent $size={size}>
-                                {option.icon && (
-                                    <Icon
-                                        name={option.icon}
-                                        size={
-                                            SEGMENTED_CONTROL_SIZES[size]
-                                                .iconSize
-                                        }
-                                        color="currentColor"
-                                    />
-                                )}
+                            <StyledSegmentContent
+                                {...slot('segmentContent')}
+                                $size={size}
+                            >
+                                <IconSlot
+                                    icon={option.icon}
+                                    size={
+                                        SEGMENTED_CONTROL_SIZES[size].iconSize
+                                    }
+                                    color="currentColor"
+                                />
                                 {option.label && (
-                                    <StyledSegmentLabel>
+                                    <StyledSegmentLabel
+                                        {...slot('segmentLabel')}
+                                    >
                                         {option.label}
                                     </StyledSegmentLabel>
                                 )}
@@ -100,6 +125,6 @@ const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
     }
 );
 
-SegmentedControl.displayName = 'SegmentedControl';
+SegmentedControl.displayName = 'NSSegmentedControl';
 
-export default SegmentedControl;
+export default configureSegmentedControl(SegmentedControl);

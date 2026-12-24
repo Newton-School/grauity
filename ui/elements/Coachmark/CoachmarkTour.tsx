@@ -15,20 +15,34 @@ import {
     useMergedRefs,
     useReturnFocus,
 } from '../../../hooks';
-import Button from '../Button';
+import Button, { IconButton } from '../Button';
+import IconTile from '../IconTile';
 import ThemeScope from '../ThemeScope';
+import VisuallyHidden from '../VisuallyHidden';
 import {
     StyledArrow,
     StyledCard,
+    StyledCardClose,
     StyledCardContent,
     StyledCardFooter,
+    StyledCardMain,
+    StyledCardMedia,
+    StyledCardText,
     StyledCardTitle,
     StyledCoachmarkLayer,
     StyledHighlight,
     StyledProgress,
+    StyledProgressDot,
 } from './Coachmark.styles';
+import { useCoachmarkSlot } from './config';
+import { DEFAULT_COACHMARK_LABELS } from './constants';
 import { CoachmarkTourProps } from './types';
-import { attachToTarget, findStepIndex, getTarget } from './utils';
+import {
+    attachToTarget,
+    findStepIndex,
+    getTarget,
+    travelToTarget,
+} from './utils';
 
 interface CoachmarkView {
     index: number;
@@ -46,12 +60,27 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
         const {
             steps,
             onClose,
-            stepIndex: stepIndexProp,
-            defaultStepIndex = 0,
+            activeStep: stepIndexProp,
+            defaultActiveStep = 0,
             onStepChange,
+            progress = 'dots',
+            showOverlay = true,
+            showArrow = true,
+            showSkipButton = true,
+            showCloseButton = false,
+            closeIcon = 'close',
+            width,
+            highlightPadding = 6,
+            highlightRadius = 12,
+            labels: labelsProp,
+            renderFooter,
+            iconPosition = 'left',
+            iconAlign = 'start',
             ...rest
         } = props;
+        const slot = useCoachmarkSlot();
 
+        const labels = { ...DEFAULT_COACHMARK_LABELS, ...labelsProp };
         const id = useId();
         const layerRef = useRef<HTMLDivElement>(null);
         const highlightRef = useRef<HTMLDivElement>(null);
@@ -60,9 +89,9 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
         const nextButtonRef = useRef<HTMLButtonElement>(null);
         const mergedCardRef = useMergedRefs(cardRef, ref);
         const [view, setView] = useState<CoachmarkView | null>(null);
-        const [stepIndex, setStepIndex] = useControllableState(
+        const [activeStep, setStepIndex] = useControllableState(
             stepIndexProp,
-            defaultStepIndex,
+            defaultActiveStep,
             onStepChange
         );
 
@@ -71,11 +100,11 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
         const isLast = view?.index === steps.length - 1;
 
         useEffect(() => {
-            const target = getTarget(steps[stepIndex]);
-            const previousIndex = findStepIndex(steps, stepIndex - 1, -1);
+            const target = getTarget(steps[activeStep]);
+            const previousIndex = findStepIndex(steps, activeStep - 1, -1);
             if (target) {
                 const nextView = {
-                    index: stepIndex,
+                    index: activeStep,
                     target,
                     hasPrevious: previousIndex !== -1,
                 };
@@ -84,14 +113,14 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
                 );
                 return;
             }
-            const nextIndex = findStepIndex(steps, stepIndex + 1, 1);
+            const nextIndex = findStepIndex(steps, activeStep + 1, 1);
             const fallbackIndex = nextIndex === -1 ? previousIndex : nextIndex;
             if (fallbackIndex === -1) {
                 onClose('unavailable');
             } else {
                 setStepIndex(fallbackIndex);
             }
-        }, [steps, stepIndex]);
+        }, [steps, activeStep]);
 
         useEffect(() => {
             if (!view || !cardRef.current) {
@@ -101,13 +130,23 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
                 block: 'center',
                 inline: 'nearest',
             });
-            nextButtonRef.current?.focus({ preventScroll: true });
+            travelToTarget(
+                view.target,
+                highlightRef.current,
+                step?.highlightPadding ?? highlightPadding
+            );
+            const focusTarget =
+                nextButtonRef.current ??
+                cardRef.current.querySelector<HTMLElement>('button, a[href]') ??
+                layerRef.current;
+            focusTarget?.focus({ preventScroll: true });
             return attachToTarget(
                 view.target,
                 highlightRef.current,
                 cardRef.current,
                 arrowRef.current,
-                step?.placement ?? 'bottom'
+                step?.placement ?? 'bottom',
+                step?.highlightPadding ?? highlightPadding
             );
         }, [view]);
 
@@ -118,14 +157,14 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
         useEscapeKey(isVisible, handleSkip);
 
         const handleBack = () => {
-            const previousIndex = findStepIndex(steps, stepIndex - 1, -1);
+            const previousIndex = findStepIndex(steps, activeStep - 1, -1);
             if (previousIndex !== -1) {
                 setStepIndex(previousIndex);
             }
         };
 
         const handleNext = () => {
-            const nextIndex = findStepIndex(steps, stepIndex + 1, 1);
+            const nextIndex = findStepIndex(steps, activeStep + 1, 1);
             if (nextIndex === -1) {
                 onClose('finished');
             } else {
@@ -137,67 +176,156 @@ const CoachmarkTour = forwardRef<HTMLDivElement, CoachmarkTourProps>(
             return null;
         }
 
+        const titleId = `${id}-title`;
+        const contentId = `${id}-content`;
+        const stepNumber = view.index + 1;
+        const progressLabel = labels.getProgress(stepNumber, steps.length);
+
+        const getDotState = (index: number) => {
+            if (index === view.index) {
+                return 'current';
+            }
+            return index < view.index ? 'done' : 'next';
+        };
+
+        const defaultFooter = (
+            <StyledCardFooter {...slot('footer')}>
+                <StyledProgress {...slot('progress')}>
+                    {progress === 'text' && progressLabel}
+                    {progress === 'dots' && (
+                        <>
+                            <VisuallyHidden>{progressLabel}</VisuallyHidden>
+                            {steps
+                                .map((_, index) => `dot-${index}`)
+                                .map((key, index) => (
+                                    <StyledProgressDot
+                                        {...slot('progressDot')}
+                                        key={key}
+                                        $state={getDotState(index)}
+                                    />
+                                ))}
+                        </>
+                    )}
+                </StyledProgress>
+                {showSkipButton && !isLast && (
+                    <Button
+                        variant="tertiary"
+                        color="neutral"
+                        size="small"
+                        onClick={handleSkip}
+                    >
+                        {labels.skip}
+                    </Button>
+                )}
+                {view.hasPrevious && (
+                    <Button
+                        variant="secondary"
+                        color="neutral"
+                        size="small"
+                        onClick={handleBack}
+                    >
+                        {labels.back}
+                    </Button>
+                )}
+                <Button ref={nextButtonRef} size="small" onClick={handleNext}>
+                    {step.nextButtonText ??
+                        (isLast ? labels.done : labels.next)}
+                </Button>
+            </StyledCardFooter>
+        );
+
         return ReactDOM.createPortal(
             <ThemeScope>
-                <StyledCoachmarkLayer ref={layerRef} tabIndex={-1}>
+                <StyledCoachmarkLayer
+                    {...slot('layer')}
+                    ref={layerRef}
+                    tabIndex={-1}
+                >
                     <StyledHighlight
+                        {...slot('highlight', {
+                            style: {
+                                borderRadius:
+                                    step.highlightRadius ?? highlightRadius,
+                            },
+                        })}
                         ref={highlightRef}
                         data-testid="testid-coachmark-highlight"
+                        $showOverlay={showOverlay}
                     />
                     <StyledCard
+                        {...slot('root')}
                         {...rest}
                         key={view.index}
                         ref={mergedCardRef}
                         role="dialog"
                         aria-modal="true"
-                        aria-labelledby={
-                            step.title ? `${id}-title` : `${id}-content`
-                        }
-                        aria-describedby={
-                            step.title ? `${id}-content` : undefined
-                        }
+                        aria-labelledby={step.title ? titleId : contentId}
+                        aria-describedby={step.title ? contentId : undefined}
+                        $width={width}
                     >
-                        <StyledArrow ref={arrowRef} />
-                        {step.title && (
-                            <StyledCardTitle id={`${id}-title`}>
-                                {step.title}
-                            </StyledCardTitle>
+                        <StyledArrow
+                            {...slot('arrow')}
+                            ref={arrowRef}
+                            hidden={!showArrow}
+                        />
+                        {step.media && (
+                            <StyledCardMedia {...slot('media')}>
+                                {step.media}
+                            </StyledCardMedia>
                         )}
-                        <StyledCardContent id={`${id}-content`}>
-                            {step.content}
-                        </StyledCardContent>
-                        <StyledCardFooter>
-                            <StyledProgress>
-                                {`${view.index + 1} of ${steps.length}`}
-                            </StyledProgress>
-                            {!isLast && (
-                                <Button
-                                    variant="tertiary"
-                                    color="neutral"
-                                    size="small"
-                                    onClick={handleSkip}
-                                >
-                                    Skip
-                                </Button>
+                        <StyledCardMain
+                            {...slot('main')}
+                            $iconPosition={iconPosition}
+                            $iconAlign={iconAlign}
+                        >
+                            {step.icon && (
+                                <IconTile
+                                    icon={step.icon}
+                                    color={step.color ?? 'brand'}
+                                />
                             )}
-                            {view.hasPrevious && (
-                                <Button
-                                    variant="secondary"
-                                    color="neutral"
-                                    size="small"
-                                    onClick={handleBack}
+                            <StyledCardText {...slot('text')}>
+                                {step.title && (
+                                    <StyledCardTitle
+                                        {...slot('title')}
+                                        id={titleId}
+                                    >
+                                        {step.title}
+                                    </StyledCardTitle>
+                                )}
+                                <StyledCardContent
+                                    {...slot('content')}
+                                    id={contentId}
+                                    $hasTitle={Boolean(step.title)}
                                 >
-                                    Back
-                                </Button>
+                                    {step.content}
+                                </StyledCardContent>
+                            </StyledCardText>
+                            {showCloseButton && (
+                                <StyledCardClose {...slot('close')}>
+                                    <IconButton
+                                        icon={closeIcon}
+                                        iconSize="16"
+                                        variant="tertiary"
+                                        color="neutral"
+                                        size="small"
+                                        ariaLabel={labels.close}
+                                        onClick={handleSkip}
+                                    />
+                                </StyledCardClose>
                             )}
-                            <Button
-                                ref={nextButtonRef}
-                                size="small"
-                                onClick={handleNext}
-                            >
-                                {isLast ? 'Done' : 'Next'}
-                            </Button>
-                        </StyledCardFooter>
+                        </StyledCardMain>
+                        {renderFooter
+                            ? renderFooter({
+                                activeStep: view.index,
+                                stepCount: steps.length,
+                                isFirst: !view.hasPrevious,
+                                isLast,
+                                next: handleNext,
+                                back: handleBack,
+                                skip: handleSkip,
+                            })
+                            : defaultFooter}
                     </StyledCard>
                 </StyledCoachmarkLayer>
             </ThemeScope>,

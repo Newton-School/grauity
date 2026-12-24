@@ -10,6 +10,7 @@ import {
     StyledChoiceCardGrid,
     StyledChoiceCardGroup,
 } from './ChoiceCardGroup.styles';
+import { configureChoiceCardGroup, useChoiceCardGroupSlot } from './config';
 import { ChoiceCardGroupProps } from './types';
 
 const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
@@ -24,13 +25,21 @@ const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
             label,
             ariaLabel,
             columns = 2,
+            layout = 'horizontal',
+            marker = 'control',
+            renderOption,
+            iconPosition = 'left',
+            iconAlign,
             isRequired = false,
             isDisabled = false,
+            isReadOnly = false,
             helpMessage,
             errorMessage,
             'aria-describedby': describedByProp,
             ...rest
         } = props;
+        const slot = useChoiceCardGroupSlot();
+
         const id = useId();
         const labelId = `${id}-label`;
         const { helpMessageId, errorMessageId, ariaDescribedBy } =
@@ -47,6 +56,9 @@ const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
         const selectedValues = ([] as string[]).concat(selected ?? []);
 
         const handleSelect = (optionValue: string) => {
+            if (isReadOnly) {
+                return;
+            }
             if (!multiple) {
                 setSelected(optionValue);
             } else if (selectedValues.includes(optionValue)) {
@@ -60,6 +72,7 @@ const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
 
         return (
             <StyledChoiceCardGroup
+                {...slot('root')}
                 role={multiple ? 'group' : 'radiogroup'}
                 aria-label={ariaLabel}
                 aria-labelledby={label && !ariaLabel ? labelId : undefined}
@@ -70,6 +83,7 @@ const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
             >
                 {label && (
                     <StyledLabel
+                        {...slot('label')}
                         as="span"
                         id={labelId}
                         $isRequired={isRequired}
@@ -78,11 +92,20 @@ const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
                         {label}
                     </StyledLabel>
                 )}
-                <StyledChoiceCardGrid $columns={columns}>
-                    {options.map((option) => (
+                <StyledChoiceCardGrid {...slot('grid')} $columns={columns}>
+                    {options.map((option, index) => (
                         <ChoiceCard
                             key={option.value}
                             option={option}
+                            index={index}
+                            layout={
+                                iconPosition === 'top' ? 'vertical' : layout
+                            }
+                            marker={marker}
+                            renderOption={renderOption}
+                            iconPosition={iconPosition}
+                            iconAlign={iconAlign}
+                            isReadOnly={isReadOnly}
                             name={name ?? id}
                             isMultiple={multiple}
                             isSelected={selectedValues.includes(option.value)}
@@ -99,6 +122,6 @@ const ChoiceCardGroup = forwardRef<HTMLDivElement, ChoiceCardGroupProps>(
     }
 );
 
-ChoiceCardGroup.displayName = 'ChoiceCardGroup';
+ChoiceCardGroup.displayName = 'NSChoiceCardGroup';
 
-export default ChoiceCardGroup;
+export default configureChoiceCardGroup(ChoiceCardGroup);

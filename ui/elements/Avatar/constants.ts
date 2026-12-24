@@ -1,5 +1,4 @@
-import { grauityIconSizeName } from 'ui/core';
-
+import { grauityIconSizeName } from '../../core';
 import { AvatarSize, AvatarStatus } from './types';
 
 export const AVATAR_SIZE_MAPPING: Record<

@@ -93,7 +93,7 @@ describe('Stepper', () => {
 
         expect(screen.getByText('Failed')).toBeInTheDocument();
         expect(
-            container.querySelector('.grauity-icon-close')
+            container.querySelector('[data-mark="close"]')
         ).toBeInTheDocument();
     });
 
@@ -104,7 +104,7 @@ describe('Stepper', () => {
         ['2', '3', '4'].forEach((number) => {
             expect(screen.getByText(number)).toBeInTheDocument();
         });
-        expect(container.querySelectorAll('.grauity-icon-check')).toHaveLength(
+        expect(container.querySelectorAll('[data-mark="check"]')).toHaveLength(
             1
         );
     });
@@ -197,9 +197,9 @@ describe('Stepper', () => {
         }
     );
 
-    it('keeps the full view on mobile when isCompactOnMobile is false', () => {
+    it('keeps the full view on mobile when isCompactWhenNarrow is false', () => {
         mockMatchMedia(true);
-        render(<Stepper steps={steps} isCompactOnMobile={false} />);
+        render(<Stepper steps={steps} isCompactWhenNarrow={false} />);
         expect(screen.getAllByRole('listitem')).toHaveLength(4);
     });
 
@@ -215,6 +215,40 @@ describe('Stepper', () => {
 
         unmount();
         expect(media.listeners.size).toBe(0);
+    });
+
+    it('follows the width of its element, also in StrictMode', () => {
+        const observers = new Set<(width: number) => void>();
+        class MockResizeObserver {
+            private readonly notify: (width: number) => void;
+
+            constructor(callback: (entries: unknown[]) => void) {
+                this.notify = (width) => callback([{ contentRect: { width } }]);
+            }
+
+            observe = () => observers.add(this.notify);
+
+            disconnect = () => observers.delete(this.notify);
+        }
+        Object.assign(window, { ResizeObserver: MockResizeObserver });
+        const { unmount } = render(
+            <React.StrictMode>
+                <Stepper steps={steps} />
+            </React.StrictMode>
+        );
+        const resize = (width: number) =>
+            act(() => observers.forEach((notify) => notify(width)));
+
+        expect(observers.size).toBe(1);
+        resize(300);
+        expect(screen.queryByRole('list')).toBeNull();
+        expect(screen.getByRole('group')).toHaveTextContent('Step 1 of 4');
+        resize(900);
+        expect(screen.getByRole('list')).toBeInTheDocument();
+
+        unmount();
+        expect(observers.size).toBe(0);
+        Reflect.deleteProperty(window, 'ResizeObserver');
     });
 
     it('renders on the server', () => {

@@ -10,6 +10,7 @@ import React, {
 import GrauityLazyMotion from '../../../common/motion';
 import { useControllableState, useMergedRefs } from '../../../hooks';
 import { getElementRef } from '../Tooltip/utils';
+import { configureMenu } from './config';
 import { MENU_OFFSET } from './constants';
 import MenuContent from './MenuContent';
 import {
@@ -31,10 +32,14 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>((props, ref) => {
         items,
         isOpen: isOpenProp,
         defaultOpen = false,
-        onOpenChange,
+        onToggle,
         triggerOn = 'click',
         placement = 'bottom-start',
         ariaLabel,
+        header,
+        footer,
+        submenuIcon = 'chevron-right',
+        checkIcon = 'check',
         id,
         ...rest
     } = props;
@@ -44,7 +49,7 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>((props, ref) => {
     const [isOpen, setIsOpen] = useControllableState(
         isOpenProp,
         defaultOpen,
-        onOpenChange
+        onToggle
     );
     const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(
         null
@@ -57,6 +62,14 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>((props, ref) => {
         setTriggerElement as React.RefCallback<HTMLElement>
     );
     const triggerId = triggerElement?.id || `${fallbackId}-trigger`;
+    const [session, setSession] = useState({ isOpen, openCount: 0 });
+
+    if (session.isOpen !== isOpen) {
+        setSession({
+            isOpen,
+            openCount: session.openCount + Number(isOpen),
+        });
+    }
 
     const open = (
         nextInitialFocus: MenuInitialFocus,
@@ -107,8 +120,13 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>((props, ref) => {
                             entries={items}
                             anchor={anchor ?? triggerElement}
                             placement={placement}
+                            header={header}
+                            footer={footer}
+                            submenuIcon={submenuIcon}
+                            checkIcon={checkIcon}
                             offset={MENU_OFFSET}
                             initialFocus={initialFocus}
+                            openCount={session.openCount}
                             onItemSelect={handleItemSelect}
                             onClose={close}
                             onTab={close}
@@ -134,6 +152,6 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>((props, ref) => {
     );
 });
 
-Menu.displayName = 'Menu';
+Menu.displayName = 'NSMenu';
 
-export default Menu;
+export default configureMenu(Menu);

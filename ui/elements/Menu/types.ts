@@ -1,13 +1,16 @@
 import { Placement, VirtualElement } from '@floating-ui/dom';
 import React from 'react';
 
-import { grauityIconName } from '../../core';
+import { type SlotProps } from '../../config';
+import { IconValue } from '../Icon';
+import { type MenuSlot } from './config';
 
 interface MenuItemBase {
     label: React.ReactNode;
-    icon?: grauityIconName;
+    icon?: IconValue;
     description?: React.ReactNode;
-    shortcut?: string;
+    shortcut?: string | string[];
+    suffix?: React.ReactNode;
     isDisabled?: boolean;
 }
 
@@ -51,15 +54,20 @@ export type MenuInitialFocus = 'first' | 'last' | 'menu' | 'none';
 export type MenuActivation = 'click' | 'enter' | 'space';
 
 export interface MenuProps
-    extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+    extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>,
+        SlotProps<MenuSlot> {
     trigger: React.ReactElement;
     items: MenuEntry[];
     isOpen?: boolean;
     defaultOpen?: boolean;
-    onOpenChange?: (isOpen: boolean) => void;
+    onToggle?: (isOpen: boolean) => void;
     triggerOn?: 'click' | 'contextmenu';
     placement?: Placement;
     ariaLabel?: string;
+    header?: React.ReactNode;
+    footer?: React.ReactNode;
+    submenuIcon?: IconValue;
+    checkIcon?: IconValue;
 }
 
 export interface MenuPanelProps {
@@ -68,10 +76,15 @@ export interface MenuPanelProps {
     placement: Placement;
     offset: number;
     initialFocus: MenuInitialFocus;
+    openCount?: number;
     onItemSelect: (item: MenuLeafItem, activation: MenuActivation) => void;
     onClose: () => void;
     onTab: () => void;
     isSubmenu?: boolean;
+    header?: React.ReactNode;
+    footer?: React.ReactNode;
+    submenuIcon: IconValue;
+    checkIcon: IconValue;
     menuProps?: React.HTMLAttributes<HTMLDivElement>;
     menuRef?: React.Ref<HTMLDivElement>;
 }

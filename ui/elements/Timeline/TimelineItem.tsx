@@ -1,114 +1,83 @@
 import React, { forwardRef, useContext } from 'react';
 
-import Typography from '../Typography';
-import VisuallyHidden from '../VisuallyHidden';
-import { TIMELINE_SIZES, TIMELINE_STATUS_LABELS } from './constants';
+import { COMPONENT_COLORS } from '../../foundations';
+import { useTimelineSlot } from './config';
+import { TIMELINE_SIZES } from './constants';
 import {
     StyledTimelineConnector,
     StyledTimelineContent,
-    StyledTimelineExtra,
-    StyledTimelineHeader,
     StyledTimelineItem,
     StyledTimelineRail,
+    StyledTimelineTime,
 } from './Timeline.styles';
+import TimelineBody, { TimelineTime } from './TimelineBody';
 import { TimelineContext } from './TimelineContext';
-import TimelineMarker from './TimelineMarker';
+import TimelineNode from './TimelineNode';
 import { TimelineItemProps } from './types';
-
-const SECONDARY_COLOR = 'var(--text-emphasis-secondary-default, #5b6271)';
+import { splitEntry } from './utils';
 
 const TimelineItem = forwardRef<HTMLLIElement, TimelineItemProps>(
     (props, ref) => {
-        const {
-            title,
-            description,
-            timestamp,
-            dateTime,
-            status,
-            statusLabel = TIMELINE_STATUS_LABELS[status],
-            icon,
-            marker,
-            children,
-            ...rest
-        } = props;
-        const { orientation, size } = useContext(TimelineContext);
-        const { contentOffset, titleVariant, textVariant } =
-            TIMELINE_SIZES[size];
+        const { body, node, rest } = splitEntry(props);
+        const { title, description, timestamp, dateTime, status, attachments } =
+            body;
+        const slot = useTimelineSlot();
+
+        const { orientation, size, timestampPosition, completedColor } =
+            useContext(TimelineContext);
+        const { contentOffset } = TIMELINE_SIZES[size];
+        const isVertical = orientation === 'vertical';
         const hasText = !!(title || description || timestamp);
+        const isTimestampFirst = timestampPosition === 'start' && isVertical;
 
         return (
             <StyledTimelineItem
                 aria-current={status === 'current' ? 'step' : undefined}
                 {...rest}
+                {...slot('item', rest)}
                 ref={ref}
                 $isCompleted={status === 'completed'}
+                $isUpcoming={status === 'pending' || status === 'current'}
+                $hasBranches={isVertical && attachments?.length > 0}
+                $lineColor={COMPONENT_COLORS[completedColor].solid}
             >
-                <StyledTimelineConnector aria-hidden="true" />
-                <StyledTimelineRail>
-                    {marker ?? (
-                        <TimelineMarker
-                            size={size}
-                            status={status}
-                            icon={icon}
-                        />
-                    )}
+                {isTimestampFirst && (
+                    <StyledTimelineTime
+                        {...slot('time')}
+                        $offset={contentOffset}
+                    >
+                        {timestamp && (
+                            <TimelineTime
+                                timestamp={timestamp}
+                                dateTime={dateTime}
+                            />
+                        )}
+                    </StyledTimelineTime>
+                )}
+                <StyledTimelineConnector
+                    {...slot('connector')}
+                    aria-hidden="true"
+                />
+                <StyledTimelineRail {...slot('rail')}>
+                    <TimelineNode {...node} />
                 </StyledTimelineRail>
                 <StyledTimelineContent
-                    $offset={
-                        orientation === 'vertical' && hasText
-                            ? contentOffset
-                            : undefined
-                    }
+                    {...slot('content')}
+                    $offset={isVertical && hasText ? contentOffset : undefined}
                 >
-                    {statusLabel && (
-                        <VisuallyHidden>{statusLabel}</VisuallyHidden>
-                    )}
-                    {(title || timestamp) && (
-                        <StyledTimelineHeader>
-                            {title && (
-                                <Typography
-                                    as="div"
-                                    variant={titleVariant}
-                                    color={
-                                        status === 'pending'
-                                            ? SECONDARY_COLOR
-                                            : undefined
-                                    }
-                                >
-                                    {title}
-                                </Typography>
-                            )}
-                            {timestamp && (
-                                <Typography
-                                    as="div"
-                                    variant="paragraph-md-p4"
-                                    color={SECONDARY_COLOR}
-                                >
-                                    <time dateTime={dateTime}>{timestamp}</time>
-                                </Typography>
-                            )}
-                        </StyledTimelineHeader>
-                    )}
-                    {description && (
-                        <Typography
-                            as="div"
-                            variant={textVariant}
-                            color={SECONDARY_COLOR}
-                        >
-                            {description}
-                        </Typography>
-                    )}
-                    {children && (
-                        <StyledTimelineExtra $hasGap={hasText}>
-                            {children}
-                        </StyledTimelineExtra>
-                    )}
+                    <TimelineBody
+                        {...body}
+                        size={size}
+                        isTimeHidden={isTimestampFirst}
+                        isSpread={timestampPosition === 'end' && isVertical}
+                        isBranched={isVertical}
+                    />
                 </StyledTimelineContent>
             </StyledTimelineItem>
         );
     }
 );
 
-TimelineItem.displayName = 'Timeline.Item';
+TimelineItem.displayName = 'NSTimeline.Item';
 
 export default TimelineItem;

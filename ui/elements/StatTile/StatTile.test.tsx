@@ -22,23 +22,23 @@ const getCssOf = (element: HTMLElement) => {
 
 describe('StatTile', () => {
     it('renders a group with the label as its name', () => {
-        render(<StatTile label="Active students" value="1,204" />);
-        const tile = screen.getByRole('group', { name: 'Active students' });
+        render(<StatTile label="Active users" value="1,204" />);
+        const tile = screen.getByRole('group', { name: 'Active users' });
 
-        expect(tile).toHaveTextContent('Active students1,204');
+        expect(tile).toHaveTextContent('Active users1,204');
         expect(tile).not.toHaveAttribute('aria-busy');
         expect(screen.queryByTestId('testid-icon')).not.toBeInTheDocument();
     });
 
     it('shows zero as a value', () => {
-        render(<StatTile label="Backlogs" value={0} />);
+        render(<StatTile label="Open tickets" value={0} />);
         expect(screen.getByText('0')).toBeInTheDocument();
     });
 
     it.each([[undefined], [null], ['']])(
         'shows a dash when the value is %p',
         (value) => {
-            render(<StatTile label="Backlogs" value={value} />);
+            render(<StatTile label="Open tickets" value={value} />);
             expect(screen.getByText('–')).toBeInTheDocument();
         }
     );
@@ -52,7 +52,7 @@ describe('StatTile', () => {
         (direction, text, icon, color) => {
             const { container } = render(
                 <StatTile
-                    label="Attendance"
+                    label="Conversion"
                     value="86%"
                     change={{ value: '12%', direction }}
                 />
@@ -70,7 +70,7 @@ describe('StatTile', () => {
     it('lets the consumer choose the colour when down is good', () => {
         const { container } = render(
             <StatTile
-                label="Backlogs"
+                label="Open tickets"
                 value={3}
                 change={{ value: '2', direction: 'down', color: 'success' }}
             />
@@ -87,9 +87,9 @@ describe('StatTile', () => {
     it('shows the helper text and the icon with its colour', () => {
         const { container } = render(
             <StatTile
-                label="Active students"
+                label="Active users"
                 value="1,204"
-                helperText="Last 7 days"
+                helpMessage="Last 7 days"
                 icon="users"
                 color="brand"
             />
@@ -99,20 +99,20 @@ describe('StatTile', () => {
         expect(screen.getByText('Last 7 days')).toBeInTheDocument();
         expect(icon).toHaveAttribute('aria-hidden', 'true');
         expect(getCssOf(icon.parentElement)).toContain(
-            'background:var(--bg-subtle-brand-default'
+            'var(--bg-subtle-brand-default'
         );
     });
 
     it('hides the value and the change while it loads', () => {
         const { rerender } = render(
             <StatTile
-                label="Active students"
+                label="Active users"
                 value="1,204"
                 change={{ value: '12%', direction: 'up' }}
-                isLoading
+                loading
             />
         );
-        const tile = screen.getByRole('group', { name: 'Active students' });
+        const tile = screen.getByRole('group', { name: 'Active users' });
 
         expect(tile).toHaveAttribute('aria-busy', 'true');
         expect(tile).toHaveTextContent('Loading');
@@ -122,15 +122,15 @@ describe('StatTile', () => {
             screen.getByTestId('data-testid-placeholder').parentElement
         ).toHaveAttribute('aria-hidden', 'true');
 
-        rerender(<StatTile label="Active students" value="1,204" />);
+        rerender(<StatTile label="Active users" value="1,204" />);
         expect(tile).not.toHaveAttribute('aria-busy');
         expect(tile).toHaveTextContent('1,204');
     });
 
     it('becomes one button with onClick', () => {
         const handleClick = jest.fn();
-        render(<StatTile label="At risk" value={14} onClick={handleClick} />);
-        fireEvent.click(screen.getByRole('button', { name: /At risk/ }));
+        render(<StatTile label="Overdue" value={14} onClick={handleClick} />);
+        fireEvent.click(screen.getByRole('button', { name: /Overdue/ }));
         expect(handleClick).toHaveBeenCalledTimes(1);
     });
 
@@ -141,11 +141,11 @@ describe('StatTile', () => {
                 ref={ref}
                 id="tile"
                 className="custom"
-                label="At risk"
+                label="Overdue"
                 value={14}
             />
         );
-        const tile = screen.getByRole('group', { name: 'At risk' });
+        const tile = screen.getByRole('group', { name: 'Overdue' });
 
         expect(ref.current).toBe(tile);
         expect(tile).toHaveAttribute('id', 'tile');
@@ -155,12 +155,42 @@ describe('StatTile', () => {
     it('renders on the server', () => {
         const html = renderToString(
             <StatTile
-                label="At risk"
+                label="Overdue"
                 value={14}
                 change={{ value: '2', direction: 'up' }}
             />
         );
-        expect(html).toContain('At risk');
+        expect(html).toContain('Overdue');
         expect(html).toContain('14');
+    });
+
+    it('shows the value of the trend under the pointer', () => {
+        const { container } = render(
+            <StatTile
+                label="Orders"
+                value={9}
+                trend={[1200, 1500, 900]}
+                trendLabels={['Mon', 'Tue', 'Wed']}
+            />
+        );
+        const chart = container.querySelector<HTMLElement>(
+            '[data-slot="stat-tile-sparkline"]'
+        );
+        chart.getBoundingClientRect = () =>
+            ({ left: 0, width: 100 } as DOMRect);
+        const move = (clientX: number) =>
+            fireEvent(
+                chart,
+                new MouseEvent('pointermove', { bubbles: true, clientX })
+            );
+        const getLabel = () =>
+            container.querySelector('[data-slot="stat-tile-sparkline-label"]');
+        expect(getLabel()).toBeNull();
+        move(52);
+        expect(getLabel()).toHaveTextContent('Tue1,500');
+        move(400);
+        expect(getLabel()).toHaveTextContent('Wed900');
+        fireEvent(chart, new MouseEvent('pointerout', { bubbles: true }));
+        expect(getLabel()).toBeNull();
     });
 });

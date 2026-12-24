@@ -5,6 +5,7 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 
 import Divider from './Divider';
+import { DividerProps } from './types';
 
 describe('Divider', () => {
     it('renders a horizontal separator without a name by default', () => {
@@ -76,5 +77,22 @@ describe('Divider', () => {
         const html = renderToString(<Divider label="or" />);
         expect(html).toContain('role="separator"');
         expect(html).toContain('or');
+    });
+
+    it('changes the line and the place of the label', () => {
+        const { rerender } = render(<Divider label="or" />);
+        const getClass = () => screen.getByRole('separator').className;
+        const classes = new Set([getClass()]);
+        [
+            { variant: 'dashed' },
+            { variant: 'fade' },
+            { align: 'start' },
+            { align: 'end' },
+            { color: 'red' },
+        ].forEach((props) => {
+            rerender(<Divider label="or" {...(props as DividerProps)} />);
+            classes.add(getClass());
+        });
+        expect(classes.size).toBe(6);
     });
 });

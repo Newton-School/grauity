@@ -30,7 +30,9 @@ describe('Card', () => {
         expect(card).not.toHaveAttribute('id');
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
-        expect(getCssOf(card)).toContain('padding:var(--spacing-16px,16px)');
+        expect(getCssOf(card)).toContain(
+            '--card-padding:var(--spacing-16px,16px)'
+        );
     });
 
     it('applies the variant and the padding', () => {
@@ -49,16 +51,16 @@ describe('Card', () => {
         );
 
         expect(getCssOf(screen.getByTestId('outlined'))).toContain(
-            'border-color:var(--border-subtle-primary-default'
+            'border:1pxsolidvar(--border-subtle-surface-default'
         );
         expect(getCssOf(screen.getByTestId('outlined'))).toContain(
-            'padding:var(--spacing-24px,24px)'
+            '--card-padding:var(--spacing-24px,24px)'
         );
         expect(getCssOf(screen.getByTestId('elevated'))).toContain(
-            'box-shadow:var(--elevation-raised'
+            'box-shadow:var(--elevation-lift'
         );
         expect(getCssOf(screen.getByTestId('filled'))).toContain(
-            'background:var(--bg-subtle-secondary-default'
+            'background:var(--bg-subtle-sunken-default'
         );
     });
 
@@ -84,12 +86,12 @@ describe('Card', () => {
         const handleClick = jest.fn();
         render(
             <Card onClick={handleClick}>
-                <h3>Data structures</h3>
-                <p>12 lectures</p>
+                <h3>Website files</h3>
+                <p>12 files</p>
             </Card>
         );
         const button = screen.getByRole('button', {
-            name: 'Data structures 12 lectures',
+            name: 'Website files 12 files',
         });
 
         expect(screen.getAllByRole('button')).toHaveLength(1);
@@ -105,17 +107,17 @@ describe('Card', () => {
         );
         render(
             <Card
-                href="/courses/dsa"
+                href="/projects/web"
                 target="_blank"
                 rel="noreferrer"
                 onClick={handleClick}
             >
-                Data structures
+                Website files
             </Card>
         );
-        const link = screen.getByRole('link', { name: 'Data structures' });
+        const link = screen.getByRole('link', { name: 'Website files' });
 
-        expect(link).toHaveAttribute('href', '/courses/dsa');
+        expect(link).toHaveAttribute('href', '/projects/web');
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noreferrer');
         expect(link).not.toHaveAttribute('type');
@@ -145,36 +147,36 @@ describe('Card', () => {
 
     it('uses ariaLabel as the action name', () => {
         render(
-            <Card onClick={jest.fn()} ariaLabel="Open data structures">
-                Data structures
+            <Card onClick={jest.fn()} ariaLabel="Open website files">
+                Website files
             </Card>
         );
         expect(
-            screen.getByRole('button', { name: 'Open data structures' })
+            screen.getByRole('button', { name: 'Open website files' })
         ).not.toHaveAttribute('aria-labelledby');
     });
 
     it('keeps the id from the consumer and names the action with it', () => {
         render(
-            <Card id="course" onClick={jest.fn()}>
-                Data structures
+            <Card id="project" onClick={jest.fn()}>
+                Website files
             </Card>
         );
-        const button = screen.getByRole('button', { name: 'Data structures' });
+        const button = screen.getByRole('button', { name: 'Website files' });
 
-        expect(button).toHaveAttribute('aria-labelledby', 'course');
-        expect(document.getElementById('course')).toContainElement(button);
+        expect(button).toHaveAttribute('aria-labelledby', 'project');
+        expect(document.getElementById('project')).toContainElement(button);
     });
 
     it('puts the action first in the tab order', () => {
         render(
-            <Card onClick={jest.fn()} ariaLabel="Open course">
-                <Button>Enrol</Button>
+            <Card onClick={jest.fn()} ariaLabel="Open project">
+                <Button>Join</Button>
             </Card>
         );
         const [action, nested] = screen.getAllByRole('button');
 
-        expect(action).toHaveAccessibleName('Open course');
+        expect(action).toHaveAccessibleName('Open project');
         action.focus();
         expect(action).toHaveFocus();
         nested.focus();
@@ -185,23 +187,23 @@ describe('Card', () => {
         const handleCard = jest.fn();
         const handleNested = jest.fn();
         render(
-            <Card onClick={handleCard} ariaLabel="Open course">
+            <Card onClick={handleCard} ariaLabel="Open project">
                 <Card.Footer>
-                    <Button onClick={handleNested}>Enrol</Button>
+                    <Button onClick={handleNested}>Join</Button>
                 </Card.Footer>
             </Card>
         );
 
-        fireEvent.click(screen.getByRole('button', { name: 'Enrol' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Join' }));
         expect(handleNested).toHaveBeenCalledTimes(1);
         expect(handleCard).not.toHaveBeenCalled();
     });
 
     it('lets clicks on text reach the action and clicks on nested controls stay', () => {
         render(
-            <Card onClick={jest.fn()} ariaLabel="Open course">
+            <Card onClick={jest.fn()} ariaLabel="Open project">
                 <Card.Footer>
-                    <Button>Enrol</Button>
+                    <Button>Join</Button>
                 </Card.Footer>
             </Card>
         );
@@ -216,7 +218,7 @@ describe('Card', () => {
     });
 
     it('shows a ring for the keyboard only and no border on hover or press', () => {
-        const { container } = render(<Card onClick={jest.fn()}>Course</Card>);
+        const { container } = render(<Card onClick={jest.fn()}>Project</Card>);
         const css =
             getCssOf(container.firstChild as HTMLElement) +
             getCssOf(screen.getByRole('button'));
@@ -227,7 +229,9 @@ describe('Card', () => {
         expect(css).not.toContain('outline-offset');
         expect(css).toContain('outline:none');
         expect(css).not.toMatch(/:focus(?!-visible)/);
-        expect(css).not.toMatch(/:(hover|active)[^{]*\{[^}]*(border|outline)/);
+        expect(css).not.toMatch(
+            /:(hover|active)[^{]*\{([^}]*;)?(border|outline)/
+        );
     });
 
     it('forwards the ref, class name, style and DOM props to the root', () => {
@@ -257,11 +261,41 @@ describe('Card', () => {
 
     it('renders on the server', () => {
         const html = renderToString(
-            <Card href="/courses">
-                <Card.Header>Courses</Card.Header>
+            <Card href="/projects">
+                <Card.Header>Projects</Card.Header>
             </Card>
         );
-        expect(html).toContain('href="/courses"');
-        expect(html).toContain('Courses');
+        expect(html).toContain('href="/projects"');
+        expect(html).toContain('Projects');
+    });
+    it('tilts to the pointer only with shouldTiltOnHover', () => {
+        const box = { left: 0, top: 0, width: 100, height: 100 } as DOMRect;
+        jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+            box
+        );
+        const move = (type: string) =>
+            fireEvent(
+                screen.getByTestId('card'),
+                new MouseEvent(type, {
+                    bubbles: true,
+                    clientX: 90,
+                    clientY: 10,
+                })
+            );
+        const getTilt = () =>
+            screen.getByTestId('card').style.getPropertyValue('--tilt-x');
+        const { rerender } = render(<Card data-testid="card">Text</Card>);
+        move('pointermove');
+        expect(getTilt()).toBe('');
+        rerender(
+            <Card data-testid="card" shouldTiltOnHover>
+                Text
+            </Card>
+        );
+        move('pointermove');
+        expect(Number(getTilt())).toBeGreaterThan(0);
+        move('pointerout');
+        expect(getTilt()).toBe('');
+        jest.restoreAllMocks();
     });
 });

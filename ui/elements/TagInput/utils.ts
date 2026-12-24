@@ -1,9 +1,10 @@
-import { TagInputProps } from './types';
+import { TagInputLabels, TagInputProps } from './types';
 
 interface AddTagsOptions
     extends Pick<TagInputProps, 'maxTags' | 'validateTag'> {
     text: string;
     tags: string[];
+    labels: Pick<TagInputLabels, 'duplicate' | 'limit'>;
 }
 
 interface AddTagsResult {
@@ -18,13 +19,13 @@ export const hasTagSeparator = (text: string) => /[,\n\r\t]/.test(text);
 const getTagError = (
     tag: string,
     tags: string[],
-    { maxTags, validateTag }: Pick<TagInputProps, 'maxTags' | 'validateTag'>
+    { maxTags, validateTag, labels }: Omit<AddTagsOptions, 'text' | 'tags'>
 ) => {
     if (tags.some((item) => item.toLowerCase() === tag.toLowerCase())) {
-        return `"${tag}" is already in the list.`;
+        return labels.duplicate(tag);
     }
     if (maxTags !== undefined && tags.length >= maxTags) {
-        return `You can add up to ${maxTags}.`;
+        return labels.limit(maxTags);
     }
     return validateTag?.(tag, tags);
 };
@@ -34,6 +35,7 @@ export const addTags = ({
     tags,
     maxTags,
     validateTag,
+    labels,
 }: AddTagsOptions): AddTagsResult =>
     text
         .split(/[,\n\r\t]+/)
@@ -44,6 +46,7 @@ export const addTags = ({
                 const error = getTagError(tag, result.tags, {
                     maxTags,
                     validateTag,
+                    labels,
                 });
                 if (error) {
                     return {

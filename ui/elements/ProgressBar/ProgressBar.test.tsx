@@ -31,18 +31,18 @@ describe('ProgressBar', () => {
             <ProgressBar
                 value={6}
                 max={8}
-                label="Course progress"
-                valueText="6 of 8 lectures"
+                label="Project progress"
+                valueText="6 of 8 files"
             />
         );
         const bar = screen.getByRole('progressbar', {
-            name: 'Course progress',
+            name: 'Project progress',
         });
 
         expect(bar).toHaveAttribute('aria-valuenow', '6');
         expect(bar).toHaveAttribute('aria-valuemax', '8');
-        expect(bar).toHaveAttribute('aria-valuetext', '6 of 8 lectures');
-        expect(screen.getByText('6 of 8 lectures')).toBeVisible();
+        expect(bar).toHaveAttribute('aria-valuetext', '6 of 8 files');
+        expect(screen.getByText('6 of 8 files')).toBeVisible();
         expect(getFill()).toHaveStyle('transform: translateX(-25%)');
     });
 
@@ -71,7 +71,7 @@ describe('ProgressBar', () => {
         expect(bar).not.toHaveAttribute('aria-valuemin');
         expect(bar).not.toHaveAttribute('aria-valuemax');
         expect(getFill()).not.toHaveAttribute('style');
-        expect(getCss()).toMatch(/animation:[\w-]+1\.4s/);
+        expect(getCss()).toMatch(/animation:[\w-]+var\(--motion-shimmer/);
         expect(getCss()).toMatch(
             /@media\(prefers-reduced-motion:reduce\)\{[^}]*transform:none/
         );
@@ -106,14 +106,14 @@ describe('ProgressBar', () => {
     ] as const)('uses the %s theme colour', (color) => {
         render(<ProgressBar ariaLabel="Upload" color={color} />);
         expect(getCss()).toContain(
-            `background:var(--bg-emphasis-${color}-default`
+            `transparent),var(--bg-emphasis-${color}-default`
         );
     });
 
     it('prefers ariaLabel over the visible label', () => {
-        render(<ProgressBar label="Progress" ariaLabel="Course progress" />);
+        render(<ProgressBar label="Progress" ariaLabel="Project progress" />);
         expect(
-            screen.getByRole('progressbar', { name: 'Course progress' })
+            screen.getByRole('progressbar', { name: 'Project progress' })
         ).toBeInTheDocument();
     });
 

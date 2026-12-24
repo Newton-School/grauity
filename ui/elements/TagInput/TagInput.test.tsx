@@ -65,6 +65,37 @@ describe('TagInput', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('does not add with the Enter that ends a composition in Safari', () => {
+        render(<TagInput {...props} />);
+        type('にほん');
+        press('Enter', { keyCode: 229 });
+        expect(getTags()).toEqual([]);
+        expect(getInput()).toHaveValue('にほん');
+    });
+
+    it('sends only its tags in a form, not the draft', () => {
+        const { container } = render(
+            <form>
+                <TagInput {...props} defaultValue={['React', 'Node']} />
+            </form>
+        );
+        type('draft');
+        const data = new FormData(container.querySelector('form'));
+        expect(data.getAll('skills')).toEqual(['React', 'Node']);
+        expect(getInput()).not.toHaveAttribute('name');
+        expect(getInput()).toHaveAttribute('id', 'skills');
+    });
+
+    it('sends nothing in a form when it is disabled', () => {
+        const { container } = render(
+            <form>
+                <TagInput {...props} defaultValue={['React']} isDisabled />
+            </form>
+        );
+        const data = new FormData(container.querySelector('form'));
+        expect(data.getAll('skills')).toEqual([]);
+    });
+
     it('adds a tag with a comma and keeps the text after it', () => {
         render(<TagInput {...props} />);
         type('React,');
@@ -156,14 +187,14 @@ describe('TagInput', () => {
             tag.includes('@') ? undefined : 'Enter an email'
         );
         render(<TagInput {...props} validateTag={validateTag} />);
-        type('asha');
+        type('ada');
         press('Enter');
         expect(getInput()).toHaveAccessibleDescription('Enter an email');
-        expect(validateTag).toHaveBeenCalledWith('asha', []);
+        expect(validateTag).toHaveBeenCalledWith('ada', []);
 
-        type('asha@a.in');
+        type('ada@a.in');
         press('Enter');
-        expect(getTags()).toEqual(['asha@a.in']);
+        expect(getTags()).toEqual(['ada@a.in']);
     });
 
     it('removes a tag with its button and focuses the input', () => {

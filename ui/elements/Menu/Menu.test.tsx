@@ -8,7 +8,8 @@ import {
     waitFor,
     within,
 } from '@testing-library/react';
-import React from 'react';
+import * as framerMotion from 'framer-motion';
+import React, { useRef } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import Button, { IconButton } from '../Button';
@@ -299,7 +300,7 @@ describe('Menu', () => {
 
             expect(checkbox).toHaveAttribute('aria-checked', 'true');
             expect(
-                checkbox.querySelector('.grauity-icon-check-square-filled')
+                checkbox.querySelector('[data-mark="check"]')
             ).toBeInTheDocument();
             expect(radio).toHaveAttribute('aria-checked', 'false');
         });
@@ -332,45 +333,43 @@ describe('Menu', () => {
 
     describe('open state', () => {
         it('toggles with the trigger when it is uncontrolled', () => {
-            const onOpenChange = jest.fn();
+            const onToggle = jest.fn();
             render(
                 <Menu
                     trigger={trigger}
                     items={getItems()}
-                    onOpenChange={onOpenChange}
+                    onToggle={onToggle}
                 />
             );
             fireEvent.click(getTrigger());
             fireEvent.click(getTrigger());
 
-            expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+            expect(onToggle.mock.calls).toEqual([[true], [false]]);
             expect(screen.queryByRole('menu')).toBeNull();
         });
 
         it('follows isOpen when it is controlled', () => {
-            const onOpenChange = jest.fn();
-            const props = { trigger, items: getItems(), onOpenChange };
+            const onToggle = jest.fn();
+            const props = { trigger, items: getItems(), onToggle };
             const { rerender } = render(<Menu {...props} isOpen={false} />);
 
             fireEvent.click(getTrigger());
-            expect(onOpenChange).toHaveBeenCalledWith(true);
+            expect(onToggle).toHaveBeenCalledWith(true);
             expect(screen.queryByRole('menu')).toBeNull();
 
             rerender(<Menu {...props} isOpen />);
             expect(screen.getByRole('menu')).toBeInTheDocument();
             press('Escape');
-            expect(onOpenChange).toHaveBeenLastCalledWith(false);
+            expect(onToggle).toHaveBeenLastCalledWith(false);
             expect(screen.getByRole('menu')).toBeInTheDocument();
         });
 
-        it('calls the latest onOpenChange', () => {
+        it('calls the latest onToggle', () => {
             const first = jest.fn();
             const second = jest.fn();
             const props = { trigger, items: getItems() };
-            const { rerender } = render(
-                <Menu {...props} onOpenChange={first} />
-            );
-            rerender(<Menu {...props} onOpenChange={second} />);
+            const { rerender } = render(<Menu {...props} onToggle={first} />);
+            rerender(<Menu {...props} onToggle={second} />);
             fireEvent.click(getTrigger());
 
             expect(first).not.toHaveBeenCalled();
@@ -378,13 +377,13 @@ describe('Menu', () => {
         });
 
         it('closes on a press outside, not on a press inside', () => {
-            const onOpenChange = jest.fn();
+            const onToggle = jest.fn();
             render(
                 <Menu
                     trigger={trigger}
                     items={getItems()}
                     defaultOpen
-                    onOpenChange={onOpenChange}
+                    onToggle={onToggle}
                 />
             );
             fireEvent.mouseDown(getItem('Archive'));
@@ -393,7 +392,7 @@ describe('Menu', () => {
 
             fireEvent.mouseDown(document.body);
             expect(screen.queryByRole('menu')).toBeNull();
-            expect(onOpenChange).toHaveBeenCalledTimes(1);
+            expect(onToggle).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -631,6 +630,57 @@ describe('Menu', () => {
             fireEvent.contextMenu(screen.getByTestId('row'));
             fireEvent.mouseDown(screen.getByTestId('row'));
             expect(screen.queryByRole('menu')).toBeNull();
+        });
+    });
+
+    describe('opened again during its exit animation', () => {
+        const EndlessExit = ({ children }: { children?: React.ReactNode }) => {
+            const lastChildren = useRef(children);
+            lastChildren.current = children || lastChildren.current;
+            return <>{lastChildren.current}</>;
+        };
+
+        let presence: jest.SpyInstance;
+
+        beforeEach(() => {
+            presence = jest
+                .spyOn(framerMotion, 'AnimatePresence')
+                .mockImplementation(EndlessExit);
+        });
+
+        afterEach(() => presence.mockRestore());
+
+        it('takes focus on a second right-click and closes a sub-menu', () => {
+            render(
+                <Menu
+                    trigger={<div>Area</div>}
+                    triggerOn="contextmenu"
+                    items={getItems()}
+                />
+            );
+            const area = screen.getByText('Area');
+            fireEvent.contextMenu(area, { clientX: 10, clientY: 10 });
+            const menu = screen.getByRole('menu');
+            act(() => getItem('Send to').focus());
+            press('ArrowRight');
+            expect(getItem('Email')).toHaveFocus();
+
+            fireEvent.mouseDown(area);
+            act(() => (document.activeElement as HTMLElement).blur());
+            fireEvent.contextMenu(area, { clientX: 50, clientY: 50 });
+            expect(screen.getByRole('menu')).toBe(menu);
+            expect(menu).toHaveFocus();
+            press('ArrowDown');
+            expect(getItem('Rename')).toHaveFocus();
+        });
+
+        it('takes focus when the trigger closes and opens it', () => {
+            render(<Menu trigger={trigger} items={getItems()} />);
+            openWithKeyboard();
+            fireEvent.click(getTrigger());
+            expect(getTrigger()).toHaveFocus();
+            fireEvent.click(getTrigger());
+            expect(getItem('Rename')).toHaveFocus();
         });
     });
 

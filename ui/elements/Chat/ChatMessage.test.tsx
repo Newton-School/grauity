@@ -24,7 +24,7 @@ describe('ChatMessage', () => {
             <ChatMessage
                 ref={ref}
                 sender="assistant"
-                ariaLabel="Newton tutor"
+                ariaLabel="Support bot"
                 avatar={<img alt="Tutor" src="tutor.png" />}
                 id="message-1"
                 className="custom"
@@ -32,7 +32,7 @@ describe('ChatMessage', () => {
                 <pre>const a = 1;</pre>
             </ChatMessage>
         );
-        const message = screen.getByRole('article', { name: 'Newton tutor' });
+        const message = screen.getByRole('article', { name: 'Support bot' });
         expect(ref.current).toBe(message);
         expect(message).toHaveAttribute('id', 'message-1');
         expect(message).toHaveClass('custom');

@@ -1,14 +1,21 @@
 import React, { forwardRef, useId, useRef } from 'react';
 
 import { useControllableState, useMergedRefs } from '../../../hooks';
+import { isComposing } from '../../helpers';
 import { IconButton } from '../Button';
+import IconSwap from '../IconSwap';
 import VisuallyHidden from '../VisuallyHidden';
+import { configurePromptInput, usePromptInputSlot } from './config';
+import { PROMPT_INPUT_LABELS } from './constants';
 import {
     StyledAttachments,
     StyledCounter,
     StyledFocusFrame,
     StyledFooter,
+    StyledHelper,
     StyledPromptInput,
+    StyledPromptInputBox,
+    StyledStreamingLight,
     StyledSubmit,
     StyledTextArea,
     StyledTextWrapper,
@@ -16,12 +23,7 @@ import {
 } from './PromptInput.styles';
 import { PromptInputProps } from './types';
 
-const IME_KEY_CODE = 229;
-
-const getCounterText = (length: number, maxLength: number) =>
-    length > maxLength
-        ? `${length - maxLength} over the limit of ${maxLength}`
-        : `${length}/${maxLength}`;
+const SUBMIT_BUTTON_STYLE = { borderRadius: '50%' };
 
 const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
     (props, ref) => {
@@ -32,7 +34,8 @@ const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
             onSend,
             onStop,
             isStreaming = false,
-            isLoading = false,
+            showStreamingLight = true,
+            loading = false,
             isDisabled = false,
             canSend,
             maxLength,
@@ -42,10 +45,19 @@ const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
             ariaLabel = 'Message',
             attachments,
             tools,
+            helpMessage,
+            sendIcon = 'arrow-up',
+            stopIcon = 'square-filled',
+            renderSubmit,
+            labels,
             ...rest
         } = props;
+        const slot = usePromptInputSlot();
+
+        const texts = { ...PROMPT_INPUT_LABELS, ...labels };
 
         const counterId = useId();
+        const helperId = useId();
         const textAreaRef = useRef<HTMLTextAreaElement>(null);
         const mergedRef = useMergedRefs(textAreaRef, ref);
         const [value, setValue] = useControllableState(
@@ -60,7 +72,7 @@ const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
             (canSend ?? value.trim() !== '') &&
             !isTooLong &&
             !isDisabled &&
-            !isLoading &&
+            !loading &&
             !isStreaming;
 
         const handleSend = () => {
@@ -72,86 +84,136 @@ const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
             textAreaRef.current?.focus();
         };
 
-        const handleStop = (event: React.MouseEvent) => {
-            if (event.detail > 1) {
-                return;
-            }
+        const stop = () => {
             onStop?.();
             textAreaRef.current?.focus();
+        };
+
+        const handleStop = (event: React.MouseEvent) => {
+            if (event.detail <= 1) {
+                stop();
+            }
         };
 
         const handleKeyDown = (
             event: React.KeyboardEvent<HTMLTextAreaElement>
         ) => {
-            const isComposing =
-                event.nativeEvent.isComposing || event.keyCode === IME_KEY_CODE;
-            if (event.key !== 'Enter' || event.shiftKey || isComposing) {
+            if (event.key !== 'Enter' || event.shiftKey || isComposing(event)) {
                 return;
             }
             event.preventDefault();
             handleSend();
         };
 
+        const describedBy = [hasLimit && counterId, helpMessage && helperId]
+            .filter(Boolean)
+            .join(' ');
+
         return (
-            <StyledPromptInput
-                {...rest}
-                $isInvalid={isTooLong}
-                $isDisabled={isDisabled}
-            >
-                {attachments && (
-                    <StyledAttachments>{attachments}</StyledAttachments>
-                )}
-                <StyledTextWrapper data-value={value} $maxRows={maxRows}>
-                    <StyledTextArea
-                        ref={mergedRef}
-                        rows={1}
-                        $isInvalid={isTooLong}
-                        name={name}
-                        value={value}
-                        placeholder={placeholder}
-                        disabled={isDisabled}
-                        aria-label={ariaLabel}
-                        aria-invalid={isTooLong || undefined}
-                        aria-describedby={hasLimit ? counterId : undefined}
-                        onChange={(event) => setValue(event.target.value)}
-                        onKeyDown={handleKeyDown}
-                    />
-                    <StyledFocusFrame />
-                </StyledTextWrapper>
-                <StyledFooter>
-                    {tools && <StyledTools>{tools}</StyledTools>}
-                    <StyledSubmit>
-                        {hasLimit && (
-                            <StyledCounter
-                                id={counterId}
-                                $isInvalid={isTooLong}
-                            >
-                                {getCounterText(value.length, maxLength)}
-                            </StyledCounter>
-                        )}
-                        <VisuallyHidden role="status">
-                            {isTooLong
-                                ? `Message is longer than ${maxLength} characters`
-                                : ''}
-                        </VisuallyHidden>
-                        <IconButton
-                            size="small"
-                            iconSize="20"
-                            icon={isStreaming ? 'square-filled' : 'arrow-up'}
-                            ariaLabel={
-                                isStreaming ? 'Stop response' : 'Send message'
-                            }
-                            loading={isLoading && !isStreaming}
-                            disabled={!isStreaming && !isSendable}
-                            onClick={isStreaming ? handleStop : handleSend}
+            <StyledPromptInput {...slot('root')} {...rest}>
+                <StyledPromptInputBox
+                    {...slot('box')}
+                    $isInvalid={isTooLong}
+                    $isDisabled={isDisabled}
+                >
+                    {isStreaming && showStreamingLight && (
+                        <StyledStreamingLight
+                            {...slot('light')}
+                            aria-hidden="true"
                         />
-                    </StyledSubmit>
-                </StyledFooter>
+                    )}
+                    {attachments && (
+                        <StyledAttachments {...slot('attachments')}>
+                            {attachments}
+                        </StyledAttachments>
+                    )}
+                    <StyledTextWrapper
+                        {...slot('textWrapper')}
+                        data-value={value}
+                        $maxRows={maxRows}
+                    >
+                        <StyledTextArea
+                            {...slot('textArea')}
+                            ref={mergedRef}
+                            rows={1}
+                            $isInvalid={isTooLong}
+                            name={name}
+                            value={value}
+                            placeholder={placeholder}
+                            disabled={isDisabled}
+                            aria-label={ariaLabel}
+                            aria-invalid={isTooLong || undefined}
+                            aria-describedby={describedBy || undefined}
+                            onChange={(event) => setValue(event.target.value)}
+                            onKeyDown={handleKeyDown}
+                        />
+                        <StyledFocusFrame {...slot('focusFrame')} />
+                    </StyledTextWrapper>
+                    <StyledFooter {...slot('footer')}>
+                        {tools && (
+                            <StyledTools {...slot('tools')}>
+                                {tools}
+                            </StyledTools>
+                        )}
+                        <StyledSubmit {...slot('submit')}>
+                            {hasLimit && (
+                                <StyledCounter
+                                    {...slot('counter')}
+                                    id={counterId}
+                                    $isInvalid={isTooLong}
+                                >
+                                    {texts.count(value.length, maxLength)}
+                                </StyledCounter>
+                            )}
+                            <VisuallyHidden role="status">
+                                {isTooLong ? texts.tooLong(maxLength) : ''}
+                            </VisuallyHidden>
+                            {renderSubmit ? (
+                                renderSubmit({
+                                    value,
+                                    isSendable,
+                                    isStreaming,
+                                    send: handleSend,
+                                    stop,
+                                })
+                            ) : (
+                                <IconButton
+                                    size="small"
+                                    iconSize="20"
+                                    icon={
+                                        <IconSwap
+                                            icon={
+                                                isStreaming
+                                                    ? stopIcon
+                                                    : sendIcon
+                                            }
+                                            size={isStreaming ? '12' : '20'}
+                                        />
+                                    }
+                                    ariaLabel={
+                                        isStreaming ? texts.stop : texts.send
+                                    }
+                                    style={SUBMIT_BUTTON_STYLE}
+                                    loading={loading && !isStreaming}
+                                    disabled={!isStreaming && !isSendable}
+                                    onClick={
+                                        isStreaming ? handleStop : handleSend
+                                    }
+                                />
+                            )}
+                        </StyledSubmit>
+                    </StyledFooter>
+                </StyledPromptInputBox>
+                {helpMessage && (
+                    <StyledHelper {...slot('helper')} id={helperId}>
+                        {helpMessage}
+                    </StyledHelper>
+                )}
             </StyledPromptInput>
         );
     }
 );
 
-PromptInput.displayName = 'PromptInput';
+PromptInput.displayName = 'NSPromptInput';
 
-export default PromptInput;
+export default configurePromptInput(PromptInput);

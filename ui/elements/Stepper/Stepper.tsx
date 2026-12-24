@@ -1,15 +1,17 @@
 import React, { forwardRef } from 'react';
 
-import { useMediaQuery } from '../../../hooks';
+import { useIsNarrow, useMergedRefs } from '../../../hooks';
 import { BREAKPOINTS } from '../../foundations';
 import Timeline from '../Timeline';
+import { configureStepper, useStepperSlot } from './config';
 import StepMarker from './StepMarker';
 import { StyledStepButton } from './Stepper.styles';
 import StepperCompact from './StepperCompact';
 import { StepperProps } from './types';
 import { getStepStatus, isStepFinished } from './utils';
 
-const MOBILE_QUERY = `(max-width: ${BREAKPOINTS.mobile}px)`;
+const getDefaultCompactLabel = (stepNumber: number, stepCount: number) =>
+    `Step ${stepNumber} of ${stepCount}`;
 
 const Stepper = forwardRef<HTMLDivElement, StepperProps>((props, ref) => {
     const {
@@ -18,26 +20,36 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>((props, ref) => {
         onStepClick,
         orientation = 'horizontal',
         size = 'medium',
-        isCompactOnMobile = true,
+        completedColor = 'brand',
+        isCompactWhenNarrow = true,
+        getCompactLabel = getDefaultCompactLabel,
         ariaLabel = 'Progress',
         ...rest
     } = props;
-    const isMobile = useMediaQuery(MOBILE_QUERY);
+    const slot = useStepperSlot();
+
+    const { ref: widthRef, isNarrow } = useIsNarrow(BREAKPOINTS.mobile);
+    const mergedRef = useMergedRefs(ref, widthRef);
 
     if (!steps?.length) {
         return null;
     }
 
-    if (isMobile && isCompactOnMobile) {
-        const index = Math.min(Math.max(activeStep, 0), steps.length - 1);
-
+    if (isNarrow && isCompactWhenNarrow) {
         return (
-            <div role="group" aria-label={ariaLabel} {...rest} ref={ref}>
+            <div
+                {...slot('root')}
+                role="group"
+                aria-label={ariaLabel}
+                {...rest}
+                ref={mergedRef}
+            >
                 <StepperCompact
-                    step={steps[index]}
-                    status={getStepStatus(steps[index], index, activeStep)}
-                    number={index + 1}
-                    count={steps.length}
+                    steps={steps}
+                    activeStep={activeStep}
+                    completedColor={completedColor}
+                    onStepClick={onStepClick}
+                    getLabel={getCompactLabel}
                 />
             </div>
         );
@@ -45,11 +57,13 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>((props, ref) => {
 
     return (
         <Timeline
+            {...slot('root')}
             {...rest}
-            ref={ref}
+            ref={mergedRef}
             orientation={orientation}
             size={size}
             ariaLabel={ariaLabel}
+            completedColor={completedColor}
             items={steps.map((step, index) => {
                 const status = getStepStatus(step, index, activeStep);
                 const isClickable =
@@ -58,16 +72,20 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>((props, ref) => {
                 return {
                     id: step.id,
                     status,
+                    statusLabel: step.statusLabel,
                     description: step.description,
-                    marker: (
+                    marker: step.marker ?? (
                         <StepMarker
                             number={index + 1}
                             size={size}
                             status={status}
+                            icon={step.icon}
+                            completedColor={completedColor}
                         />
                     ),
                     title: isClickable ? (
                         <StyledStepButton
+                            {...slot('stepButton')}
                             type="button"
                             onClick={() => onStepClick(index)}
                         >
@@ -82,6 +100,6 @@ const Stepper = forwardRef<HTMLDivElement, StepperProps>((props, ref) => {
     );
 });
 
-Stepper.displayName = 'Stepper';
+Stepper.displayName = 'NSStepper';
 
-export default Stepper;
+export default configureStepper(Stepper);

@@ -172,17 +172,17 @@ describe('Avatar', () => {
 });
 
 describe('AvatarGroup', () => {
-    const names = ['Asha Rao', 'Bilal Khan', 'Chen Li', 'Dev Shah'];
+    const names = ['Ana Ruiz', 'Ben Kaur', 'Chen Li', 'Dan Shaw'];
     const renderAvatars = () =>
         names.map((name) => <Avatar key={name} name={name} />);
 
     it('shows every avatar without max', () => {
         render(
-            <AvatarGroup ariaLabel="Mentors">{renderAvatars()}</AvatarGroup>
+            <AvatarGroup ariaLabel="Reviewers">{renderAvatars()}</AvatarGroup>
         );
 
         expect(
-            screen.getByRole('group', { name: 'Mentors' })
+            screen.getByRole('group', { name: 'Reviewers' })
         ).toBeInTheDocument();
         expect(screen.getAllByRole('img')).toHaveLength(4);
         expect(screen.queryByText(/^\+/)).not.toBeInTheDocument();
@@ -191,8 +191,8 @@ describe('AvatarGroup', () => {
     it('limits the avatars to max and counts the rest', () => {
         render(<AvatarGroup max={2}>{renderAvatars()}</AvatarGroup>);
 
-        expect(screen.getByRole('img', { name: 'Asha Rao' })).toBeVisible();
-        expect(screen.getByRole('img', { name: 'Bilal Khan' })).toBeVisible();
+        expect(screen.getByRole('img', { name: 'Ana Ruiz' })).toBeVisible();
+        expect(screen.getByRole('img', { name: 'Ben Kaur' })).toBeVisible();
         expect(
             screen.queryByRole('img', { name: 'Chen Li' })
         ).not.toBeInTheDocument();
@@ -233,7 +233,7 @@ describe('AvatarGroup', () => {
             <AvatarGroup max={1}>
                 {null}
                 {false}
-                <Avatar name="Asha Rao" />
+                <Avatar name="Ana Ruiz" />
             </AvatarGroup>
         );
         expect(screen.getAllByRole('img')).toHaveLength(1);

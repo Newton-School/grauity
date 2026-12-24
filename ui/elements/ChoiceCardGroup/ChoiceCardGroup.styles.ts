@@ -1,11 +1,24 @@
 import { css, styled } from 'styled-components';
 
-import { media } from '../../foundations';
+import {
+    COMPONENT_COLORS,
+    focusRing,
+    IconAlign,
+    iconLayout,
+    liftOnHover,
+    media,
+    pointerLight,
+    raisedSurface,
+    settle,
+    SURFACES,
+    whenNarrow,
+} from '../../foundations';
+import { ChoiceCardLayout, ChoiceCardStatus } from './types';
 
 export const StyledChoiceCardGroup = styled.div`
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-8px, 8px);
+    gap: var(--spacing-10px, 10px);
     font-family: var(--font-family, 'Mona Sans');
 `;
 
@@ -17,16 +30,16 @@ export const StyledChoiceCardGrid = styled.div<{ $columns: number }>`
     );
     gap: var(--spacing-12px, 12px);
 
-    ${media.upTo('tablet')} {
-        grid-template-columns: repeat(
-            ${({ $columns }) => Math.min($columns, 2)},
-            minmax(0, 1fr)
-        );
-    }
+    ${({ $columns }) =>
+        whenNarrow(
+            'tablet',
+            `grid-template-columns: repeat(${Math.min(
+                $columns,
+                2
+            )}, minmax(0, 1fr));`
+        )}
 
-    ${media.upTo('mobile')} {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    ${whenNarrow('mobile', 'grid-template-columns: minmax(0, 1fr);')}
 `;
 
 export const StyledChoiceCardInput = styled.input`
@@ -44,7 +57,7 @@ export const StyledChoiceCardInput = styled.input`
     outline: none;
 
     &:focus-visible {
-        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+        ${focusRing}
     }
 `;
 
@@ -58,42 +71,88 @@ export const StyledChoiceCardMark = styled.span<{
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    width: 16px;
-    height: 16px;
-    margin-top: 3px;
-    border: 1.4px solid var(--border-moderate-primary-default, #c9cfd9);
-    border-radius: ${({ $isMultiple }) => ($isMultiple ? '4px' : '50%')};
-    background: var(--bg-subtle-primary-default, #ffffff);
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--border-moderate-primary-default, #c9cfd9);
+    border-radius: ${({ $isMultiple }) =>
+        $isMultiple ? 'var(--corner-radius-4px, 4px)' : '50%'};
+    background: ${SURFACES.raised};
     color: var(--text-emphasis-white-default, #ffffff);
 
     ${({ $isDisabled }) => $isDisabled && 'opacity: 0.5;'}
 
-    ${({ $isMultiple, $isSelected }) =>
+    ${({ $isSelected }) =>
         $isSelected &&
         css`
-            border-color: var(--border-emphasis-brand-default, #0673f9);
+            border-color: transparent;
+            background: var(--bg-emphasis-brand-default, #0673f9);
 
-            ${$isMultiple
-        ? css`
-                      background: var(--bg-emphasis-brand-default, #0673f9);
-                  `
-        : css`
-                      &::after {
-                          content: '';
-                          width: 10px;
-                          height: 10px;
-                          border-radius: 50%;
-                          background: var(--bg-emphasis-brand-default, #0673f9);
-                      }
-                  `}
+            & > * {
+                animation: ${settle} var(--motion-mark-enter, 300ms ease-out);
+
+                ${media.reducedMotion} {
+                    animation: none;
+                }
+            }
         `}
 `;
 
+export const StyledChoiceCardDot = styled.span`
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+`;
+
+export const StyledChoiceCardKey = styled.span<{
+    $isSelected: boolean;
+    $isMultiple: boolean;
+}>`
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: ${({ $isMultiple }) =>
+        $isMultiple ? 'var(--corner-radius-8px, 8px)' : '50%'};
+    background: ${SURFACES.raised};
+    box-shadow: inset 0 0 0 1px ${SURFACES.line};
+    color: inherit;
+    font-size: var(--font-size-14px, 14px);
+    font-weight: var(--font-weight-550, 550);
+    line-height: 1;
+    transition: background-color var(--motion-control-press, 150ms ease-out);
+
+    ${({ $isSelected }) =>
+        $isSelected &&
+        css`
+            background: var(--bg-emphasis-brand-default, #0673f9);
+            box-shadow: none;
+            color: var(--text-emphasis-white-default, #ffffff);
+        `}
+`;
+
+export const StyledChoiceCardStatus = styled.span<{
+    $status: ChoiceCardStatus;
+}>`
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-4px, 4px);
+    color: ${({ $status }) => COMPONENT_COLORS[$status].strongText};
+    font-size: var(--font-size-12px, 12px);
+    font-weight: var(--font-weight-550, 550);
+    line-height: 20px;
+`;
+
 export const StyledChoiceCardContent = styled.span`
+    position: relative;
+    z-index: 2;
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--spacing-4px, 4px);
+    gap: var(--spacing-2px, 2px);
     min-width: 0;
     overflow-wrap: anywhere;
 `;
@@ -105,44 +164,70 @@ export const StyledChoiceCardHeader = styled.span`
     gap: var(--spacing-4px, 4px) var(--spacing-8px, 8px);
 `;
 
+export const StyledChoiceCardExtra = styled.span`
+    margin-top: var(--spacing-8px, 8px);
+`;
+
 export const StyledChoiceCard = styled.label<{
     $isSelected: boolean;
     $isDisabled: boolean;
+    $isReadOnly: boolean;
+    $iconAlign: IconAlign;
+    $layout: ChoiceCardLayout;
+    $status?: ChoiceCardStatus;
 }>`
+    ${raisedSurface}
     position: relative;
-    display: flex;
-    align-items: flex-start;
+    isolation: isolate;
+    ${({ $layout, $iconAlign }) =>
+        iconLayout($layout === 'vertical' ? 'top' : 'left', $iconAlign)}
     gap: var(--spacing-12px, 12px);
     box-sizing: border-box;
     margin: 0;
     padding: var(--spacing-16px, 16px);
-    border: 1px solid var(--border-subtle-primary-default, #e1e5ea);
-    border-radius: var(--corner-radius-8px, 8px);
-    background: var(--bg-subtle-primary-default, #ffffff);
+    border-radius: var(--corner-radius-12px, 12px);
     color: var(--text-emphasis-primary-default, #16191d);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background var(--motion-control-hover, 100ms ease);
 
-    ${({ $isSelected, $isDisabled }) => {
-        if ($isSelected) {
-            return css`
-                background: var(--bg-subtle-brand-default, #e5f1ff);
-            `;
-        }
-        return (
-            !$isDisabled &&
-            css`
-                &:hover {
-                    background: var(--bg-subtle-primary-hover, #f6f7f9);
-                }
-            `
-        );
-    }}
+    ${({ $layout }) =>
+        $layout === 'vertical' &&
+        css`
+            ${StyledChoiceCardMark} {
+                position: absolute;
+                top: var(--spacing-16px, 16px);
+                right: var(--spacing-16px, 16px);
+            }
+        `}
+
+    ${({ $isDisabled, $isReadOnly }) =>
+        !$isDisabled &&
+        !$isReadOnly &&
+        css`
+            ${liftOnHover}
+            ${pointerLight}
+        `}
+
+    ${({ $isSelected }) =>
+        $isSelected &&
+        css`
+            background: ${COMPONENT_COLORS.brand.subtle};
+            background: ${COMPONENT_COLORS.brand.wash};
+        `}
+
+    ${({ $status }) =>
+        $status &&
+        css`
+            background: ${COMPONENT_COLORS[$status].subtle};
+            background: ${COMPONENT_COLORS[$status].wash};
+        `}
+
+    ${({ $isReadOnly }) => $isReadOnly && 'cursor: default;'}
 
     ${({ $isDisabled }) =>
         $isDisabled &&
         css`
+            box-shadow: none;
             color: var(--text-emphasis-primary-disabled, #8c95a6);
             cursor: not-allowed;
         `}

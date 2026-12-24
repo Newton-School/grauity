@@ -157,6 +157,45 @@ describe('ChatThread', () => {
         expect(getJumpButton()).not.toBeInTheDocument();
     });
 
+    it('scrolls when the user message comes with an empty answer', () => {
+        const { log, rerender } = renderThread();
+        scrollTo(log, 100);
+        rerender(
+            <ChatThread>
+                <ChatMessage sender="user">What is recursion?</ChatMessage>
+                <ChatMessage sender="assistant">Recursion is</ChatMessage>
+                <ChatMessage sender="user">Show an example</ChatMessage>
+                <ChatMessage sender="assistant" isStreaming />
+            </ChatThread>
+        );
+        expect(log.scrollTop).toBe(1000);
+        expect(getJumpButton()).not.toBeInTheDocument();
+    });
+
+    it('does not move when the first user message loads above', () => {
+        const welcome = (
+            <ChatMessage key="welcome" sender="assistant">
+                Welcome back
+            </ChatMessage>
+        );
+        const { rerender } = render(<ChatThread>{[welcome]}</ChatThread>);
+        const log = screen.getByRole('log');
+        setMetrics(log, { scrollHeight: 1000, clientHeight: 400 });
+        scrollTo(log, 600);
+        scrollTo(log, 100);
+        rerender(
+            <ChatThread>
+                {[
+                    <ChatMessage key="old" sender="user">
+                        Older question
+                    </ChatMessage>,
+                    welcome,
+                ]}
+            </ChatThread>
+        );
+        expect(log.scrollTop).toBe(100);
+    });
+
     it('does not move or announce when older messages load above', () => {
         const latest = [
             <ChatMessage key="question" sender="user">

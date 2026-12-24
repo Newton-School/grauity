@@ -6,11 +6,12 @@ import { renderToString } from 'react-dom/server';
 
 import ThemeScope from '../ThemeScope';
 import Coachmark, { CoachmarkProps, CoachmarkStep } from '.';
+import { travelToTarget } from './utils';
 
 const steps: CoachmarkStep[] = [
-    { target: '#editor', title: 'Editor', content: 'Write your code here.' },
-    { target: '#run', title: 'Run', content: 'Run the sample tests.' },
-    { target: '#submit', title: 'Submit', content: 'Send your solution.' },
+    { target: '#editor', title: 'Editor', content: 'Write the text here.' },
+    { target: '#run', title: 'Run', content: 'See a preview.' },
+    { target: '#submit', title: 'Submit', content: 'Send the page.' },
 ];
 
 const scrollIntoView = jest.fn();
@@ -77,7 +78,7 @@ describe('Coachmark', () => {
         await setup();
         const dialog = getDialog('Editor');
         expect(dialog).toHaveAttribute('aria-modal', 'true');
-        expect(dialog).toHaveAccessibleDescription('Write your code here.');
+        expect(dialog).toHaveAccessibleDescription('Write the text here.');
         expect(screen.getByText('1 of 3')).toBeInTheDocument();
         expect(
             screen.queryByRole('button', { name: 'Back' })
@@ -100,9 +101,9 @@ describe('Coachmark', () => {
         expect(scrollIntoView).toHaveBeenCalledTimes(2);
         expect(scrollIntoView.mock.instances[1]).toHaveAttribute('id', 'run');
         expect(screen.getByTestId('testid-coachmark-highlight')).toHaveStyle({
-            width: '8px',
-            height: '8px',
-            top: '-4px',
+            width: '12px',
+            height: '12px',
+            top: '-6px',
         });
     });
 
@@ -142,7 +143,7 @@ describe('Coachmark', () => {
     });
 
     it('focuses the next button and keeps focus inside', async () => {
-        await setup({ defaultStepIndex: 1 });
+        await setup({ defaultActiveStep: 1 });
         const next = screen.getByRole('button', { name: 'Next' });
         const skip = screen.getByRole('button', { name: 'Skip' });
         expect(next).toHaveFocus();
@@ -246,7 +247,7 @@ describe('Coachmark', () => {
 
     it('follows a controlled step', async () => {
         const { onStepChange, onClose, rerender } = await setup({
-            stepIndex: 0,
+            activeStep: 0,
         });
         await click('Next');
         expect(onStepChange).toHaveBeenCalledWith(1);
@@ -257,7 +258,7 @@ describe('Coachmark', () => {
                     steps={steps}
                     isOpen
                     onClose={onClose}
-                    stepIndex={1}
+                    activeStep={1}
                 />
             </Page>
         );
@@ -333,5 +334,29 @@ describe('Coachmark', () => {
                 <Coachmark steps={steps} isOpen onClose={jest.fn()} />
             )
         ).toBe('');
+    });
+});
+
+describe('travelToTarget', () => {
+    it('moves from the last target only when there is one', () => {
+        const animate = jest.fn();
+        const highlight = Object.assign(document.createElement('div'), {
+            animate,
+        });
+        const target = document.createElement('div');
+        target.getBoundingClientRect = () =>
+            ({ top: 20, left: 30, width: 100, height: 40 } as DOMRect);
+        travelToTarget(target, highlight, 4);
+        expect(animate).not.toHaveBeenCalled();
+        expect(highlight).toHaveStyle({ top: '16px', width: '108px' });
+        target.getBoundingClientRect = () =>
+            ({ top: 90, left: 0, width: 50, height: 40 } as DOMRect);
+        travelToTarget(target, highlight, 4);
+        const [[from, to]] = animate.mock.calls[0];
+        expect(from.top).toBe('16px');
+        expect(to.top).toBe('86px');
+        highlight.style.setProperty('--motion-distance-4px', '0px');
+        travelToTarget(target, highlight, 4);
+        expect(animate).toHaveBeenCalledTimes(1);
     });
 });

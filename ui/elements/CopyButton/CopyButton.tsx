@@ -1,20 +1,26 @@
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef } from 'react';
 
 import { useCopyToClipboard } from '../../../hooks';
-import { grauityIconName } from '../../core';
+import { withDefaultProps } from '../../config';
 import Button, { IconButton } from '../Button';
+import IconSwap from '../IconSwap';
 import VisuallyHidden from '../VisuallyHidden';
+import { CopyState, StyledCopyIcon } from './CopyButton.styles';
 import { CopyButtonProps } from './types';
 
 const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     (props, ref) => {
         const {
             text,
-            label = 'Copy',
-            copiedLabel = 'Copied',
-            failedLabel = 'Could not copy',
+            buttonText = 'Copy',
+            copiedText = 'Copied',
+            failedText = 'Could not copy',
+            copyIcon = 'copy',
+            copiedIcon = 'check',
+            failedIcon = 'exclamation-circle',
+            resetAfter,
             isIconOnly = false,
-            isDisabled = false,
+            disabled = false,
             variant = 'tertiary',
             color = 'neutral',
             size = 'small',
@@ -23,34 +29,41 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
             ...rest
         } = props;
 
-        const { isCopied, copy } = useCopyToClipboard();
-        const [hasFailed, setHasFailed] = useState(false);
+        const { isCopied, hasFailed, copy } = useCopyToClipboard(resetAfter);
 
         const handleClick = async () => {
-            setHasFailed(false);
             const isSuccessful = await copy(text);
-            setHasFailed(!isSuccessful);
             onCopy?.(isSuccessful);
         };
 
-        let icon: grauityIconName = 'copy';
-        let message = '';
+        let state: CopyState = 'idle';
         if (hasFailed) {
-            icon = 'exclamation-circle';
-            message = failedLabel;
+            state = 'failed';
         } else if (isCopied) {
-            icon = 'check';
-            message = copiedLabel;
+            state = 'copied';
         }
+
+        const { icon, message } = {
+            idle: { icon: copyIcon, message: '' },
+            copied: { icon: copiedIcon, message: copiedText },
+            failed: { icon: failedIcon, message: failedText },
+        }[state];
 
         const buttonProps = {
             ...rest,
             ref,
-            icon,
+            icon: icon && (
+                <StyledCopyIcon
+                    $state={state}
+                    $isTinted={variant !== 'primary'}
+                >
+                    <IconSwap icon={icon} size="16" isDrawn />
+                </StyledCopyIcon>
+            ),
             variant,
             color,
             size,
-            disabled: isDisabled,
+            disabled,
             onClick: handleClick,
         };
 
@@ -59,12 +72,12 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
                 {isIconOnly ? (
                     <IconButton
                         {...buttonProps}
-                        ariaLabel={ariaLabel ?? label}
-                        tooltip={message || label}
+                        ariaLabel={ariaLabel ?? buttonText}
+                        tooltip={message || buttonText}
                     />
                 ) : (
                     <Button {...buttonProps} ariaLabel={ariaLabel}>
-                        {message || label}
+                        {message || buttonText}
                     </Button>
                 )}
                 <VisuallyHidden role="status">{message}</VisuallyHidden>
@@ -73,6 +86,6 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     }
 );
 
-CopyButton.displayName = 'CopyButton';
+CopyButton.displayName = 'NSCopyButton';
 
-export default CopyButton;
+export default withDefaultProps('CopyButton', CopyButton);

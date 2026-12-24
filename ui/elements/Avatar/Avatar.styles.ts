@@ -1,5 +1,12 @@
 import { css, styled } from 'styled-components';
 
+import {
+    COMPONENT_COLORS,
+    ComponentColor,
+    ELEVATIONS,
+    media,
+    SURFACES,
+} from '../../foundations';
 import { AVATAR_SIZE_MAPPING } from './constants';
 import { StyledAvatarProps, StyledAvatarStatusProps } from './types';
 
@@ -35,7 +42,7 @@ export const StyledAvatar = styled.span<StyledAvatarProps>`
     display: inline-flex;
     flex-shrink: 0;
     vertical-align: middle;
-    border-radius: 50%;
+    border-radius: ${({ $shape }) => ($shape === 'square' ? '24%' : '50%')};
 
     ${({ $size }) => css`
         width: ${AVATAR_SIZE_MAPPING[$size].diameter};
@@ -44,7 +51,8 @@ export const StyledAvatar = styled.span<StyledAvatarProps>`
     `}
 `;
 
-export const StyledAvatarContent = styled.span`
+export const StyledAvatarContent = styled.span<{ $color?: ComponentColor }>`
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -52,12 +60,25 @@ export const StyledAvatarContent = styled.span`
     height: 100%;
     overflow: hidden;
     border-radius: inherit;
-    background: var(--bg-subtle-tertiary-default, #edeff3);
-    color: var(--text-emphasis-secondary-default, #5b6271);
+    background: linear-gradient(
+            160deg,
+            color-mix(in srgb, ${SURFACES.control} 48%, transparent),
+            transparent 56%
+        ),
+        ${({ $color = 'neutral' }) => COMPONENT_COLORS[$color].subtle};
+    color: ${({ $color = 'neutral' }) => COMPONENT_COLORS[$color].text};
     font-family: var(--font-family, 'Mona Sans');
-    font-weight: var(--font-weight-600, 600);
+    font-weight: var(--font-weight-550, 550);
     line-height: 1;
     user-select: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px ${SURFACES.line};
+    }
 `;
 
 export const StyledAvatarImage = styled.img`
@@ -71,10 +92,12 @@ export const StyledAvatarStatus = styled.span<StyledAvatarStatusProps>`
     right: 0;
     bottom: 0;
     box-sizing: border-box;
-    width: 28%;
+    width: 26%;
     min-width: 8px;
-    height: 28%;
+    max-width: 16px;
+    height: 26%;
     min-height: 8px;
+    max-height: 16px;
     border: 2px solid;
     border-radius: 50%;
     box-shadow: 0 0 0 2px var(--bg-subtle-primary-default, #ffffff);
@@ -82,16 +105,52 @@ export const StyledAvatarStatus = styled.span<StyledAvatarStatusProps>`
     ${({ $status }) => AVATAR_STATUS_STYLES_MAPPING[$status]}
 `;
 
-export const StyledAvatarGroup = styled.div`
+export const StyledAvatarGroup = styled.div<StyledAvatarProps>`
     display: inline-flex;
     align-items: center;
     isolation: isolate;
 
     & > * {
+        background: var(--bg-subtle-primary-default, #ffffff);
         box-shadow: 0 0 0 2px var(--bg-subtle-primary-default, #ffffff);
+        transition: transform var(--motion-release, 400ms ease-out);
     }
 
     & > * + * {
-        margin-left: calc(-1 * var(--spacing-8px, 8px));
+        margin-left: calc(
+            ${({ $size }) => AVATAR_SIZE_MAPPING[$size].diameter} * -0.18
+        );
+    }
+
+    ${media.hover} {
+        & > *:hover {
+            z-index: 2;
+            transform: translateY(calc(-1 * var(--motion-distance-4px, 4px)))
+                scale(1.14);
+            box-shadow: 0 0 0 2px var(--bg-subtle-primary-default, #ffffff),
+                ${ELEVATIONS.lift};
+        }
+
+        & > *:has(+ *:hover) {
+            transform: translate(
+                    calc(-0.75 * var(--motion-distance-4px, 4px)),
+                    calc(-0.25 * var(--motion-distance-4px, 4px))
+                )
+                scale(1.04);
+        }
+
+        & > *:hover + * {
+            transform: translate(
+                    calc(0.75 * var(--motion-distance-4px, 4px)),
+                    calc(-0.25 * var(--motion-distance-4px, 4px))
+                )
+                scale(1.04);
+        }
+    }
+
+    ${media.reducedMotion} {
+        & > *:nth-child(n) {
+            transform: none;
+        }
     }
 `;

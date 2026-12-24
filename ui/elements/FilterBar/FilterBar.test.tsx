@@ -8,9 +8,9 @@ import FilterBar from '.';
 import { FilterBarProps } from './types';
 
 const activeFilters = [
-    { id: 'course', label: 'Web' },
+    { id: 'project', label: 'Web' },
     { id: 'status', label: 'Active' },
-    { id: 'mentor', label: 'Asha' },
+    { id: 'owner', label: 'Ada' },
 ];
 const getRemove = (name: string) =>
     screen.getByRole('button', { name: `Remove ${name}` });
@@ -63,11 +63,11 @@ describe('FilterBar', () => {
     it('renders search and filters without active filters', () => {
         render(
             <FilterBar search={<input aria-label="Search" />}>
-                <select aria-label="Course" />
+                <select aria-label="Project" />
             </FilterBar>
         );
         expect(getRoot()).toContainElement(screen.getByLabelText('Search'));
-        expect(getRoot()).toContainElement(screen.getByLabelText('Course'));
+        expect(getRoot()).toContainElement(screen.getByLabelText('Project'));
         expect(screen.queryByRole('list')).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
@@ -125,8 +125,8 @@ describe('FilterBar', () => {
     it('moves focus to the next chip, then the last, then the bar', () => {
         render(<StatefulFilterBar />);
         fireEvent.click(getRemove('Active'));
-        expect(getRemove('Asha')).toHaveFocus();
-        fireEvent.click(getRemove('Asha'));
+        expect(getRemove('Ada')).toHaveFocus();
+        fireEvent.click(getRemove('Ada'));
         expect(getRemove('Web')).toHaveFocus();
         fireEvent.click(getRemove('Web'));
         expect(getRoot()).toHaveFocus();
@@ -160,19 +160,21 @@ describe('FilterBar', () => {
         it('puts the filters in a bottom sheet', () => {
             render(
                 <StatefulFilterBar search={<input aria-label="Search" />}>
-                    <select aria-label="Course" />
+                    <select aria-label="Project" />
                 </StatefulFilterBar>
             );
             const button = screen.getByRole('button', { name: 'Filters (3)' });
             expect(button).toHaveAttribute('aria-haspopup', 'dialog');
             expect(button).toHaveAttribute('aria-expanded', 'false');
             expect(screen.getByLabelText('Search')).toBeInTheDocument();
-            expect(screen.queryByLabelText('Course')).toBeNull();
+            expect(screen.queryByLabelText('Project')).toBeNull();
 
             openSheet();
             const dialog = screen.getByRole('dialog', { name: 'Filters' });
             expect(button).toHaveAttribute('aria-expanded', 'true');
-            expect(within(dialog).getByLabelText('Course')).toBeInTheDocument();
+            expect(
+                within(dialog).getByLabelText('Project')
+            ).toBeInTheDocument();
 
             fireEvent.click(
                 within(dialog).getByRole('button', { name: 'Show results' })
@@ -183,7 +185,7 @@ describe('FilterBar', () => {
         it('clears all in the sheet and keeps the sheet open', () => {
             render(
                 <StatefulFilterBar>
-                    <select aria-label="Course" />
+                    <select aria-label="Project" />
                 </StatefulFilterBar>
             );
             openSheet();
@@ -198,7 +200,7 @@ describe('FilterBar', () => {
         it('closes the sheet with Escape', () => {
             render(
                 <StatefulFilterBar>
-                    <select aria-label="Course" />
+                    <select aria-label="Project" />
                 </StatefulFilterBar>
             );
             openSheet();
@@ -214,13 +216,13 @@ describe('FilterBar', () => {
         it('closes the sheet when the screen gets wide', () => {
             render(
                 <StatefulFilterBar>
-                    <select aria-label="Course" />
+                    <select aria-label="Project" />
                 </StatefulFilterBar>
             );
             openSheet();
             act(() => setViewport(false));
             expect(screen.queryByRole('dialog')).toBeNull();
-            expect(screen.getByLabelText('Course')).toBeInTheDocument();
+            expect(screen.getByLabelText('Project')).toBeInTheDocument();
             act(() => setViewport(true));
             expect(screen.queryByRole('dialog')).toBeNull();
         });
@@ -231,7 +233,7 @@ describe('FilterBar', () => {
         render(
             <FilterBar
                 ref={ref}
-                label="Student filters"
+                label="Report filters"
                 className="custom"
                 style={{ marginTop: 4 }}
                 data-testid="bar"
@@ -240,7 +242,7 @@ describe('FilterBar', () => {
         expect(ref.current).toBe(screen.getByTestId('bar'));
         expect(ref.current).toHaveClass('custom');
         expect(ref.current).toHaveStyle({ marginTop: '4px' });
-        expect(ref.current).toHaveAccessibleName('Student filters');
+        expect(ref.current).toHaveAccessibleName('Report filters');
     });
 
     it('removes its media listener on unmount', () => {
@@ -253,10 +255,10 @@ describe('FilterBar', () => {
     it('renders on the server', () => {
         const html = renderToString(
             <FilterBar activeFilters={activeFilters}>
-                <span>Course</span>
+                <span>Project</span>
             </FilterBar>
         );
         expect(html).toContain('3 filters applied');
-        expect(html).toContain('Course');
+        expect(html).toContain('Project');
     });
 });

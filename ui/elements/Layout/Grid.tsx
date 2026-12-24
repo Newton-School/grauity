@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { withDefaultProps } from '../../config';
 import { StyledGrid } from './Layout.styles';
 import { GridProps } from './types';
 
@@ -16,6 +17,7 @@ const Grid = forwardRef<HTMLElement, GridProps>(
         ref: React.Ref<any>
     ) => (
         <StyledGrid
+            data-slot="grid"
             ref={ref}
             $gap={gap}
             $align={align}
@@ -27,6 +29,6 @@ const Grid = forwardRef<HTMLElement, GridProps>(
     )
 );
 
-Grid.displayName = 'Grid';
+Grid.displayName = 'NSGrid';
 
-export default Grid;
+export default withDefaultProps('Grid', Grid);

@@ -4,32 +4,42 @@ import { useMediaQuery, useMergedRefs } from '../../../hooks';
 import { BREAKPOINTS } from '../../foundations';
 import BottomSheet from '../BottomSheet';
 import Button from '../Button';
-import Chip from '../Chip';
 import VisuallyHidden from '../VisuallyHidden';
+import { configureFilterBar, useFilterBarSlot } from './config';
+import { FILTER_BAR_LABELS } from './constants';
 import {
     StyledFilterBar,
+    StyledFilterBarActions,
     StyledFilterBarActive,
     StyledFilterBarChips,
+    StyledFilterBarClear,
     StyledFilterBarControls,
+    StyledFilterBarFilters,
     StyledFilterBarSearch,
     StyledFilterSheet,
     StyledFilterSheetActions,
 } from './FilterBar.styles';
-import { FilterBarProps } from './types';
-
-const getCountText = (count: number) =>
-    `${count} ${count === 1 ? 'filter' : 'filters'} applied`;
+import FilterChip from './FilterChip';
+import { ActiveFilter, FilterBarProps } from './types';
 
 const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
     const {
         search,
         children,
+        actions,
         activeFilters = [],
         onRemoveFilter,
         onClearAll,
+        renderActiveFilter,
         label = 'Filters',
+        icon = 'filter',
+        removeIcon = 'close',
+        labels,
         ...rest
     } = props;
+    const slot = useFilterBarSlot();
+
+    const texts = { ...FILTER_BAR_LABELS, ...labels };
     const count = activeFilters.length;
     const rootRef = useRef<HTMLDivElement>(null);
     const mergedRef = useMergedRefs(rootRef, ref);
@@ -56,23 +66,49 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
         }
     }, [isMobile]);
 
+    const renderFilter = (filter: ActiveFilter, index: number) => {
+        const handleRemove = onRemoveFilter
+            ? () => {
+                nextFocusIndex.current = index;
+                onRemoveFilter(filter.id);
+            }
+            : undefined;
+
+        return renderActiveFilter ? (
+            renderActiveFilter(filter, handleRemove)
+        ) : (
+            <FilterChip
+                filter={filter}
+                removeLabel={texts.remove(filter)}
+                removeIcon={removeIcon}
+                onRemove={handleRemove}
+            />
+        );
+    };
+
     return (
         <StyledFilterBar
+            {...slot('root')}
             role="group"
             aria-label={label}
             tabIndex={-1}
             {...rest}
             ref={mergedRef}
         >
-            <StyledFilterBarControls>
+            <StyledFilterBarControls {...slot('controls')}>
                 {search && (
-                    <StyledFilterBarSearch>{search}</StyledFilterBarSearch>
+                    <StyledFilterBarSearch
+                        {...slot('search')}
+                        $hasActions={Boolean(actions)}
+                    >
+                        {search}
+                    </StyledFilterBarSearch>
                 )}
                 {isMobile && children ? (
                     <Button
                         variant="secondary"
                         color="neutral"
-                        icon="filter"
+                        icon={icon}
                         aria-haspopup="dialog"
                         aria-expanded={isSheetOpen}
                         onClick={() => setIsSheetOpen(true)}
@@ -80,49 +116,48 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
                         {count > 0 ? `${label} (${count})` : label}
                     </Button>
                 ) : (
-                    children
+                    children && (
+                        <StyledFilterBarFilters {...slot('filters')}>
+                            {children}
+                        </StyledFilterBarFilters>
+                    )
+                )}
+                {actions && (
+                    <StyledFilterBarActions {...slot('actions')}>
+                        {actions}
+                    </StyledFilterBarActions>
                 )}
             </StyledFilterBarControls>
             {count > 0 && (
-                <StyledFilterBarActive>
-                    <span aria-hidden="true">{getCountText(count)}</span>
+                <StyledFilterBarActive {...slot('active')}>
                     <StyledFilterBarChips
+                        {...slot('chips')}
                         ref={chipsRef}
                         role="list"
-                        aria-label="Applied filters"
+                        aria-label={texts.activeFilters}
                     >
                         {activeFilters.map((filter, index) => (
                             <li key={filter.id}>
-                                <Chip
-                                    onDismiss={
-                                        onRemoveFilter &&
-                                        (() => {
-                                            nextFocusIndex.current = index;
-                                            onRemoveFilter(filter.id);
-                                        })
-                                    }
-                                >
-                                    {filter.label}
-                                </Chip>
+                                {renderFilter(filter, index)}
                             </li>
                         ))}
                     </StyledFilterBarChips>
                     {onClearAll && (
-                        <Button
-                            size="small"
-                            variant="tertiary"
+                        <StyledFilterBarClear
+                            {...slot('clear')}
+                            type="button"
                             onClick={() => {
                                 nextFocusIndex.current = 0;
                                 onClearAll();
                             }}
                         >
-                            Clear all
-                        </Button>
+                            {texts.clearAll}
+                        </StyledFilterBarClear>
                     )}
                 </StyledFilterBarActive>
             )}
             <VisuallyHidden role="status">
-                {count > 0 ? getCountText(count) : ''}
+                {count > 0 ? texts.count(count) : ''}
             </VisuallyHidden>
             {isMobile && children && (
                 <BottomSheet
@@ -131,9 +166,9 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
                     title={label}
                     showCloseButton
                 >
-                    <StyledFilterSheet>
+                    <StyledFilterSheet {...slot('sheet')}>
                         {children}
-                        <StyledFilterSheetActions>
+                        <StyledFilterSheetActions {...slot('sheetActions')}>
                             {onClearAll && (
                                 <Button
                                     variant="secondary"
@@ -141,14 +176,14 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
                                     fullWidth
                                     onClick={onClearAll}
                                 >
-                                    Clear all
+                                    {texts.clearAll}
                                 </Button>
                             )}
                             <Button
                                 fullWidth
                                 onClick={() => setIsSheetOpen(false)}
                             >
-                                Show results
+                                {texts.showResults}
                             </Button>
                         </StyledFilterSheetActions>
                     </StyledFilterSheet>
@@ -158,6 +193,6 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
     );
 });
 
-FilterBar.displayName = 'FilterBar';
+FilterBar.displayName = 'NSFilterBar';
 
-export default FilterBar;
+export default configureFilterBar(FilterBar);

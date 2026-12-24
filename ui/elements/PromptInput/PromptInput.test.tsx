@@ -22,9 +22,12 @@ const getSend = () => screen.getByRole('button', { name: 'Send message' });
 
 describe('PromptInput', () => {
     it('renders a labelled text area with one row', () => {
-        const { input } = setup({ placeholder: 'Ask Newton', name: 'prompt' });
+        const { input } = setup({
+            placeholder: 'Ask anything',
+            name: 'prompt',
+        });
         expect(input).toHaveAttribute('aria-label', 'Message');
-        expect(input).toHaveAttribute('placeholder', 'Ask Newton');
+        expect(input).toHaveAttribute('placeholder', 'Ask anything');
         expect(input).toHaveAttribute('name', 'prompt');
         expect(input).toHaveAttribute('rows', '1');
         expect(input).not.toHaveAttribute('aria-describedby');
@@ -167,7 +170,7 @@ describe('PromptInput', () => {
     });
 
     it('keeps the text editable but blocks send while it loads', () => {
-        const { input, onSend } = setup({ isLoading: true });
+        const { input, onSend } = setup({ loading: true });
         expect(input).toBeEnabled();
         type(input, 'Draft');
         expect(getSend()).toBeDisabled();
@@ -215,6 +218,53 @@ describe('PromptInput', () => {
         ).toBeInTheDocument();
     });
 
+    it('describes the text area with the help message and the counter', () => {
+        const helpMessage = 'Do not share secrets.';
+        const { input, onSend, rerender } = setup({ helpMessage });
+        expect(input).toHaveAccessibleDescription(helpMessage);
+        rerender(
+            <PromptInput
+                onSend={onSend}
+                helpMessage={helpMessage}
+                maxLength={5}
+            />
+        );
+        expect(input).toHaveAccessibleDescription(`0/5 ${helpMessage}`);
+    });
+
+    it('keeps the text and the focus when a help message comes and goes', () => {
+        const { input, onSend, rerender } = setup({ defaultValue: 'Draft' });
+        input.focus();
+        rerender(
+            <PromptInput onSend={onSend} helpMessage="Check the answer." />
+        );
+        expect(screen.getByRole('textbox')).toBe(input);
+        expect(input).toHaveFocus();
+        expect(input).toHaveValue('Draft');
+        rerender(<PromptInput onSend={onSend} />);
+        expect(screen.getByRole('textbox')).toBe(input);
+        expect(input).toHaveFocus();
+    });
+
+    it('puts root props on one root and box props on the surface', () => {
+        const { container } = setup({
+            helpMessage: 'Check the answer.',
+            className: 'own',
+            classNames: { root: 'root', box: 'surface' },
+            styles: { root: { marginTop: 4 }, box: { minHeight: 90 } },
+        });
+        const root = container.firstElementChild;
+        expect(container.children).toHaveLength(1);
+        expect(root).toHaveClass('own', 'root');
+        expect(root).toHaveStyle({ marginTop: '4px' });
+        expect(root).toHaveAttribute('data-slot', 'prompt-input');
+        const box = root.querySelector('[data-slot="prompt-input-box"]');
+        expect(box).toHaveClass('surface');
+        expect(box).toHaveStyle({ minHeight: '90px' });
+        expect(box).toContainElement(screen.getByRole('textbox'));
+        expect(box).not.toHaveTextContent('Check the answer.');
+    });
+
     it('forwards the ref to the text area and DOM props to the root', () => {
         const ref = React.createRef<HTMLTextAreaElement>();
         const { container } = render(
@@ -234,5 +284,16 @@ describe('PromptInput', () => {
         expect(
             renderToString(<PromptInput onSend={jest.fn()} defaultValue="Hi" />)
         ).toContain('Send message');
+    });
+    it('shows the light only while the answer streams', () => {
+        const count = (props: Partial<PromptInputProps>) => {
+            const { container, unmount } = setup(props);
+            const { length } = container.querySelectorAll('*');
+            unmount();
+            return length;
+        };
+        expect(count({ isStreaming: true })).toBeGreaterThan(
+            count({ isStreaming: true, showStreamingLight: false })
+        );
     });
 });

@@ -1,9 +1,17 @@
 import React, { forwardRef, useEffect, useId, useRef } from 'react';
 
-import { useControllableState, useMergedRefs } from '../../../hooks';
+import { useControllableState, useHotkey, useMergedRefs } from '../../../hooks';
+import { isComposing } from '../../helpers';
 import { IconButton } from '../Button';
-import { Icon } from '../Icon';
-import { StyledSearchField, StyledSearchIcon } from './SearchField.styles';
+import { IconSlot } from '../Icon';
+import Kbd from '../Kbd';
+import Spinner from '../Spinner';
+import { configureSearchField, useSearchFieldSlot } from './config';
+import {
+    StyledSearchField,
+    StyledSearchIcon,
+    StyledSearchShortcut,
+} from './SearchField.styles';
 import { SearchFieldProps } from './types';
 
 const CLEAR_BUTTON_STYLE = { width: 24, height: 24 };
@@ -20,6 +28,12 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             onChange,
             onSearch,
             debounceDuration = 300,
+            icon = 'search',
+            clearIcon = 'close',
+            clearLabel = 'Clear search',
+            loading = false,
+            loadingLabel = 'Searching',
+            shortcut,
             placeholder = 'Search',
             autoComplete = 'off',
             isDisabled = false,
@@ -27,6 +41,8 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             onKeyDown,
             ...rest
         } = props;
+        const slot = useSearchFieldSlot();
+
         const fallbackId = useId();
         const inputRef = useRef<HTMLInputElement>(null);
         const mergedRef = useMergedRefs(inputRef, ref);
@@ -38,6 +54,13 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             defaultValue,
             onChange
         );
+
+        const isEditable = !isDisabled && !isReadOnly;
+
+        useHotkey(isDisabled ? undefined : shortcut, () => {
+            inputRef.current?.focus();
+            inputRef.current?.select();
+        });
 
         useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -63,7 +86,7 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             event: React.KeyboardEvent<HTMLInputElement>
         ) => {
             onKeyDown?.(event);
-            if (event.nativeEvent.isComposing) {
+            if (isComposing(event)) {
                 return;
             }
             if (event.key === 'Enter') {
@@ -76,8 +99,36 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             }
         };
 
+        const renderEnd = () => {
+            if (value) {
+                return (
+                    isEditable && (
+                        <IconButton
+                            icon={clearIcon}
+                            iconSize="16"
+                            size="extra-small"
+                            variant="tertiary"
+                            color="neutral"
+                            ariaLabel={clearLabel}
+                            style={CLEAR_BUTTON_STYLE}
+                            onClick={clear}
+                        />
+                    )
+                );
+            }
+            return (
+                shortcut?.length > 0 &&
+                !isDisabled && (
+                    <StyledSearchShortcut {...slot('shortcut')}>
+                        <Kbd keys={shortcut} size="small" />
+                    </StyledSearchShortcut>
+                )
+            );
+        };
+
         return (
             <StyledSearchField
+                {...slot('root')}
                 aria-label={label ? undefined : ariaLabel}
                 enterKeyHint="search"
                 {...rest}
@@ -98,33 +149,26 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
                 }}
                 onKeyDown={handleKeyDown}
                 adornments={{
-                    start: (
-                        <StyledSearchIcon>
-                            <Icon
-                                name="search"
-                                size="20"
-                                color="currentColor"
-                            />
+                    start: (icon || loading) && (
+                        <StyledSearchIcon {...slot('icon')}>
+                            {loading ? (
+                                <Spinner size="small" label={loadingLabel} />
+                            ) : (
+                                <IconSlot
+                                    icon={icon}
+                                    size="20"
+                                    color="currentColor"
+                                />
+                            )}
                         </StyledSearchIcon>
                     ),
-                    end: value && !isDisabled && !isReadOnly && (
-                        <IconButton
-                            icon="close"
-                            iconSize="16"
-                            size="extra-small"
-                            variant="tertiary"
-                            color="neutral"
-                            ariaLabel="Clear search"
-                            style={CLEAR_BUTTON_STYLE}
-                            onClick={clear}
-                        />
-                    ),
+                    end: renderEnd(),
                 }}
             />
         );
     }
 );
 
-SearchField.displayName = 'SearchField';
+SearchField.displayName = 'NSSearchField';
 
-export default SearchField;
+export default configureSearchField(SearchField);

@@ -2,7 +2,8 @@ import React from 'react';
 
 import Placeholder from '../Placeholder';
 import VisuallyHidden from '../VisuallyHidden';
-import { LOADING_ITEMS_COUNT, TIMELINE_SIZES } from './constants';
+import { useTimelineSlot } from './config';
+import { TIMELINE_SIZES } from './constants';
 import {
     StyledTimelineContent,
     StyledTimelineItem,
@@ -10,27 +11,40 @@ import {
 } from './Timeline.styles';
 import { TimelineSize } from './types';
 
-const TimelineSkeleton = ({ size }: { size: TimelineSize }) => {
+interface TimelineSkeletonProps {
+    size: TimelineSize;
+    label: string;
+    count: number;
+}
+
+const TimelineSkeleton = ({ size, label, count }: TimelineSkeletonProps) => {
+    const slot = useTimelineSlot();
+
     const { circleSize, contentOffset } = TIMELINE_SIZES[size];
 
     return (
         <>
-            {Array.from({ length: LOADING_ITEMS_COUNT }, (_, index) => (
+            {Array.from({ length: count }, (_, index) => (
                 <StyledTimelineItem
+                    {...slot('item')}
                     key={index}
                     aria-hidden={index > 0 || undefined}
                     $isCompleted={false}
+                    $isUpcoming={false}
                 >
-                    <StyledTimelineRail>
+                    <StyledTimelineRail {...slot('rail')}>
                         <Placeholder
                             width={`${circleSize}px`}
                             height={`${circleSize}px`}
                             borderRadius="var(--corner-radius-full, 9999px)"
                         />
                     </StyledTimelineRail>
-                    <StyledTimelineContent $offset={contentOffset}>
+                    <StyledTimelineContent
+                        {...slot('content')}
+                        $offset={contentOffset}
+                    >
                         {index === 0 && (
-                            <VisuallyHidden>Loading</VisuallyHidden>
+                            <VisuallyHidden>{label}</VisuallyHidden>
                         )}
                         <Placeholder
                             width="40%"

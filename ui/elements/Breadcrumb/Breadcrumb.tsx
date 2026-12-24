@@ -1,24 +1,34 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 
-import { Icon } from '../Icon';
+import { IconSlot } from '../Icon';
 import {
     BREADCRUMB_LINK_CLASS,
     StyledBreadcrumbExpand,
     StyledBreadcrumbItem,
     StyledBreadcrumbList,
+    StyledBreadcrumbSeparator,
     StyledBreadcrumbText,
 } from './Breadcrumb.styles';
+import { configureBreadcrumb, useBreadcrumbSlot } from './config';
 import { BreadcrumbItem, BreadcrumbProps } from './types';
 import { getHiddenRange, renderAnchor } from './utils';
+
+const getDefaultExpandLabel = (hiddenCount: number) =>
+    `Show ${hiddenCount} more pages`;
 
 const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>((props, ref) => {
     const {
         items = [],
         maxItems,
         renderLink = renderAnchor,
+        separator = 'chevron-right',
+        expandIcon = 'kebab-horizontal',
+        getExpandLabel = getDefaultExpandLabel,
         ariaLabel = 'Breadcrumb',
         ...rest
     } = props;
+    const slot = useBreadcrumbSlot();
+
     const listRef = useRef<HTMLOListElement>(null);
     const [isExpanded, setIsExpanded] = useState(false);
     const hiddenRange = isExpanded
@@ -36,15 +46,14 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>((props, ref) => {
     const renderContent = (item: BreadcrumbItem, isCurrent: boolean) => {
         const content = (
             <>
-                {item.icon && (
-                    <Icon name={item.icon} size="16" color="currentColor" />
-                )}
+                <IconSlot icon={item.icon} size="16" color="currentColor" />
                 {item.label}
             </>
         );
         if (isCurrent || (!item.href && !item.onClick)) {
             return (
                 <StyledBreadcrumbText
+                    {...slot('text')}
                     $isCurrent={isCurrent}
                     aria-current={isCurrent ? 'page' : undefined}
                 >
@@ -72,8 +81,8 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>((props, ref) => {
     };
 
     return (
-        <nav aria-label={ariaLabel} {...rest} ref={ref}>
-            <StyledBreadcrumbList ref={listRef} role="list">
+        <nav {...slot('root')} aria-label={ariaLabel} {...rest} ref={ref}>
+            <StyledBreadcrumbList {...slot('list')} ref={listRef} role="list">
                 {items.map((item, index) => {
                     const isCurrent = index === items.length - 1;
                     const key = `${index}-${item.href ?? ''}`;
@@ -87,18 +96,20 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>((props, ref) => {
                     }
 
                     return (
-                        <StyledBreadcrumbItem key={key}>
+                        <StyledBreadcrumbItem {...slot('item')} key={key}>
                             {hiddenRange?.start === index ? (
                                 <StyledBreadcrumbExpand
+                                    {...slot('expand', {
+                                        className: BREADCRUMB_LINK_CLASS,
+                                    })}
                                     type="button"
-                                    className={BREADCRUMB_LINK_CLASS}
-                                    aria-label={`Show ${
+                                    aria-label={getExpandLabel(
                                         hiddenRange.end - hiddenRange.start
-                                    } more pages`}
+                                    )}
                                     onClick={() => setIsExpanded(true)}
                                 >
-                                    <Icon
-                                        name="kebab-horizontal"
+                                    <IconSlot
+                                        icon={expandIcon}
                                         size="16"
                                         color="currentColor"
                                     />
@@ -107,11 +118,16 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>((props, ref) => {
                                 renderContent(item, isCurrent)
                             )}
                             {!isCurrent && (
-                                <Icon
-                                    name="chevron-right"
-                                    size="16"
-                                    color="currentColor"
-                                />
+                                <StyledBreadcrumbSeparator
+                                    {...slot('separator')}
+                                    aria-hidden="true"
+                                >
+                                    <IconSlot
+                                        icon={separator}
+                                        size="16"
+                                        color="currentColor"
+                                    />
+                                </StyledBreadcrumbSeparator>
                             )}
                         </StyledBreadcrumbItem>
                     );
@@ -121,6 +137,6 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>((props, ref) => {
     );
 });
 
-Breadcrumb.displayName = 'Breadcrumb';
+Breadcrumb.displayName = 'NSBreadcrumb';
 
-export default Breadcrumb;
+export default configureBreadcrumb(Breadcrumb);

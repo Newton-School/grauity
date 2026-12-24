@@ -149,9 +149,9 @@ describe('SegmentedControl', () => {
     });
 
     it.each([
-        ['small', '32px'],
-        ['medium', '40px'],
-        ['large', '48px'],
+        ['small', 'var(--spacing-32px, 32px)'],
+        ['medium', 'var(--spacing-40px, 40px)'],
+        ['large', 'var(--spacing-48px, 48px)'],
     ] as const)('has size %s', (size, height) => {
         render(<SegmentedControl options={options} size={size} />);
         expect(screen.getByRole('radiogroup')).toHaveStyle({ height });
@@ -162,7 +162,7 @@ describe('SegmentedControl', () => {
         expect(screen.getByRole('radiogroup')).toHaveStyle({
             display: 'inline-grid',
         });
-        rerender(<SegmentedControl options={options} isFullWidth />);
+        rerender(<SegmentedControl options={options} fullWidth />);
         expect(screen.getByRole('radiogroup')).toHaveStyle({ display: 'grid' });
     });
 

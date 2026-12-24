@@ -2,16 +2,22 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { useEscapeKey, useMergedRefs } from '../../../hooks';
 import { MOTION_TRANSITIONS } from '../../foundations';
+import { StyledGlide, useGlide } from '../Glide';
+import { useMenuSlot } from './config';
 import {
-    StyledDropdownMenuDivider,
-    StyledDropdownMenuSubHeader,
-} from '../DropdownMenu/DropdownMenu.styles';
-import {
+    ENABLED_ITEM_SELECTOR,
     POPOVER_SCALE,
     SUBMENU_HOVER_DELAY,
     SUBMENU_OFFSET,
 } from './constants';
-import { StyledMenu, StyledMenuGroup } from './Menu.styles';
+import {
+    StyledMenu,
+    StyledMenuDivider,
+    StyledMenuFooter,
+    StyledMenuGroup,
+    StyledMenuGroupLabel,
+    StyledMenuHeader,
+} from './Menu.styles';
 import MenuItem from './MenuItem';
 import { MenuInitialFocus, MenuItemType, MenuPanelProps } from './types';
 import useMenuPosition from './useMenuPosition';
@@ -51,13 +57,20 @@ const MenuPanel = ({
     placement,
     offset,
     initialFocus,
+    openCount,
     onItemSelect,
     onClose,
     onTab,
     isSubmenu = false,
+    header,
+    footer,
+    submenuIcon,
+    checkIcon,
     menuProps,
     menuRef,
 }: MenuPanelProps) => {
+    const slot = useMenuSlot();
+
     const groupId = useId();
     const panelRef = useRef<HTMLDivElement>(null);
     const mergedRef = useMergedRefs(panelRef, menuRef);
@@ -66,10 +79,22 @@ const MenuPanel = ({
     const [submenu, setSubmenu] = useState<OpenSubmenu | null>(null);
     const addToTypeahead = useTypeahead();
 
+    const { glideRef } = useGlide(panelRef, {
+        selector: ENABLED_ITEM_SELECTOR,
+        isFollowingPointer: true,
+    });
+
     useMenuPosition(panelRef, anchor, placement, offset);
     useEscapeKey(true, onClose);
 
+    const changeSubmenu = (next: OpenSubmenu | null) => {
+        clearTimeout(hoverTimer.current);
+        hoveredKey.current = next?.key ?? null;
+        setSubmenu(next);
+    };
+
     useEffect(() => {
+        changeSubmenu(null);
         const items = getMenuItems(panelRef.current);
         const targets: Record<MenuInitialFocus, HTMLElement | null> = {
             first: items[0],
@@ -79,13 +104,7 @@ const MenuPanel = ({
         };
         targets[initialFocus]?.focus({ preventScroll: true });
         return () => clearTimeout(hoverTimer.current);
-    }, []);
-
-    const changeSubmenu = (next: OpenSubmenu | null) => {
-        clearTimeout(hoverTimer.current);
-        hoveredKey.current = next?.key ?? null;
-        setSubmenu(next);
-    };
+    }, [openCount]);
 
     const scheduleSubmenu = (next: OpenSubmenu | null) => {
         const nextKey = next?.key ?? null;
@@ -159,6 +178,8 @@ const MenuPanel = ({
             <MenuItem
                 key={key}
                 item={item}
+                submenuIcon={submenuIcon}
+                checkIcon={checkIcon}
                 isExpanded={submenu?.key === key}
                 onHover={(element) =>
                     scheduleSubmenu(getSubmenu(element, 'none'))
@@ -184,6 +205,7 @@ const MenuPanel = ({
     return (
         <>
             <StyledMenu
+                {...slot('root')}
                 role="menu"
                 tabIndex={-1}
                 {...menuProps}
@@ -191,11 +213,18 @@ const MenuPanel = ({
                 ref={mergedRef}
                 onKeyDown={handleKeyDown}
             >
+                <StyledGlide ref={glideRef} aria-hidden="true" />
+                {header && (
+                    <StyledMenuHeader {...slot('header')}>
+                        {header}
+                    </StyledMenuHeader>
+                )}
                 {entries.map((entry, index) => {
                     const key = String(index);
                     if (entry.type === 'divider') {
                         return (
-                            <StyledDropdownMenuDivider
+                            <StyledMenuDivider
+                                {...slot('divider')}
                                 key={key}
                                 role="separator"
                             />
@@ -204,15 +233,17 @@ const MenuPanel = ({
                     if (entry.type === 'group') {
                         return (
                             <StyledMenuGroup
+                                {...slot('group')}
                                 key={key}
                                 role="group"
                                 aria-labelledby={`${groupId}-${key}`}
                             >
-                                <StyledDropdownMenuSubHeader
+                                <StyledMenuGroupLabel
+                                    {...slot('groupLabel')}
                                     id={`${groupId}-${key}`}
                                 >
                                     {entry.label}
-                                </StyledDropdownMenuSubHeader>
+                                </StyledMenuGroupLabel>
                                 {entry.items.map((item, itemIndex) =>
                                     renderItem(item, `${key}-${itemIndex}`)
                                 )}
@@ -221,6 +252,11 @@ const MenuPanel = ({
                     }
                     return renderItem(entry, key);
                 })}
+                {footer && (
+                    <StyledMenuFooter {...slot('footer')}>
+                        {footer}
+                    </StyledMenuFooter>
+                )}
             </StyledMenu>
             {submenuItem?.type === 'submenu' && (
                 <MenuPanel
@@ -230,6 +266,8 @@ const MenuPanel = ({
                     placement="right-start"
                     offset={SUBMENU_OFFSET}
                     initialFocus={submenu.initialFocus}
+                    submenuIcon={submenuIcon}
+                    checkIcon={checkIcon}
                     onItemSelect={onItemSelect}
                     onTab={onTab}
                     onClose={() => {

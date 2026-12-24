@@ -9,6 +9,6 @@ const VisuallyHidden = forwardRef<HTMLElement, VisuallyHiddenProps>(
     )
 );
 
-VisuallyHidden.displayName = 'VisuallyHidden';
+VisuallyHidden.displayName = 'NSVisuallyHidden';
 
 export default VisuallyHidden;

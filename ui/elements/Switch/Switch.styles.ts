@@ -1,15 +1,18 @@
 import { css, styled } from 'styled-components';
 
+import { focusRing, forcedFill, media } from '../../foundations';
 import {
     StyledSwitchControlProps,
     StyledSwitchLabelProps,
     StyledSwitchRowProps,
 } from './types';
 
+const KNOB_STRETCH = 'var(--motion-distance-4px, 4px)';
+
 const SWITCH_SIZE_MAPPING = {
-    small: { width: '22px', height: '12px', knob: '8px' },
-    medium: { width: '28px', height: '16px', knob: '12px' },
-    large: { width: '36px', height: '20px', knob: '16px' },
+    small: { width: '28px', height: '16px', knob: '12px' },
+    medium: { width: '36px', height: '20px', knob: '16px' },
+    large: { width: '44px', height: '24px', knob: '20px' },
 };
 
 export const StyledSwitch = styled.div`
@@ -48,10 +51,19 @@ export const StyledSwitchKnob = styled.span`
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
+    border-radius: var(--corner-radius-full, 9999px);
     background: var(--text-emphasis-white-default, #ffffff);
-    box-shadow: var(--elevation-raised, 0px 1px 4px 0px rgba(51, 51, 51, 0.12));
-    transition: transform var(--motion-control-press, 150ms ease-out);
+    color: var(--neutral-700, #5b6271);
+    box-shadow: 0 1px 3px rgba(22, 25, 29, 0.28), 0 0 1px rgba(22, 25, 29, 0.24);
+    transition: transform var(--motion-duration-250ms, 250ms)
+            var(--motion-spring-standard, ease-out),
+        width var(--motion-lift, 250ms ease-out);
+
+    ${media.reducedMotion} {
+        transition: none;
+    }
+
+    ${forcedFill('ButtonText')}
 `;
 
 export const StyledSwitchTrack = styled.span`
@@ -59,8 +71,13 @@ export const StyledSwitchTrack = styled.span`
     inset: 0;
     border-radius: var(--corner-radius-full, 9999px);
     background: var(--text-emphasis-primary-disabled, #8c95a6);
-    transition: background-color var(--motion-control-hover, 100ms ease);
+    box-shadow: inset 0 1px 2px rgba(22, 25, 29, 0.16);
+    transition: background-color var(--motion-lift, 250ms ease-out);
     pointer-events: none;
+
+    ${media.forcedColors} {
+        outline: 1px solid ButtonText;
+    }
 `;
 
 export const StyledSwitchInput = styled.input`
@@ -74,10 +91,23 @@ export const StyledSwitchInput = styled.input`
 
     &:checked + ${StyledSwitchTrack} {
         background: var(--bg-emphasis-brand-default, #0673f9);
+        box-shadow: inset 0 1px 2px rgba(22, 25, 29, 0.16),
+            0px 0px var(--solid-glow, 0px)
+                color-mix(
+                    in srgb,
+                    var(--bg-emphasis-brand-default, #0673f9)
+                        var(--solid-glow-strength, 0%),
+                    transparent
+                );
+        ${forcedFill()}
+    }
+
+    &:checked + ${StyledSwitchTrack} ${StyledSwitchKnob} {
+        color: var(--brand-500, #0673f9);
     }
 
     &:focus-visible + ${StyledSwitchTrack} {
-        outline: 3px solid var(--border-subtle-brand-default, #61a8ff);
+        ${focusRing}
     }
 
     &:disabled {
@@ -112,6 +142,23 @@ export const StyledSwitchControl = styled.span<StyledSwitchControlProps>`
             + ${StyledSwitchTrack}
                 ${StyledSwitchKnob} {
                 transform: translateX(calc(${width} - ${height}));
+            }
+
+            ${StyledSwitchInput}:active:not(:disabled, [aria-disabled='true'])
+            + ${StyledSwitchTrack}
+                ${StyledSwitchKnob} {
+                width: calc(${knob} + ${KNOB_STRETCH});
+            }
+
+            ${StyledSwitchInput}:active:checked:not(
+                    :disabled,
+                    [aria-disabled='true']
+                )
+            + ${StyledSwitchTrack}
+                ${StyledSwitchKnob} {
+                transform: translateX(
+                    calc(${width} - ${height} - ${KNOB_STRETCH})
+                );
             }
         `;
     }}

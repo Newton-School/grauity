@@ -6,3 +6,6 @@ export const SUBMENU_HOVER_DELAY = 120;
 export const TYPEAHEAD_RESET_DELAY = 500;
 export const MENU_LABEL_ATTRIBUTE = 'data-menu-label';
 export const POPOVER_SCALE = 0.96;
+
+export const ENABLED_ITEM_SELECTOR =
+    '[role^="menuitem"]:not([aria-disabled="true"])';

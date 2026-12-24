@@ -1,41 +1,44 @@
 import React from 'react';
 
-import { Icon } from '../Icon';
 import VisuallyHidden from '../VisuallyHidden';
-import { StyledRankChange } from './Leaderboard.styles';
+import { useLeaderboardSlot } from './config';
+import { StyledRankChip } from './Leaderboard.styles';
+import { LeaderboardLabels } from './types';
 
-const UP_COLOR = 'var(--text-emphasis-success-default, #007a51)';
-const DOWN_COLOR = 'var(--text-emphasis-error-default, #d22d3a)';
+interface RankChangeProps {
+    value?: number;
+    labels: LeaderboardLabels;
+}
 
-const RankChange = ({ value }: { value?: number }) => {
+const RankChange = ({ value, labels }: RankChangeProps) => {
+    const slot = useLeaderboardSlot();
+
     if (typeof value !== 'number') {
         return null;
     }
     if (value === 0) {
         return (
             <>
-                <span aria-hidden="true">–</span>
-                <VisuallyHidden>No change</VisuallyHidden>
+                <span {...slot('rankChange')} aria-hidden="true">
+                    –
+                </span>
+                <VisuallyHidden>{labels.noChange}</VisuallyHidden>
             </>
         );
     }
     const isUp = value > 0;
-    const places = Math.abs(value);
     return (
         <>
-            <StyledRankChange aria-hidden="true">
-                <Icon
-                    name={isUp ? 'arrow-up' : 'arrow-down'}
-                    size="16"
-                    color={isUp ? UP_COLOR : DOWN_COLOR}
-                />
-                {places}
-            </StyledRankChange>
-            <VisuallyHidden>
-                {`${isUp ? 'Up' : 'Down'} ${places} ${
-                    places === 1 ? 'place' : 'places'
-                }`}
-            </VisuallyHidden>
+            <StyledRankChip
+                {...slot('rankChange')}
+                forwardedAs="span"
+                aria-hidden="true"
+                variant={isUp ? 'success' : 'error'}
+                icon={isUp ? 'arrow-up' : 'arrow-down'}
+            >
+                {Math.abs(value)}
+            </StyledRankChip>
+            <VisuallyHidden>{labels.getChange(value)}</VisuallyHidden>
         </>
     );
 };

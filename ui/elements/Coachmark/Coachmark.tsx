@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 
 import CoachmarkTour from './CoachmarkTour';
+import { configureCoachmark } from './config';
 import { CoachmarkProps } from './types';
 
 const Coachmark = forwardRef<HTMLDivElement, CoachmarkProps>(
@@ -8,6 +9,6 @@ const Coachmark = forwardRef<HTMLDivElement, CoachmarkProps>(
         isOpen ? <CoachmarkTour {...rest} ref={ref} /> : null
 );
 
-Coachmark.displayName = 'Coachmark';
+Coachmark.displayName = 'NSCoachmark';
 
-export default Coachmark;
+export default configureCoachmark(Coachmark);

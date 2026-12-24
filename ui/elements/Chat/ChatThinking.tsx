@@ -1,35 +1,44 @@
 import React, { forwardRef, useId } from 'react';
 
 import { useControllableState } from '../../../hooks';
-import { Icon } from '../Icon';
+import { IconSlot } from '../Icon';
 import VisuallyHidden from '../VisuallyHidden';
 import {
     StyledChatThinking,
     StyledChevron,
     StyledElapsed,
     StyledHeader,
+    StyledHeaderIcon,
     StyledLabel,
+    StyledOrbitLoader,
     StyledStep,
+    StyledStepDescription,
     StyledStepIcon,
     StyledSteps,
+    StyledStepText,
     StyledToggle,
 } from './ChatThinking.styles';
+import { configureChatThinking, useChatThinkingSlot } from './config';
 import { STEP_STATUS } from './constants';
 import { ChatThinkingProps } from './types';
-import { formatElapsed } from './utils';
+import { formatElapsed as formatElapsedDefault } from './utils';
 
 const ChatThinking = forwardRef<HTMLDivElement, ChatThinkingProps>(
     (props, ref) => {
         const {
             label = 'Thinking',
+            icon,
+            toggleIcon = 'chevron-down',
             isActive = true,
             elapsedSeconds,
+            formatElapsed = formatElapsedDefault,
             steps = [],
             isOpen: isOpenProp,
             defaultOpen = false,
             onToggle,
             ...rest
         } = props;
+        const slot = useChatThinkingSlot();
 
         const stepsId = useId();
         const [isOpen, setIsOpen] = useControllableState(
@@ -40,9 +49,27 @@ const ChatThinking = forwardRef<HTMLDivElement, ChatThinkingProps>(
 
         const title = (
             <>
-                <StyledLabel $isActive={isActive}>{label}</StyledLabel>
+                {icon === undefined && isActive ? (
+                    <StyledOrbitLoader
+                        {...slot('orbitLoader')}
+                        aria-hidden="true"
+                    />
+                ) : (
+                    icon && (
+                        <StyledHeaderIcon>
+                            <IconSlot
+                                icon={icon}
+                                size="16"
+                                color="currentColor"
+                            />
+                        </StyledHeaderIcon>
+                    )
+                )}
+                <StyledLabel {...slot('label')} $isActive={isActive}>
+                    {label}
+                </StyledLabel>
                 {typeof elapsedSeconds === 'number' && (
-                    <StyledElapsed>
+                    <StyledElapsed {...slot('elapsed')}>
                         {formatElapsed(elapsedSeconds)}
                     </StyledElapsed>
                 )}
@@ -50,51 +77,71 @@ const ChatThinking = forwardRef<HTMLDivElement, ChatThinkingProps>(
         );
 
         return (
-            <StyledChatThinking {...rest} ref={ref}>
+            <StyledChatThinking {...slot('root')} {...rest} ref={ref}>
                 {steps.length > 0 ? (
                     <StyledToggle
+                        {...slot('toggle')}
                         type="button"
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? stepsId : undefined}
                         onClick={() => setIsOpen(!isOpen)}
                     >
                         {title}
-                        <StyledChevron $isOpen={isOpen}>
-                            <Icon
-                                name="chevron-down"
+                        <StyledChevron {...slot('chevron')} $isOpen={isOpen}>
+                            <IconSlot
+                                icon={toggleIcon}
                                 size="16"
                                 color="currentColor"
                             />
                         </StyledChevron>
                     </StyledToggle>
                 ) : (
-                    <StyledHeader>{title}</StyledHeader>
+                    <StyledHeader {...slot('header')}>{title}</StyledHeader>
                 )}
                 <VisuallyHidden role="status">
                     {isActive ? label : ''}
                 </VisuallyHidden>
                 {isOpen && steps.length > 0 && (
-                    <StyledSteps id={stepsId}>
+                    <StyledSteps {...slot('steps')} id={stepsId}>
                         {steps.map((step, index) => {
-                            const { icon, color, text } =
-                                STEP_STATUS[step.status ?? 'done'];
+                            const status = STEP_STATUS[step.status ?? 'done'];
                             return (
-                                <StyledStep key={step.id ?? index}>
+                                <StyledStep
+                                    {...slot('step')}
+                                    key={step.id ?? index}
+                                >
                                     <StyledStepIcon
+                                        {...slot('stepIcon')}
                                         $isActive={step.status === 'active'}
                                     >
-                                        <Icon
-                                            name={icon}
+                                        <IconSlot
+                                            icon={
+                                                step.icon === undefined
+                                                    ? status.icon
+                                                    : step.icon
+                                            }
                                             size="16"
-                                            color={color}
+                                            color={status.color}
                                         />
                                     </StyledStepIcon>
-                                    <span>
-                                        {step.label}
+                                    <StyledStepText
+                                        {...slot('stepText')}
+                                        $isPending={step.status === 'pending'}
+                                    >
+                                        <span>{step.label}</span>
                                         <VisuallyHidden>
-                                            {`, ${text}`}
+                                            {`, ${
+                                                step.statusLabel ?? status.text
+                                            }`}
                                         </VisuallyHidden>
-                                    </span>
+                                        {step.description && (
+                                            <StyledStepDescription
+                                                {...slot('stepDescription')}
+                                            >
+                                                {step.description}
+                                            </StyledStepDescription>
+                                        )}
+                                    </StyledStepText>
                                 </StyledStep>
                             );
                         })}
@@ -105,6 +152,6 @@ const ChatThinking = forwardRef<HTMLDivElement, ChatThinkingProps>(
     }
 );
 
-ChatThinking.displayName = 'ChatThinking';
+ChatThinking.displayName = 'NSChatThinking';
 
-export default ChatThinking;
+export default configureChatThinking(ChatThinking);

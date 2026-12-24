@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 
 import ReadMore from './ReadMore';
 
-const TEXT = 'A long description of the course.';
+const TEXT = 'A long description of the project.';
 
 let fullHeight = 200;
 let resizeCallback: () => void;
@@ -195,7 +195,7 @@ describe('ReadMore', () => {
 
     it('uses custom labels and accepts nodes', () => {
         render(
-            <ReadMore moreLabel="Show all" lessLabel="Show less">
+            <ReadMore moreText="Show all" lessText="Show less">
                 <p>{TEXT}</p>
             </ReadMore>
         );
@@ -235,5 +235,44 @@ describe('ReadMore', () => {
         const html = renderToString(<ReadMore>{TEXT}</ReadMore>);
         expect(html).toContain(TEXT);
         expect(html).not.toContain('<button');
+    });
+
+    it('keeps its height while it measures the open text', () => {
+        const heights: string[] = [];
+        jest.spyOn(
+            HTMLElement.prototype,
+            'scrollHeight',
+            'get'
+        ).mockImplementation(function getHeight(this: HTMLElement) {
+            if (isClamped(this)) {
+                heights.push(this.parentElement.style.minHeight);
+            }
+            return fullHeight;
+        });
+        const readMore = (
+            <ReadMore
+                defaultExpanded
+                data-testid="root"
+                style={{ height: 400, minHeight: 20 }}
+            >
+                {TEXT}
+            </ReadMore>
+        );
+        const { rerender } = render(readMore);
+        rerender(readMore);
+
+        expect(heights.length).toBeGreaterThan(1);
+        expect(new Set(heights)).toEqual(new Set(['400px']));
+        expect(screen.getByTestId('root').style.minHeight).toBe('20px');
+        expect(isClamped(getContent())).toBe(false);
+    });
+
+    it('changes nothing in the page to measure the closed text', () => {
+        const { rerender } = render(<ReadMore>{TEXT}</ReadMore>);
+        const setAttribute = jest.spyOn(getContent(), 'setAttribute');
+        rerender(<ReadMore>{TEXT}</ReadMore>);
+        act(() => resizeCallback());
+
+        expect(setAttribute).not.toHaveBeenCalled();
     });
 });

@@ -7,16 +7,20 @@ const RELATIVE_HOST = 'relative.invalid';
 export const getReadableText = (element: HTMLElement): string =>
     (element.innerText ?? element.textContent ?? '').trim();
 
-export const hasMessages = (container: HTMLElement): boolean =>
-    container.querySelector(MESSAGE_SELECTOR) !== null;
+export const getMessages = (container: Element): Element[] =>
+    Array.from(container.querySelectorAll(MESSAGE_SELECTOR));
 
-export const isLastMessage = (element: HTMLElement): boolean => {
-    const message = element.closest(MESSAGE_SELECTOR);
-    const all = message
-        ?.closest('[role="log"]')
-        ?.querySelectorAll(MESSAGE_SELECTOR);
-    return Boolean(all) && all[all.length - 1] === message;
-};
+const getPosition = (messages: Element[], element: Element) =>
+    messages.indexOf(element.closest(MESSAGE_SELECTOR));
+
+export const isLastMessage = (messages: Element[], element: Element): boolean =>
+    getPosition(messages, element) === messages.length - 1;
+
+export const isAfterMessage = (
+    messages: Element[],
+    element: Element,
+    message: Element
+): boolean => getPosition(messages, element) > messages.indexOf(message);
 
 export const formatElapsed = (elapsedSeconds: number): string => {
     const total = Math.max(0, Math.floor(elapsedSeconds));

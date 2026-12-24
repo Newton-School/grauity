@@ -24,10 +24,8 @@ describe('Spinner', () => {
     });
 
     it('uses a custom label', () => {
-        render(<Spinner label="Loading assignments" />);
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Loading assignments'
-        );
+        render(<Spinner label="Loading tasks" />);
+        expect(screen.getByRole('status')).toHaveTextContent('Loading tasks');
     });
 
     it.each([
@@ -58,7 +56,7 @@ describe('Spinner', () => {
     it('turns more slowly for reduced motion', () => {
         render(<Spinner />);
         expect(getCss()).toMatch(
-            /@media\(prefers-reduced-motion:reduce\)\{[^}]*animation-duration:4s/
+            /@media\(prefers-reduced-motion:reduce\)\{[^}]*animation-duration:var\(--motion-duration-3200ms,3200ms\)/
         );
     });
 

@@ -1,6 +1,21 @@
-import { css, styled } from 'styled-components';
+import { css, keyframes, styled } from 'styled-components';
 
-export const StyledPromptInput = styled.div<{
+import {
+    COMPONENT_COLORS,
+    ELEVATIONS,
+    fadeIn,
+    media,
+    pulse,
+    radius,
+    SURFACES,
+} from '../../foundations';
+
+export const StyledPromptInput = styled.div`
+    width: 100%;
+    font-family: var(--font-family, 'Mona Sans', sans-serif);
+`;
+
+export const StyledPromptInputBox = styled.div<{
     $isInvalid: boolean;
     $isDisabled: boolean;
 }>`
@@ -11,10 +26,11 @@ export const StyledPromptInput = styled.div<{
     box-sizing: border-box;
     width: 100%;
     padding: var(--spacing-8px, 8px);
-    border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
-    border-radius: var(--corner-radius-16px, 16px);
-    background: var(--bg-subtle-primary-default, #ffffff);
-    font-family: var(--font-family, 'Mona Sans', sans-serif);
+    border: 1px solid ${SURFACES.line};
+    border-radius: ${radius(16)};
+    background: ${SURFACES.raised};
+    backdrop-filter: var(--backdrop-filter, none);
+    box-shadow: ${ELEVATIONS.lift};
 
     ${({ $isInvalid }) =>
         $isInvalid &&
@@ -26,7 +42,69 @@ export const StyledPromptInput = styled.div<{
         $isDisabled &&
         css`
             background: var(--bg-subtle-secondary-default, #f6f7f9);
+            box-shadow: none;
         `}
+`;
+
+const travel = keyframes`
+    to { offset-distance: 100%; }
+`;
+
+export const StyledStreamingLight = styled.span`
+    position: absolute;
+    inset: -1px;
+    overflow: hidden;
+    padding: 2px;
+    border-radius: ${radius(16)};
+    mask: linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    animation: ${fadeIn} var(--motion-duration-300ms, 300ms) linear;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+            closest-side,
+            ${COMPONENT_COLORS.brand.solid} 24%,
+            transparent
+        );
+        offset-path: border-box;
+        animation: ${travel} var(--motion-duration-3200ms, 3200ms) linear
+            infinite;
+    }
+
+    &::after {
+        background: radial-gradient(
+            closest-side,
+            ${COMPONENT_COLORS.purple.solid} 24%,
+            transparent
+        );
+        animation-delay: -400ms;
+    }
+
+    @supports not (offset-path: border-box) {
+        background: ${COMPONENT_COLORS.brand.solid};
+        animation: ${pulse} var(--motion-breathe, 3200ms ease-in-out) infinite;
+
+        &::before,
+        &::after {
+            display: none;
+        }
+    }
+
+    ${media.reducedMotion} {
+        background: ${COMPONENT_COLORS.brand.solid};
+        animation: ${pulse} var(--motion-breathe, 3200ms ease-in-out) infinite;
+
+        &::before,
+        &::after {
+            display: none;
+        }
+    }
 `;
 
 const textStyles = css`
@@ -35,7 +113,7 @@ const textStyles = css`
     width: 100%;
     min-width: 0;
     margin: 0;
-    padding: var(--spacing-4px, 4px) var(--spacing-8px, 8px);
+    padding: var(--spacing-6px, 6px) var(--spacing-10px, 10px);
     border: none;
     font-family: inherit;
     font-size: var(--font-size-16px, 16px);
@@ -53,7 +131,7 @@ export const StyledTextWrapper = styled.div<{ $maxRows: number }>`
         content: attr(data-value) ' ';
         max-height: calc(
             ${({ $maxRows }) => $maxRows} * var(--line-height-24px, 24px) +
-                var(--spacing-8px, 8px)
+                var(--spacing-12px, 12px)
         );
         overflow: hidden;
         visibility: hidden;
@@ -64,7 +142,7 @@ export const StyledTextWrapper = styled.div<{ $maxRows: number }>`
 export const StyledFocusFrame = styled.span`
     position: absolute;
     inset: -1px;
-    border-radius: var(--corner-radius-16px, 16px);
+    border-radius: ${radius(16)};
     pointer-events: none;
 `;
 
@@ -106,6 +184,7 @@ export const StyledAttachments = styled.div`
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-8px, 8px);
+    padding: var(--spacing-4px, 4px) var(--spacing-4px, 4px) 0;
 
     &:empty {
         display: none;
@@ -143,5 +222,13 @@ export const StyledCounter = styled.span<{ $isInvalid: boolean }>`
     font-size: var(--font-size-12px, 12px);
     font-weight: var(--font-weight-450, 450);
     line-height: var(--line-height-18px, 18px);
-    font-variant-numeric: tabular-nums;
+`;
+
+export const StyledHelper = styled.div`
+    margin-top: var(--spacing-8px, 8px);
+    color: var(--text-emphasis-secondary-default, #5b6271);
+    font-size: var(--font-size-12px, 12px);
+    font-weight: var(--font-weight-450, 450);
+    line-height: 18px;
+    text-align: center;
 `;

@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 
-import { Grid, Inline, Stack } from './index';
+import { Container, Grid, Inline, Stack } from './index';
 
 const getCss = () =>
     Array.from(document.querySelectorAll('style'))
@@ -145,18 +145,18 @@ describe('Grid', () => {
             </Grid>
         );
         const css = getCssOf(screen.getByTestId('grid'));
-        const base = css.indexOf('repeat(1,');
-        const tablet = css.indexOf('(min-width:601px)');
-        const laptop = css.indexOf('(min-width:769px)');
-        const desktop = css.indexOf('(min-width:1025px)');
+        const base = css.indexOf('repeat(4,');
+        const laptop = css.indexOf('(max-width:1024px)');
+        const tablet = css.indexOf('(max-width:768px)');
+        const mobile = css.indexOf('(max-width:600px)');
 
         expect(base).toBeGreaterThan(-1);
-        expect(tablet).toBeGreaterThan(base);
-        expect(laptop).toBeGreaterThan(tablet);
-        expect(desktop).toBeGreaterThan(laptop);
-        expect(css.slice(tablet, laptop)).toContain('repeat(2,');
-        expect(css.slice(laptop, desktop)).toContain('repeat(3,');
-        expect(css.slice(desktop)).toContain('repeat(4,');
+        expect(laptop).toBeGreaterThan(base);
+        expect(tablet).toBeGreaterThan(laptop);
+        expect(mobile).toBeGreaterThan(tablet);
+        expect(css.slice(laptop, tablet)).toContain('repeat(3,');
+        expect(css.slice(tablet, mobile)).toContain('repeat(2,');
+        expect(css.slice(mobile)).toContain('repeat(1,');
     });
 
     it('uses one mobile column and skips breakpoints that are not set', () => {
@@ -169,8 +169,9 @@ describe('Grid', () => {
 
         expect(css).toContain('repeat(1,');
         expect(css).toContain('repeat(5,');
-        expect(css).not.toContain('601px');
-        expect(css).not.toContain('1025px');
+        expect(css).toContain('(max-width:768px)');
+        expect(css).not.toContain('600px');
+        expect(css).not.toContain('1024px');
     });
 
     it('fits as many columns as possible with minColumnWidth', () => {
@@ -190,12 +191,12 @@ describe('Grid', () => {
     it('forwards the ref and DOM props', () => {
         const ref = React.createRef<HTMLElement>();
         render(
-            <Grid as="section" ref={ref} aria-label="Courses">
+            <Grid as="section" ref={ref} aria-label="Projects">
                 Item
             </Grid>
         );
         expect(ref.current).toBe(
-            screen.getByRole('region', { name: 'Courses' })
+            screen.getByRole('region', { name: 'Projects' })
         );
     });
 });
@@ -210,5 +211,38 @@ describe('Layout server render', () => {
         );
         expect(html).toContain('Row');
         expect(html).toContain('Cell');
+    });
+});
+
+describe('Container', () => {
+    it('limits the width and sits in the centre', () => {
+        render(
+            <Container
+                as="main"
+                maxWidth="tablet"
+                padding="24px"
+                data-testid="container"
+            >
+                Text
+            </Container>
+        );
+        const container = screen.getByTestId('container');
+        expect(container.tagName).toBe('MAIN');
+        expect(getCssOf(container)).toContain('max-width:768px');
+        expect(getCssOf(container)).toContain('24px');
+        expect(getCssOf(container)).toContain('auto');
+    });
+
+    it('takes a CSS width and can stay at the start', () => {
+        render(
+            <Container
+                maxWidth="70ch"
+                isCentered={false}
+                data-testid="container"
+            />
+        );
+        const css = getCssOf(screen.getByTestId('container'));
+        expect(css).toContain('max-width:70ch');
+        expect(css).not.toContain('auto');
     });
 });

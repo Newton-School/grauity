@@ -12,15 +12,15 @@ import { getAsyncStatus } from './utils';
 describe('getAsyncStatus', () => {
     it.each([
         [{}, 'content'],
-        [{ isLoading: true }, 'loading'],
-        [{ isLoading: true, error: 'x', isEmpty: true }, 'loading'],
+        [{ loading: true }, 'loading'],
+        [{ loading: true, error: 'x', isEmpty: true }, 'loading'],
         [{ error: 'x', isEmpty: true }, 'error'],
         [{ error: new Error('x') }, 'error'],
         [{ error: null }, 'content'],
         [{ error: false }, 'content'],
         [{ isEmpty: true }, 'empty'],
-        [{ isLoading: true, isRefreshing: true }, 'content'],
-        [{ isLoading: true, isRefreshing: true, isEmpty: true }, 'empty'],
+        [{ loading: true, isRefreshing: true }, 'content'],
+        [{ loading: true, isRefreshing: true, isEmpty: true }, 'empty'],
         [{ isRefreshing: true, error: 'x' }, 'error'],
     ] as const)('turns %j into %s', (props, status) => {
         expect(getAsyncStatus(props)).toBe(status);
@@ -29,33 +29,31 @@ describe('getAsyncStatus', () => {
 
 describe('AsyncState', () => {
     it('renders the content and stays silent at first', () => {
-        render(<AsyncState>Assignments</AsyncState>);
+        render(<AsyncState>Tasks</AsyncState>);
 
-        expect(screen.getByText('Assignments')).toBeInTheDocument();
+        expect(screen.getByText('Tasks')).toBeInTheDocument();
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('shows a spinner and not the content while it loads', () => {
         const { container } = render(
-            <AsyncState isLoading loadingLabel="Loading assignments">
-                Assignments
+            <AsyncState loading loadingLabel="Loading tasks">
+                Tasks
             </AsyncState>
         );
 
-        expect(screen.queryByText('Assignments')).not.toBeInTheDocument();
+        expect(screen.queryByText('Tasks')).not.toBeInTheDocument();
         expect(screen.getAllByRole('status')).toHaveLength(1);
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Loading assignments'
-        );
+        expect(screen.getByRole('status')).toHaveTextContent('Loading tasks');
         expect(
             container.querySelector('div[aria-hidden="true"] span')
         ).toBeInTheDocument();
     });
 
-    it('shows a custom skeleton with one status only', () => {
+    it('shows a custom loading state with one status only', () => {
         render(
-            <AsyncState isLoading skeleton={<Skeleton.Text lines={2} />}>
-                Assignments
+            <AsyncState loading loadingState={<Skeleton.Text lines={2} />}>
+                Tasks
             </AsyncState>
         );
 
@@ -66,7 +64,7 @@ describe('AsyncState', () => {
     });
 
     it('announces each change in the same live region', () => {
-        const { rerender } = render(<AsyncState isLoading>Data</AsyncState>);
+        const { rerender } = render(<AsyncState loading>Data</AsyncState>);
         const region = screen.getByRole('status');
         expect(region).toHaveTextContent('Loading');
 
@@ -98,16 +96,16 @@ describe('AsyncState', () => {
         const { container } = render(
             <AsyncState
                 error={new Error('500')}
-                errorTitle="We could not load the assignments"
+                errorTitle="We could not load the tasks"
                 onRetry={handleRetry}
             >
-                Assignments
+                Tasks
             </AsyncState>
         );
 
-        expect(screen.queryByText('Assignments')).not.toBeInTheDocument();
+        expect(screen.queryByText('Tasks')).not.toBeInTheDocument();
         expect(
-            screen.getByText('We could not load the assignments')
+            screen.getByText('We could not load the tasks')
         ).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
         expect(handleRetry).toHaveBeenCalledTimes(1);
@@ -117,11 +115,11 @@ describe('AsyncState', () => {
 
     it('keeps the focus inside after a retry replaces the button', () => {
         const Example = () => {
-            const [isLoading, setIsLoading] = React.useState(false);
+            const [loading, setIsLoading] = React.useState(false);
             return (
                 <AsyncState
                     error="x"
-                    isLoading={isLoading}
+                    loading={loading}
                     onRetry={() => setIsLoading(true)}
                 >
                     Data
@@ -166,11 +164,11 @@ describe('AsyncState', () => {
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
         rerender(
-            <AsyncState isEmpty emptyState={<EmptyState title="No courses" />}>
+            <AsyncState isEmpty emptyState={<EmptyState title="No projects" />}>
                 Data
             </AsyncState>
         );
-        expect(screen.getByText('No courses')).toBeInTheDocument();
+        expect(screen.getByText('No projects')).toBeInTheDocument();
         expect(screen.queryByText('Data')).not.toBeInTheDocument();
     });
 
@@ -195,7 +193,7 @@ describe('AsyncState', () => {
         expect(root).not.toHaveAttribute('aria-busy');
 
         rerender(
-            <AsyncState isLoading isRefreshing>
+            <AsyncState loading isRefreshing>
                 <Content />
             </AsyncState>
         );
@@ -222,7 +220,7 @@ describe('AsyncState', () => {
     it('calls a render function only when there is content', () => {
         const renderContent = jest.fn(() => <p>Ready</p>);
         const { rerender } = render(
-            <AsyncState isLoading>{renderContent}</AsyncState>
+            <AsyncState loading>{renderContent}</AsyncState>
         );
         rerender(<AsyncState error="x">{renderContent}</AsyncState>);
         rerender(<AsyncState isEmpty>{renderContent}</AsyncState>);
@@ -258,9 +256,9 @@ describe('AsyncState', () => {
 
     it('renders each state on the server', () => {
         expect(renderToString(<AsyncState>Data</AsyncState>)).toContain('Data');
-        expect(
-            renderToString(<AsyncState isLoading>Data</AsyncState>)
-        ).toContain('Loading');
+        expect(renderToString(<AsyncState loading>Data</AsyncState>)).toContain(
+            'Loading'
+        );
         expect(
             renderToString(<AsyncState error="x">Data</AsyncState>)
         ).toContain('Something went wrong');

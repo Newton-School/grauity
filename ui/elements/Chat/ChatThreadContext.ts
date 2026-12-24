@@ -3,6 +3,7 @@ import { createContext } from 'react';
 import { ChatMessageSender } from './types';
 
 export interface ChatThreadContextValue {
+    hasMessages: () => boolean;
     onMessageAdded: (
         element: HTMLElement,
         sender: ChatMessageSender,

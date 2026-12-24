@@ -1,7 +1,8 @@
 import React from 'react';
 
-import { grauityIconName } from '../../core';
-import { Icon } from '../Icon';
+import { ComponentColor } from '../../foundations';
+import { IconSlot, IconValue } from '../Icon';
+import { useTimelineSlot } from './config';
 import { TIMELINE_SIZES, TIMELINE_STATUS_ICONS } from './constants';
 import { StyledTimelineDot, StyledTimelineMarker } from './Timeline.styles';
 import { TimelineSize, TimelineStatus } from './types';
@@ -9,27 +10,47 @@ import { TimelineSize, TimelineStatus } from './types';
 interface TimelineMarkerProps {
     size: TimelineSize;
     status?: TimelineStatus;
-    icon?: grauityIconName;
+    icon?: IconValue;
+    color?: ComponentColor;
 }
 
-const TimelineMarker = ({ size, status, icon }: TimelineMarkerProps) => {
-    const iconName = icon ?? TIMELINE_STATUS_ICONS[status];
+const TimelineMarker = ({ size, status, icon, color }: TimelineMarkerProps) => {
+    const slot = useTimelineSlot();
 
-    if (!iconName && !status) {
-        return <StyledTimelineDot $size={size} aria-hidden="true" />;
+    const markerIcon =
+        icon === undefined ? TIMELINE_STATUS_ICONS[status] : icon;
+
+    if (!markerIcon && !status) {
+        return (
+            <StyledTimelineDot
+                {...slot('dot')}
+                $size={size}
+                $color={color}
+                aria-hidden="true"
+            />
+        );
     }
 
     return (
-        <StyledTimelineMarker $size={size} $status={status} aria-hidden="true">
-            {iconName && (
-                <Icon
-                    name={iconName}
-                    size={TIMELINE_SIZES[size].iconSize}
-                    color="currentColor"
+        <StyledTimelineMarker
+            {...slot('marker')}
+            $size={size}
+            $status={status}
+            $color={color}
+            aria-hidden="true"
+        >
+            <IconSlot
+                icon={markerIcon}
+                size={TIMELINE_SIZES[size].iconSize}
+                color="currentColor"
+                isDrawn
+            />
+            {!markerIcon && status === 'current' && (
+                <StyledTimelineDot
+                    {...slot('dot')}
+                    $size={size}
+                    $status={status}
                 />
-            )}
-            {!iconName && status === 'current' && (
-                <StyledTimelineDot $size={size} $status={status} />
             )}
         </StyledTimelineMarker>
     );

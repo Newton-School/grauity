@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { withDefaultProps } from '../../config';
 import VisuallyHidden from '../VisuallyHidden';
 import { StyledSpinner, StyledSpinnerRing } from './Spinner.styles';
 import { SpinnerProps } from './types';
@@ -14,6 +15,7 @@ const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>((props, ref) => {
 
     return (
         <StyledSpinner
+            data-slot="spinner"
             ref={ref}
             role={label ? 'status' : undefined}
             aria-hidden={label ? undefined : true}
@@ -27,6 +29,6 @@ const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>((props, ref) => {
     );
 });
 
-Spinner.displayName = 'Spinner';
+Spinner.displayName = 'NSSpinner';
 
-export default Spinner;
+export default withDefaultProps('Spinner', Spinner);

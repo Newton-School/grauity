@@ -9,10 +9,10 @@ import { getHiddenRange } from './utils';
 
 const items = [
     { label: 'Home', href: '#home', icon: 'home' as const },
-    { label: 'Courses', href: '#courses' },
+    { label: 'Projects', href: '#projects' },
     { label: 'Web', href: '#web' },
     { label: 'React', href: '#react' },
-    { label: 'Assignment', href: '#assignment' },
+    { label: 'Task', href: '#task' },
 ];
 const getTexts = () =>
     screen.getAllByRole('listitem').map((item) => item.textContent);
@@ -36,9 +36,9 @@ describe('Breadcrumb', () => {
         ).toBeInTheDocument();
         expect(screen.getByRole('list').tagName).toBe('OL');
         expect(screen.getAllByRole('link')).toHaveLength(4);
-        expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute(
             'href',
-            '#courses'
+            '#projects'
         );
         expect(
             container.querySelectorAll('.grauity-icon-chevron-right')
@@ -53,8 +53,8 @@ describe('Breadcrumb', () => {
         const current = container.querySelectorAll('[aria-current]');
         expect(current).toHaveLength(1);
         expect(current[0]).toHaveAttribute('aria-current', 'page');
-        expect(current[0]).toHaveTextContent('Assignment');
-        expect(screen.queryByRole('link', { name: 'Assignment' })).toBeNull();
+        expect(current[0]).toHaveTextContent('Task');
+        expect(screen.queryByRole('link', { name: 'Task' })).toBeNull();
     });
 
     it('renders a button for onClick and text without a target', () => {
@@ -95,19 +95,19 @@ describe('Breadcrumb', () => {
 
     it('collapses the middle items and shows them again', () => {
         render(<Breadcrumb items={items} maxItems={3} />);
-        expect(getTexts()).toEqual(['Home', '', 'React', 'Assignment']);
+        expect(getTexts()).toEqual(['Home', '', 'React', 'Task']);
         fireEvent.click(
             screen.getByRole('button', { name: 'Show 2 more pages' })
         );
         expect(getTexts()).toEqual([
             'Home',
-            'Courses',
+            'Projects',
             'Web',
             'React',
-            'Assignment',
+            'Task',
         ]);
         expect(screen.queryByRole('button')).toBeNull();
-        expect(screen.getByRole('link', { name: 'Courses' })).toHaveFocus();
+        expect(screen.getByRole('link', { name: 'Projects' })).toHaveFocus();
     });
 
     it('does not take focus on mount', () => {
@@ -166,7 +166,7 @@ describe('Breadcrumb', () => {
 
     it('renders on the server', () => {
         expect(renderToString(<Breadcrumb items={items} />)).toContain(
-            'href="#courses"'
+            'href="#projects"'
         );
     });
 });

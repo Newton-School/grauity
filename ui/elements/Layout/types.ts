@@ -58,6 +58,19 @@ export interface GridProps extends LayoutBaseProps {
     justify?: Exclude<LayoutAlign, 'baseline'>;
 }
 
+export interface ContainerProps extends React.HTMLAttributes<HTMLElement> {
+    as?: React.ElementType;
+    maxWidth?: Breakpoint | (string & {});
+    padding?: SpacingValue;
+    isCentered?: boolean;
+}
+
+export interface StyledContainerProps {
+    $maxWidth: string;
+    $padding: SpacingValue;
+    $isCentered: boolean;
+}
+
 export interface StyledFlexProps {
     $gap: SpacingValue;
     $align: LayoutAlign;

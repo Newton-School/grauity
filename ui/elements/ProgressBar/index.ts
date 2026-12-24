@@ -1,2 +1,11 @@
 export { default } from './ProgressBar';
-export type { ProgressBarProps } from './types';
+export type {
+    ProgressBarColor,
+    ProgressBarProps,
+    ProgressBarSize,
+    ProgressBarVariant,
+    ProgressGoal,
+    ProgressMilestone,
+    ProgressPart,
+    ProgressThreshold,
+} from './types';

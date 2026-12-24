@@ -1,10 +1,15 @@
 import React, { forwardRef } from 'react';
 
-import Typography from '../Typography';
+import { configurePageHeader, usePageHeaderSlot } from './config';
 import {
     StyledPageHeader,
     StyledPageHeaderActions,
+    StyledPageHeaderDescription,
+    StyledPageHeaderHeading,
+    StyledPageHeaderIntro,
     StyledPageHeaderMain,
+    StyledPageHeaderMeta,
+    StyledPageHeaderTabs,
     StyledPageHeaderText,
     StyledPageHeaderTitle,
 } from './PageHeader.styles';
@@ -14,48 +19,70 @@ const PageHeader = forwardRef<HTMLElement, PageHeaderProps>((props, ref) => {
     const {
         title,
         description,
+        leading,
+        meta,
         breadcrumb,
         status,
         actions,
         tabs,
+        size = 'medium',
+        showDivider = false,
         headingLevel = 1,
         ...rest
     } = props;
+    const slot = usePageHeaderSlot();
 
     return (
-        <StyledPageHeader {...rest} ref={ref}>
+        <StyledPageHeader
+            {...slot('root')}
+            {...rest}
+            ref={ref}
+            $showDivider={showDivider}
+        >
             {breadcrumb}
-            <StyledPageHeaderMain>
-                <StyledPageHeaderText>
-                    <StyledPageHeaderTitle>
-                        <Typography
-                            as={`h${headingLevel}`}
-                            variant="heading-sb-h3"
-                            color="var(--text-emphasis-primary-default, #16191d)"
-                        >
-                            {title}
-                        </Typography>
-                        {status}
-                    </StyledPageHeaderTitle>
-                    {description && (
-                        <Typography
-                            as="div"
-                            variant="paragraph-md-p3"
-                            color="var(--text-emphasis-secondary-default, #5b6271)"
-                        >
-                            {description}
-                        </Typography>
-                    )}
-                </StyledPageHeaderText>
+            <StyledPageHeaderMain {...slot('main')}>
+                <StyledPageHeaderIntro {...slot('intro')}>
+                    {leading}
+                    <StyledPageHeaderText {...slot('text')}>
+                        <StyledPageHeaderTitle {...slot('title')}>
+                            <StyledPageHeaderHeading
+                                {...slot('heading')}
+                                as={`h${headingLevel}`}
+                                $size={size}
+                            >
+                                {title}
+                            </StyledPageHeaderHeading>
+                            {status}
+                        </StyledPageHeaderTitle>
+                        {description && (
+                            <StyledPageHeaderDescription
+                                {...slot('description')}
+                            >
+                                {description}
+                            </StyledPageHeaderDescription>
+                        )}
+                        {meta && (
+                            <StyledPageHeaderMeta {...slot('meta')}>
+                                {meta}
+                            </StyledPageHeaderMeta>
+                        )}
+                    </StyledPageHeaderText>
+                </StyledPageHeaderIntro>
                 {actions && (
-                    <StyledPageHeaderActions>{actions}</StyledPageHeaderActions>
+                    <StyledPageHeaderActions {...slot('actions')}>
+                        {actions}
+                    </StyledPageHeaderActions>
                 )}
             </StyledPageHeaderMain>
-            {tabs}
+            {tabs && (
+                <StyledPageHeaderTabs {...slot('tabs')}>
+                    {tabs}
+                </StyledPageHeaderTabs>
+            )}
         </StyledPageHeader>
     );
 });
 
-PageHeader.displayName = 'PageHeader';
+PageHeader.displayName = 'NSPageHeader';
 
-export default PageHeader;
+export default configurePageHeader(PageHeader);

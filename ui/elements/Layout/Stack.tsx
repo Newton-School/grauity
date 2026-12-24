@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { withDefaultProps } from '../../config';
 import { StyledStack } from './Layout.styles';
 import { StackProps } from './types';
 
@@ -9,6 +10,7 @@ const Stack = forwardRef<HTMLElement, StackProps>(
         ref: React.Ref<any>
     ) => (
         <StyledStack
+            data-slot="stack"
             ref={ref}
             $gap={gap}
             $align={align}
@@ -18,6 +20,6 @@ const Stack = forwardRef<HTMLElement, StackProps>(
     )
 );
 
-Stack.displayName = 'Stack';
+Stack.displayName = 'NSStack';
 
-export default Stack;
+export default withDefaultProps('Stack', Stack);

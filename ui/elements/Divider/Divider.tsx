@@ -1,16 +1,25 @@
 import React, { forwardRef, useId } from 'react';
 
+import { withDefaultProps } from '../../config';
 import Typography from '../Typography';
 import { StyledDivider } from './Divider.styles';
 import { DividerProps } from './types';
 
 const Divider = forwardRef<HTMLDivElement, DividerProps>((props, ref) => {
-    const { orientation = 'horizontal', label, ...rest } = props;
+    const {
+        orientation = 'horizontal',
+        variant = 'solid',
+        label,
+        align = 'center',
+        color = 'var(--border-subtle-primary-default, #e1e5ea)',
+        ...rest
+    } = props;
     const labelId = useId();
     const hasLabel = Boolean(label);
 
     return (
         <StyledDivider
+            data-slot="divider"
             ref={ref}
             role="separator"
             aria-orientation={orientation}
@@ -18,6 +27,9 @@ const Divider = forwardRef<HTMLDivElement, DividerProps>((props, ref) => {
                 hasLabel && !rest['aria-label'] ? labelId : undefined
             }
             $orientation={orientation}
+            $variant={variant}
+            $align={align}
+            $color={color}
             $hasLabel={hasLabel}
             {...rest}
         >
@@ -36,6 +48,6 @@ const Divider = forwardRef<HTMLDivElement, DividerProps>((props, ref) => {
     );
 });
 
-Divider.displayName = 'Divider';
+Divider.displayName = 'NSDivider';
 
-export default Divider;
+export default withDefaultProps('Divider', Divider);
