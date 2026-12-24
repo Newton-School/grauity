@@ -4,6 +4,11 @@ const LIGHT_THEME_CONFIG: ThemeConfigType = {
     colors: {
         bg: {
             subtle: {
+                raised: {
+                    default: 'var(--neutral-0, #FFF)',
+                    hover: '',
+                    disabled: '',
+                },
                 primary: {
                     default: 'var(--neutral-0, #FFF)',
                     hover: 'var(--neutral-100, #F6F7F9)',
@@ -475,6 +480,14 @@ const LIGHT_THEME_CONFIG: ThemeConfigType = {
     visibility: {
         lightVisible: 'block',
         darkVisible: 'none',
+    },
+    elevation: {
+        elevationCard:
+            '0px 1px 1px rgba(0, 36, 82, 0.03), 0px 3px 6px -2px rgba(0, 36, 82, 0.04), 0px 10px 20px -12px rgba(0, 36, 82, 0.08)',
+        elevationLift:
+            '0px 1px 2px rgba(0, 36, 82, 0.04), 0px 8px 16px -6px rgba(0, 36, 82, 0.08), 0px 24px 40px -20px rgba(0, 36, 82, 0.2)',
+        elevationPopover:
+            '0px 1px 2px rgba(0, 36, 82, 0.05), 0px 8px 16px -4px rgba(0, 36, 82, 0.1), 0px 24px 48px -12px rgba(0, 36, 82, 0.18)',
     },
     legacyColors: {
         text: {

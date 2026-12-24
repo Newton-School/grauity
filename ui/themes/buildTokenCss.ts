@@ -19,8 +19,8 @@ export const camelToKebab = (key: string): string =>
 /**
  * CSS custom-property declarations for a single theme: the structured semantic
  * colours (`--bg-*`/`--text-*`/`--border-*`) plus the flat legacy colour
- * aliases and visibility flags. Mirrors exactly what `GlobalStyle` injects per
- * `.grauity-theme-*` scope.
+ * aliases, visibility flags and shadows. Mirrors exactly what `GlobalStyle`
+ * injects per `.grauity-theme-*` scope.
  */
 export const buildThemeVariables = (theme: ThemeConfigType): string => {
     const lines: string[] = [];
@@ -49,6 +49,11 @@ export const buildThemeVariables = (theme: ThemeConfigType): string => {
         if (value) {
             lines.push(`--${camelToKebab(key)}: ${value};`);
         }
+    });
+
+    const elevation = (theme.elevation ?? {}) as Record<string, string>;
+    Object.entries(elevation).forEach(([key, value]) => {
+        lines.push(`--${camelToKebab(key)}: ${value};`);
     });
 
     return lines.join('\n');

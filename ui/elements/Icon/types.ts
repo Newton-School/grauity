@@ -98,4 +98,15 @@ interface IconProps {
     style?: React.CSSProperties;
 }
 
-export { type IconProps, type StyledIconProps };
+type IconValue = grauityIconName | React.ReactElement | null;
+
+interface IconSlotProps extends Omit<IconProps, 'name'> {
+    icon?: IconValue;
+}
+
+export {
+    type IconProps,
+    type IconSlotProps,
+    type IconValue,
+    type StyledIconProps,
+};
