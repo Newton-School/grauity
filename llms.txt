@@ -46,7 +46,8 @@ Values in `[...]` are the complete allowed set; **bold** marks the default; `→
 - **NSPlaceholder** — skeleton: `width` `height` `border` `borderRadius` `margin` `backgroundColor` `className` (all optional strings; no enums). Shape it like the content that is coming. (No separate Spinner/Loader exists — use this, or the `loading` boolean on Button/Icon/Table.)
 
 **Feedback**
-- **NSAlert** — `type` [**default**|outlined|filled], `variant` [**primary**|success|warning|error|default], `position` [**static**|fixed|absolute|relative], `icon` (grauityIconName|'auto'|null), `title`, `description`, `actionButtons` (`ButtonProps[]`), `onClose`, `showCloseButton`.
+- **NSAlert** — `type` [**default**|outlined|filled], `variant` [**primary**|success|warning|error|default], `position` [**static**|fixed|absolute|relative], `icon` (grauityIconName|'auto'|null), `title`, `description`, `actionButtons` (`ButtonProps[]`), `onClose`, `showCloseButton`, `alignItems` [**start**|center|end] (`center` puts the icon on the centre of the text), `iconSize` (**20**), `closeLabel`.
+- **NSEmptyState** — `variant` [**default**|search|error|loading], `title`, `description`, `icon` (grauityIconName|element|null), `illustration`, `size` [small|**medium**], `color` → ComponentColor, `actions`, `onRetry` (shows the retry button), `retryText`.
 - **NSAlertBanner** — `type` [**default**|outlined|filled], `variant` [**primary**|success|warning|error|default], `position` [**static**|fixed|absolute|relative], `justifyContent` [**center**|space-between|space-around], `children` **(required)**, `icon` (grauityIconName|'auto'). (The Alert/AlertBanner JSDoc prose mentions "secondary/tertiary"; ignore it. The enum allows only the five above.)
 - **NSTooltip** — `placement` [**top**|right|bottom|left|top-start|top-end|bottom-start|bottom-end|left-start|left-end|right-start|right-end], `children` **(required)**, `content`, `isOpen` (bool → controlled).
 
@@ -66,6 +67,15 @@ Values in `[...]` are the complete allowed set; **bold** marks the default; `→
 - **NSAccordion** — `title` **(required)**, `expanded`, `iconSize` → grauityIconSizeName (**16**), `showSeparator` (**t**), `onToggle(expanded)`, `children`.
 - **NSPagination** — required: `totalPageCount`, `onPageChange`. `size` → ButtonSizes (**small**), `justifyContent` [**space-between**|space-around|space-evenly|flex-start|flex-end], `buttonVariant`/`activeButtonVariant`/`controlButtonVariant` → ButtonVariants, `*ButtonColor` → ButtonColors.
 - **NSCarousel** — `iconPosition` [left|**right**], `iconButtonVariant` → ButtonVariants (**secondary**), `iconButtonColor` → ButtonColors (**neutral**), `items`, `leftIcon`/`rightIcon` → grauityIconName, `scrollAmount`, `gap`.
+- **NSBreadcrumb** — `items` **(required)** (`{label, href, onClick, icon}[]`, the last one is the current page), `variant` [**path**|back], `maxItems`, `renderLink`, `ariaLabel`.
+
+**People and voice** (`color` → ComponentColor [neutral|**brand**|success|warning|error|yellow|purple])
+- **NSAvatar** — `src`, `name`, `size` [extra-small|small|**medium**|large|extra-large], `shape` [**circle**|square], `status` [online|away|busy|offline], `color` (ComponentColor|**auto**), `initials`, `icon`.
+- **NSAvatarGroup** — `max`, `size` (same as NSAvatar), `ariaLabel`, `renderMore`, `children`.
+- **NSVoiceRecorder** — `onSend({blob, duration, peaks, mimeType})`, `variant` [**bar**|compact], `trigger` [**tap**|hold], `maxDuration` (seconds), `showReview` (**t**), `labels`, `onError`, `onStatusChange`. Needs HTTPS and the microphone permission.
+- **NSAudioPlayer** — `src` **(required)** (address or `Blob`), `title`, `description`, `media`, `size` [small|**medium**], `variant` [**raised**|plain], `rates`, `skipSeconds`, `peaks`, `duration`.
+- **NSWaveform** — `peaks` or `stream` or `getLevel`, `progress`, `onSeek(progress)`, `duration`, `variant` [**bars**|baseline|ribbon], `height` (**40**).
+- **NSVoiceOrb** — `status` [**idle**|listening|thinking|speaking], `stream` or `getLevel`, `size` (**160**, a number), `icon`.
 
 **Forms** (see also the Forms section below)
 - **NSLabel** — required: `name`, `children`. `color` → TEXT_COLORS (default **secondary**), `isRequired`, `isDisabled`.
@@ -107,9 +117,9 @@ Item `type` is one of `textfield` `dropdown` `dropdown-menu` `combobox` `checkbo
 
 ## Full public component list (NS* barrel — `ui/index.ts`)
 
-NSAccordion, NSAlert, NSAlertBanner, NSBottomSheet, NSButton, NSButtonGroup, NSCalendar, NSCalendarEvent, NSCarousel, NSCheckbox, NSCheckboxGroup, NSChip, NSCombobox, NSConfirmationDialog, NSDrawer, NSDropdown, NSDropdownMenu, NSErrorMessage, NSFloatingActionButton, NSGlobalStyle, NSHelpMessage, NSIcon, NSIconButton, NSLabel, NSModal, NSMonthlyCalendar, NSMultiSelectDropdown, NSMultiStepModal, NSOtpInput, NSOverlay, NSPagination, NSPill, NSPlaceholder, NSPopOver, NSRadioButton, NSRadioButtonGroup, NSRangeInput, NSSelectDropdown, NSSuccessMessage, NSTab, NSTable, NSTabList, NSTabs, NSTag, NSTextArea, NSTextField, NSThemeScope (+ theme utils: GrauityThemeProvider/NSThemeWrapper/NSThemeConsumer/NSThemeContext), NSTooltip, NSTypography, NSWeeklyCalendar, plus form types (NSFormConfig, NSFormField(s), NSFormFieldType, NSFormValidationType, NSFormErrors, NSFormState, NSUseFormProps, NSDropdownMenuBaseItemType, …).
+NSAccordion, NSAlert, NSAlertBanner, NSAudioPlayer, NSAvatar, NSAvatarGroup, NSBottomSheet, NSBreadcrumb, NSButton, NSButtonGroup, NSCalendar, NSCalendarEvent, NSCarousel, NSCheckbox, NSCheckboxGroup, NSChip, NSCombobox, NSConfirmationDialog, NSDrawer, NSDropdown, NSDropdownMenu, NSEmptyState, NSErrorMessage, NSFloatingActionButton, NSGlobalStyle, NSHelpMessage, NSIcon, NSIconButton, NSLabel, NSModal, NSMonthlyCalendar, NSMultiSelectDropdown, NSMultiStepModal, NSOtpInput, NSOverlay, NSPagination, NSPill, NSPlaceholder, NSPopOver, NSRadioButton, NSRadioButtonGroup, NSRangeInput, NSSelectDropdown, NSSuccessMessage, NSTab, NSTable, NSTabList, NSTabs, NSTag, NSTextArea, NSTextField, NSThemeScope (+ theme utils: GrauityThemeProvider/NSThemeWrapper/NSThemeConsumer/NSThemeContext), NSTooltip, NSTypography, NSVoiceOrb, NSVoiceRecorder, NSWaveform, NSWeeklyCalendar, plus form types (NSFormConfig, NSFormField(s), NSFormFieldType, NSFormValidationType, NSFormErrors, NSFormState, NSUseFormProps, NSDropdownMenuBaseItemType, …).
 
-**Not in grauity, so do not import these `NS*` names:** there is **no** `NSAvatar`, `NSBadge`, `NSSpinner`, `NSLoader`, `NSForm`, or `NSThemeProvider`. A person avatar is an app-level component (in `newton-web`, `src/components/Avatar`); a badge maps to **NSTag**, **NSChip**, or **NSPill**; a loading state uses **NSPlaceholder** or the `loading` boolean on Button/Icon/Table.
+**Not in grauity, so do not import these `NS*` names:** there is **no** `NSBadge`, `NSSpinner`, `NSLoader`, `NSForm`, or `NSThemeProvider`. A badge maps to **NSTag**, **NSChip**, or **NSPill**; a loading state uses **NSPlaceholder** or the `loading` boolean on Button/Icon/Table.
 
 ## Docs
 
