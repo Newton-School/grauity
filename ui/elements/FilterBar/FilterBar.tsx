@@ -1,4 +1,11 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react';
+import React, {
+    forwardRef,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 import { useMediaQuery, useMergedRefs } from '../../../hooks';
 import { BREAKPOINTS } from '../../foundations';
@@ -47,6 +54,17 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
     const nextFocusIndex = useRef<number | null>(null);
     const isMobile = useMediaQuery(`(max-width: ${BREAKPOINTS.mobile}px)`);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
+    const placeSheetHost = useCallback(
+        (sheet: HTMLDivElement | null) => {
+            if (sheet && sheetHost) {
+                sheet.prepend(sheetHost);
+            } else {
+                sheetHost?.remove();
+            }
+        },
+        [sheetHost]
+    );
 
     useEffect(() => {
         if (nextFocusIndex.current === null) {
@@ -63,8 +81,18 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
     useEffect(() => {
         if (!isMobile) {
             setIsSheetOpen(false);
+            setSheetHost(null);
         }
     }, [isMobile]);
+
+    const openSheet = () => {
+        if (!sheetHost) {
+            const host = document.createElement('div');
+            host.style.display = 'contents';
+            setSheetHost(host);
+        }
+        setIsSheetOpen(true);
+    };
 
     const renderFilter = (filter: ActiveFilter, index: number) => {
         const handleRemove = onRemoveFilter
@@ -111,7 +139,7 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
                         icon={icon}
                         aria-haspopup="dialog"
                         aria-expanded={isSheetOpen}
-                        onClick={() => setIsSheetOpen(true)}
+                        onClick={openSheet}
                     >
                         {count > 0 ? `${label} (${count})` : label}
                     </Button>
@@ -166,8 +194,7 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
                     title={label}
                     showCloseButton
                 >
-                    <StyledFilterSheet {...slot('sheet')}>
-                        {children}
+                    <StyledFilterSheet {...slot('sheet')} ref={placeSheetHost}>
                         <StyledFilterSheetActions {...slot('sheetActions')}>
                             {onClearAll && (
                                 <Button
@@ -189,6 +216,7 @@ const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>((props, ref) => {
                     </StyledFilterSheet>
                 </BottomSheet>
             )}
+            {isMobile && sheetHost && createPortal(children, sheetHost)}
         </StyledFilterBar>
     );
 });

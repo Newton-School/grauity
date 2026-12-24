@@ -1,5 +1,6 @@
 import React, { forwardRef, useContext } from 'react';
 
+import { useMergedRefs, useScrollFocus } from '../../../hooks';
 import { useSplitterSlot } from './config';
 import { StyledSplitterPanel } from './Splitter.styles';
 import SplitterPanelContext from './SplitterPanelContext';
@@ -9,6 +10,7 @@ const SplitterPanel = forwardRef<HTMLDivElement, SplitterPanelProps>(
     (props, ref) => {
         const { showSurface = true, style, children, ...rest } = props;
         const slot = useSplitterSlot();
+        const mergedRef = useMergedRefs(useScrollFocus(), ref);
 
         const { id, size, isCollapsed, variant } =
             useContext(SplitterPanelContext);
@@ -27,7 +29,7 @@ const SplitterPanel = forwardRef<HTMLDivElement, SplitterPanelProps>(
                         ...style,
                     },
                 })}
-                ref={ref}
+                ref={mergedRef}
                 $showSurface={variant === 'separated' && showSurface}
             >
                 {typeof children === 'function'

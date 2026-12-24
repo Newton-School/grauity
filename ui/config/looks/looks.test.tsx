@@ -175,16 +175,32 @@ describe('looks', () => {
         expect(getLookCss('glass')).toBe(getLookCss('glass'));
     });
 
+    it.each(['glass', 'liquid-glass', 'neon'] as const)(
+        'gives stronger text colours to %s',
+        (look) => {
+            const css = getLookCss(look);
+            expect(css).toContain(
+                '--text-emphasis-brand-default: var(--brand-700, #004599)'
+            );
+            expect(css).toContain(
+                '--text-emphasis-brand-default: var(--brand-200, #94c4ff)'
+            );
+        }
+    );
+
     it('refracts only when the browser can do it', () => {
         expect(getLookCss('liquid-glass')).not.toContain('url(');
         expect(getLookCss('liquid-glass', true)).toContain('url(');
         expect(getLookCss('glass', true)).not.toContain('url(');
     });
 
-    it('gives an opaque surface when the user asks for less transparency', () => {
-        const [, fallback] = getLookCss('glass').split(
-            '(prefers-reduced-transparency: reduce)'
-        );
+    it.each([
+        ['less transparency', '(prefers-reduced-transparency: reduce)'],
+        ['more contrast', '(prefers-contrast: more)'],
+        ['no blur', 'not (backdrop-filter: blur(1px))'],
+    ])('gives an opaque surface for %s', (name, condition) => {
+        const [, rest] = getLookCss('glass').split(condition);
+        const [fallback] = rest.split('\n}');
         expect(fallback).toContain('--bg-subtle-raised-default:');
         expect(fallback).not.toMatch(/--bg-subtle-raised-default: rgba/);
         expect(fallback).toContain('--backdrop-filter: none');

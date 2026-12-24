@@ -1,7 +1,7 @@
 import { m } from 'framer-motion';
 import { css, styled } from 'styled-components';
 
-import { ELEVATIONS, whenLook } from '../../foundations';
+import { ELEVATIONS, focusRing, whenLook } from '../../foundations';
 import {
     ModalBodyMainProps,
     ModalDescriptionProps,
@@ -184,6 +184,11 @@ export const StyledModalBody = styled.div<StyledModalBodyProps>`
             min-height: 0;
             overflow-y: auto;
             overscroll-behavior: contain;
+
+            &:focus-visible {
+                ${focusRing}
+                outline-offset: -3px;
+            }
         `}
 
     @media only screen and (max-width: 600px) {

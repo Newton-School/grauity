@@ -92,11 +92,12 @@ describe('VoiceRecorder', () => {
         ).toBeInTheDocument();
         await click('Send');
         expect(onSend).toHaveBeenCalledWith(
-            expect.objectContaining({ url: 'blob:1' })
+            expect.objectContaining({ blob: expect.any(Blob) })
         );
         expect(getButton('Record')).toBeInTheDocument();
         unmount();
-        expect(audio.revokeObjectURL).not.toHaveBeenCalled();
+        expect(audio.createObjectURL).toHaveBeenCalledTimes(1);
+        expect(audio.revokeObjectURL.mock.calls).toEqual([['blob:1']]);
     });
 
     it('frees a recording that is discarded', async () => {

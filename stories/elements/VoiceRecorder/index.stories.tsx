@@ -60,8 +60,8 @@ export const SendsVoiceNotes = () => {
             )}
             {notes.map((note) => (
                 <NSAudioPlayer
-                    key={note.url}
-                    src={note.url}
+                    key={note.duration}
+                    src={note.blob}
                     peaks={note.peaks}
                     duration={note.duration}
                     size="small"

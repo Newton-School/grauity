@@ -57,7 +57,6 @@ export type RecorderError =
 
 export interface VoiceRecording {
     blob: Blob;
-    url: string;
     duration: number;
     peaks: number[];
     mimeType: string;
@@ -84,7 +83,7 @@ export interface VoiceRecorderState {
     pause: () => void;
     resume: () => void;
     stop: () => void;
-    reset: (options?: { shouldKeepUrl?: boolean }) => void;
+    reset: () => void;
 }
 
 export interface VoiceRecorderLabels {
@@ -164,7 +163,7 @@ export interface AudioPlayerProps
             'color' | 'title' | 'children' | 'onPlay' | 'onPause' | 'onEnded'
         >,
         SlotProps<AudioPlayerSlot> {
-    src: string;
+    src: string | Blob;
     peaks?: number[];
     duration?: number;
     title?: React.ReactNode;

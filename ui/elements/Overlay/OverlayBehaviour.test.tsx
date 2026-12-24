@@ -42,6 +42,97 @@ describe('Overlay', () => {
     });
 });
 
+describe('Overlays that open together', () => {
+    const Pair = ({ startsOpen = false, hasThird = false }) => {
+        const [layers, setLayers] = useState(startsOpen ? 3 : 0);
+        return (
+            <>
+                <button type="button" onClick={() => setLayers(3)}>
+                    Open
+                </button>
+                <Modal
+                    isOpen={layers > 0}
+                    title="Outer"
+                    hideOnClickAway
+                    showCloseButton
+                    onClose={() => setLayers(0)}
+                >
+                    <Drawer
+                        isOpen={layers > 1}
+                        title="Inner"
+                        onClose={() => setLayers(1)}
+                    >
+                        <button type="button">Inside inner</button>
+                        {hasThird && (
+                            <Modal
+                                isOpen={layers > 2}
+                                title="Third"
+                                hideOnClickAway
+                                onClose={() => setLayers(2)}
+                            >
+                                <button type="button">Inside third</button>
+                            </Modal>
+                        )}
+                    </Drawer>
+                </Modal>
+            </>
+        );
+    };
+
+    const getOrder = () =>
+        Array.from(document.querySelectorAll('[role="dialog"]')).map((dialog) =>
+            document
+                .getElementById(dialog.getAttribute('aria-labelledby'))
+                .textContent.trim()
+        );
+
+    it.each([true, false])(
+        'keeps the inner one on top with startsOpen=%p',
+        (startsOpen) => {
+            render(<Pair startsOpen={startsOpen} />);
+            const trigger = screen.getByText('Open');
+            if (!startsOpen) {
+                trigger.focus();
+                fireEvent.click(trigger);
+            }
+            expect(getOrder()).toEqual(['Outer', 'Inner']);
+            expect(screen.getByText('Inside inner')).toHaveFocus();
+
+            pressEscape();
+            expect(getOrder()).toEqual(['Outer']);
+            const outer = screen.getByRole('dialog', { name: 'Outer' });
+            expect(outer.parentElement).toHaveFocus();
+
+            pressEscape();
+            expect(getOrder()).toEqual([]);
+            if (!startsOpen) {
+                expect(trigger).toHaveFocus();
+            }
+        }
+    );
+
+    it('keeps the order of three layers', () => {
+        render(<Pair startsOpen hasThird />);
+        expect(getOrder()).toEqual(['Outer', 'Inner', 'Third']);
+        expect(screen.getByText('Inside third')).toHaveFocus();
+    });
+
+    it('gives focus to the outer one when the inner one takes none', () => {
+        render(
+            <Modal isOpen hideOnClickAway title="Outer">
+                <button type="button">Inside outer</button>
+                <Drawer
+                    isOpen
+                    title="Inner"
+                    shouldFocusOnFirstElement={false}
+                />
+            </Modal>
+        );
+        expect(getOrder()).toEqual(['Outer', 'Inner']);
+        expect(screen.getByText('Inside outer')).toHaveFocus();
+    });
+});
+
 describe('Modal', () => {
     const Page = (props: Partial<React.ComponentProps<typeof Modal>>) => {
         const [isOpen, setIsOpen] = useState(false);
@@ -71,6 +162,19 @@ describe('Modal', () => {
         expect(screen.getByText('Inside')).toHaveFocus();
         pressEscape();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+    });
+
+    it('gives focus back when the browser does not focus a clicked button', () => {
+        render(<Page />);
+        const trigger = screen.getByText('Open');
+        const event = jest
+            .spyOn(window, 'event', 'get')
+            .mockReturnValue({ target: trigger } as unknown as Event);
+        fireEvent.click(trigger);
+        event.mockRestore();
+        expect(screen.getByText('Inside')).toHaveFocus();
+        pressEscape();
         expect(trigger).toHaveFocus();
     });
 
@@ -228,6 +332,28 @@ describe('Modal', () => {
             </Modal>
         );
         expect(screen.getByText('Text')).toHaveStyle('overflow-y: auto');
+    });
+});
+
+describe('Escape in a field that uses it', () => {
+    it.each([
+        ['Drawer', Drawer],
+        ['BottomSheet', BottomSheet],
+    ])('keeps the %s open', (name, Layer: React.ComponentType<any>) => {
+        const onClose = jest.fn();
+        render(
+            <Layer isOpen onClose={onClose}>
+                <input
+                    aria-label="City"
+                    onKeyDown={(event) => event.preventDefault()}
+                />
+                <input aria-label="Name" />
+            </Layer>
+        );
+        fireEvent.keyDown(screen.getByLabelText('City'), { key: 'Escape' });
+        expect(onClose).not.toHaveBeenCalled();
+        fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'Escape' });
+        expect(onClose).toHaveBeenCalledTimes(1);
     });
 });
 

@@ -24,7 +24,7 @@ const Line = ({
     const gradientId = `sparkline-${useId().replace(/:/g, '')}`;
     const { line, area, points } = getCurve(values, domain);
     const point = points[activeIndex ?? values.length - 1];
-    const stroke = COMPONENT_COLORS[color].solid;
+    const stroke = COMPONENT_COLORS[color].text;
 
     return (
         <>
@@ -50,7 +50,7 @@ const Line = ({
                         <linearGradient id={`${gradientId}-line`}>
                             <stop
                                 offset="0%"
-                                style={{ stopColor: stroke, stopOpacity: 0.35 }}
+                                style={{ stopColor: stroke, stopOpacity: 0.5 }}
                             />
                             <stop
                                 offset="60%"

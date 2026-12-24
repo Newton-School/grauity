@@ -352,7 +352,7 @@ const COMPONENTS = {
 - Put an image or a gradient behind a glass look. On a flat page it looks like `solid`.
 - Use NSConfigProvider to change the look while the page runs. If `look` goes from empty to a value on one component, that component mounts again.
 - `liquid-glass` looks best with `cornerRadius="large"`.
-- With `prefers-reduced-transparency` or `prefers-contrast: more` the surfaces become opaque.
+- With `prefers-reduced-transparency` or `prefers-contrast: more`, and in a browser without `backdrop-filter`, the surfaces become opaque.
 
 Make your own look from a base look and tokens:
 ```jsx
@@ -1170,10 +1170,10 @@ Slots: `attachments`, `box`, `counter`, `focusFrame`, `footer`, `helper`, `light
 #### NSVoiceRecorder, NSAudioPlayer, NSWaveform and NSVoiceOrb
 NSVoiceRecorder records the microphone: click, or hold and slide to cancel or lock. NSAudioPlayer plays a file with its wave. NSWaveform draws `peaks` or a live level. NSVoiceOrb shows the state of a voice assistant.
 Use `useNSVoiceRecorder` and `useNSAudioLevel` to build your own recorder. Recording needs HTTPS and a permission from the person.
-`onSend` gives `url` to you: call `URL.revokeObjectURL(url)` when you no longer need it. The recorder frees the url of a recording that is not sent.
+`onSend` gives the sound as a `Blob`. NSAudioPlayer takes a `Blob` or an address, so you create and free no object URL.
 ```typescript
 VoiceRecording {
-    blob: Blob; url: string; duration: number; peaks: number[]; mimeType: string;
+    blob: Blob; duration: number; peaks: number[]; mimeType: string;
 }
 VoiceRecorderLabels {
     record: string; pause: string; resume: string; stop: string; discard: string; send: string; lock: string;
@@ -1199,7 +1199,7 @@ AudioPlayerLabels {
     skipBack: (seconds: number) => string; skipForward: (seconds: number) => string; error: string;
 }
 AudioPlayerProps {
-    src: string; peaks?: number[]; duration?: number; title?: ReactNode; description?: ReactNode;
+    src: string | Blob; peaks?: number[]; duration?: number; title?: ReactNode; description?: ReactNode;
     media?: ReactNode; actions?: ReactNode; variant?: 'raised' | 'plain' = 'raised';
     size?: 'small' | 'medium' = 'medium'; color?: ComponentColor = 'brand'; waveform?: WaveformLook;
     rates?: number[]; skipSeconds?: number; preload?: 'none' | 'metadata' | 'auto' = 'metadata';
@@ -1224,10 +1224,8 @@ VoiceOrbProps {
 }
 ```
 ```jsx
-<NSVoiceRecorder
-  onSend={({ blob, url }) => upload(blob).finally(() => URL.revokeObjectURL(url))}
-/>
-<NSAudioPlayer src={url} />
+<NSVoiceRecorder onSend={({ blob }) => { setBlob(blob); upload(blob); }} />
+{blob && <NSAudioPlayer src={blob} />}
 ```
 Slots: NSWaveform: `track`, `played`, `time`. NSVoiceRecorder: `content`, `discard`, `dot`, `halo`, `hint`, `lock`, `main`, `mainButton`, `time`, `waveform`. NSAudioPlayer: `body`, `button`, `controls`, `description`, `error`, `header`, `rate`, `text`, `time`, `title`, `waveform`. NSVoiceOrb: `core`, `halo`, `ring`.
 
@@ -1791,7 +1789,7 @@ PasswordFieldProps {
 Slots: `meter`, `requirement`, `requirementMark`, `requirements`, `segment`, `strength`, `strengthLabel`.
 
 #### NSNumberField
-It limits the value to `min` and `max` on blur and on Enter. A form gets the number, not the text of `formatValue`.
+It limits the value to `min` and `max` on blur and on Enter. It reads a decimal point and a decimal comma: `1,5` is 1.5 and `1,500` is 1500. A form gets the number, not the text of `formatValue`.
 ```typescript
 NumberFieldProps {
     value?: number; defaultValue?: number = null; onChange?: (value: number) => void; min?: number; max?: number;
@@ -1885,7 +1883,7 @@ SidebarNavProps {
 Slots: `badge`, `chevron`, `dot`, `footer`, `groupHeader`, `initial`, `item`, `label`, `list`, `row`, `toggle`.
 
 #### NSFilterBar
-The active filters are NSChip. On a small screen `children` move into a bottom sheet that unmounts when it closes, so use controlled filters.
+The active filters are NSChip. On a small screen `children` move into a bottom sheet and keep their state when it closes.
 ```typescript
 ActiveFilter {
     id: string; label: string; value?: ReactNode; icon?: IconValue;

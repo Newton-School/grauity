@@ -68,8 +68,8 @@ const Drawer = forwardRef<HTMLDivElement, DrawerProps>((props, ref) => {
         onCloseWithReason?.(reason);
     };
 
-    useEscapeKey(isOpen, () => {
-        if (closeOnEscape) {
+    useEscapeKey(isOpen, (event) => {
+        if (closeOnEscape && !event.defaultPrevented) {
             handleClose('escape');
         }
     });

@@ -140,6 +140,7 @@ const StatTile = forwardRef<HTMLDivElement, StatTileProps>((props, ref) => {
             onPointerLeave={handlePointerLeave}
             $isJoined={group?.isJoined ?? false}
             $isBackdrop={isBackdrop}
+            $hasReading={hasTrend && trendReadout !== 'none'}
         >
             <StyledStatTileLayout
                 {...slot('layout')}

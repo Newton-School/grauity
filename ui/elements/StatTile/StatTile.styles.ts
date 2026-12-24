@@ -19,8 +19,16 @@ const joinedStyles = css`
 export const StyledStatTile = styled(Card)<{
     $isJoined: boolean;
     $isBackdrop: boolean;
+    $hasReading: boolean;
 }>`
     ${({ $isBackdrop }) => $isBackdrop && 'overflow: hidden;'}
+    ${({ $hasReading }) =>
+        $hasReading &&
+        css`
+            && > [data-card-action] {
+                touch-action: pan-y pinch-zoom;
+            }
+        `}
     ${({ $isJoined }) => $isJoined && joinedStyles}
 `;
 

@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
-import { useEscapeKey } from '../../../hooks';
+import { useEscapeKey, useScrollFocus } from '../../../hooks';
 import { withDefaultProps } from '../../config';
 import { IconButton } from '../Button';
 import Overlay from '../Overlay';
@@ -171,6 +171,8 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
     } = props;
 
     const modalRef = useRef<HTMLDivElement>(null);
+    const bodyRef = useScrollFocus(isBodyScrollable);
+    const childrenRef = useScrollFocus(isBodyScrollable);
 
     const handleClose = (reason: ModalCloseReason) => {
         if (typeof onHide === 'function') {
@@ -300,6 +302,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
 
                                 {body && (
                                     <StyledModalBody
+                                        ref={bodyRef}
                                         $modalBodyMargin={modalBodyMargin}
                                         $isBodyScrollable={isBodyScrollable}
                                     >
@@ -309,6 +312,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
 
                                 {children && (
                                     <StyledModalBody
+                                        ref={childrenRef}
                                         $modalBodyMargin={modalBodyMargin}
                                         $isBodyScrollable={isBodyScrollable}
                                     >

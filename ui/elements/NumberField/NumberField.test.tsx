@@ -85,7 +85,47 @@ describe('NumberField', () => {
         render(<NumberField {...props} onChange={onChange} />);
         type(' 1,20,000 ');
         expect(onChange.mock.calls).toEqual([[120000]]);
+        fireEvent.blur(getInput());
         expect(getInput()).toHaveValue('120000');
+    });
+
+    it.each([
+        ['1,5', 1.5],
+        [',5', 0.5],
+        ['0,500', 0.5],
+        ['-2,75', -2.75],
+        ['1234,567', 1234.567],
+        ['1.234,56', 1234.56],
+        ['1.234.567,8', 1234567.8],
+        ['1,500', 1500],
+        ['1,234.5', 1234.5],
+        ['1,234,567', 1234567],
+        ['1,20,000', 120000],
+        ['1 234,5', 1234.5],
+        ['1.500', 1.5],
+        ['1.5,', 1.5],
+    ])('reads %p as %p', (text, expected) => {
+        const onChange = jest.fn();
+        render(<NumberField {...props} onChange={onChange} />);
+        type(text);
+        expect(onChange.mock.calls).toEqual([[expected]]);
+        expect(getInput()).toHaveValue(text);
+        fireEvent.blur(getInput());
+        expect(getInput()).toHaveValue(String(expected));
+    });
+
+    it('sends a number to the form while the text has a comma', () => {
+        const { container } = render(
+            <form>
+                <NumberField {...props} />
+            </form>
+        );
+        const read = () =>
+            new FormData(container.querySelector('form')).getAll('seats');
+        type('1,5');
+        expect(read()).toEqual(['1.5']);
+        type('2');
+        expect(read()).toEqual(['2']);
     });
 
     it('does not accept a minus sign when min is 0 or more', () => {

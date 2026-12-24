@@ -72,6 +72,11 @@ export const StyledSplitterPanel = styled.div.withConfig({
     min-height: 0;
     overflow: auto;
 
+    &:focus-visible {
+        ${focusRing}
+        outline-offset: -3px;
+    }
+
     ${({ $showSurface }) =>
         $showSurface &&
         css`

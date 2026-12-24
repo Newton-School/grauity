@@ -6,6 +6,7 @@ import { TimelineEntry } from '../types';
 import { splitEntry } from '../utils';
 import {
     StyledTimelinePanel,
+    StyledTimelinePanelClip,
     StyledTimelinePanelContent,
     StyledTimelinePanels,
 } from './TimelinePanels.styles';
@@ -26,11 +27,7 @@ const TimelinePanels = ({
     const slot = useTimelineSlot();
 
     return (
-        <StyledTimelinePanels
-            {...slot('card', { className })}
-            $count={entries.length}
-            $currentIndex={currentIndex}
-        >
+        <StyledTimelinePanels {...slot('card', { className })}>
             {entries.map((entry, index) => {
                 const { body, rest } = splitEntry(entry);
                 return (
@@ -41,9 +38,11 @@ const TimelinePanels = ({
                         key={entry.entryKey}
                         $isActive={index === currentIndex}
                     >
-                        <StyledTimelinePanelContent>
-                            <TimelineBody {...body} />
-                        </StyledTimelinePanelContent>
+                        <StyledTimelinePanelClip>
+                            <StyledTimelinePanelContent>
+                                <TimelineBody {...body} />
+                            </StyledTimelinePanelContent>
+                        </StyledTimelinePanelClip>
                     </StyledTimelinePanel>
                 );
             })}

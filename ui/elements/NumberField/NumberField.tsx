@@ -64,14 +64,18 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
         );
         const [draft, setDraft] = useState<string | null>(null);
         const [isFocused, setIsFocused] = useState(false);
-        const parsedDraft = draft === null ? null : parseNumber(draft);
+        const parsedDraft =
+            draft === null ? null : parseNumber(cleanNumberText(draft));
         const isDraftCurrent =
             draft !== null &&
             (parsedDraft === undefined || parsedDraft === value);
         const isEditable = !isDisabled && !isReadOnly;
         const canFormat =
             !!formatValue && !isFocused && formatNumber(value) !== '';
-        const valueText = canFormat ? formatValue(value) : formatNumber(value);
+        const numberText = formatNumber(value);
+        const valueText = canFormat ? formatValue(value) : numberText;
+        const hasOwnText =
+            !!formatValue || (isDraftCurrent && draft !== numberText);
 
         const commit = (nextValue: number | null) => {
             setDraft(null);
@@ -89,7 +93,7 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
                 return;
             }
             const nextValue = parseNumber(text);
-            setDraft(text);
+            setDraft(event.target.value);
             if (nextValue !== undefined && nextValue !== value) {
                 setValue(nextValue);
             }
@@ -132,7 +136,7 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
                     {...rest}
                     ref={ref}
                     id={id ?? name}
-                    name={formatValue ? undefined : name}
+                    name={hasOwnText ? undefined : name}
                     type="text"
                     inputMode={getInputMode(min, step)}
                     autoComplete={autoComplete}
@@ -176,11 +180,11 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
                         ),
                     }}
                 />
-                {formatValue && name && (
+                {hasOwnText && name && (
                     <input
                         type="hidden"
                         name={name}
-                        value={formatNumber(value)}
+                        value={numberText}
                         disabled={isDisabled}
                     />
                 )}

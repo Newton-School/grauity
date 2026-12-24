@@ -97,6 +97,10 @@ export const StyledFloatingPanelHeader = styled.div<{
         z-index: -1;
         background: ${SURFACES.overlay};
         opacity: ${({ $isMinimized }) => ($isMinimized ? 1 : 0.72)};
+
+        @supports not (backdrop-filter: blur(1px)) {
+            opacity: 1;
+        }
     }
 
     &::after {
@@ -200,6 +204,11 @@ export const StyledFloatingPanelBody = styled.div<{
     overscroll-behavior: contain;
     scroll-padding-top: ${HEADER_HEIGHT}px;
     animation: ${fadeIn} var(--motion-popover-enter, 150ms ease);
+
+    &:focus-visible {
+        ${focusRing}
+        outline-offset: -3px;
+    }
 
     ${media.reducedMotion} {
         animation: none;

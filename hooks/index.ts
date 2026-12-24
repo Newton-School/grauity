@@ -10,4 +10,5 @@ export { default as useKeyboardEvent } from './useKeyboardEvent';
 export { default as useMediaQuery } from './useMediaQuery';
 export { default as useMergedRefs } from './useMergedRefs';
 export { default as useReturnFocus } from './useReturnFocus';
+export { default as useScrollFocus } from './useScrollFocus';
 export { useSwipe, useSwipePanel } from './useSwipe';

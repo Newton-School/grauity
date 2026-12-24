@@ -24,29 +24,26 @@ export const StyledTimelineCard = styled.div`
     overflow-wrap: anywhere;
 `;
 
-export const StyledTimelinePanels = styled(StyledTimelineCard)<{
-    $count: number;
-    $currentIndex: number;
-}>`
+export const StyledTimelinePanels = styled(StyledTimelineCard)`
     position: relative;
-    display: grid;
-    grid-template-rows: ${({ $count, $currentIndex }) =>
-        Array.from({ length: $count }, (_, index) =>
-            index === $currentIndex ? '1fr' : '0fr'
-        ).join(' ')};
-    transition: grid-template-rows var(--motion-lift, 250ms ease-out);
 `;
 
 export const StyledTimelinePanel = styled.div<{ $isActive: boolean }>`
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
+    display: grid;
+    grid-template-rows: ${({ $isActive }) => ($isActive ? '1fr' : '0fr')};
+    grid-template-columns: minmax(0, 1fr);
     opacity: ${({ $isActive }) => ($isActive ? 1 : 0)};
     visibility: ${({ $isActive }) => ($isActive ? 'visible' : 'hidden')};
-    transition: opacity var(--motion-disclosure-enter, 200ms ease),
+    transition: grid-template-rows var(--motion-lift, 250ms ease-out),
+        opacity var(--motion-disclosure-enter, 200ms ease),
         visibility 0s
             ${({ $isActive }) =>
         $isActive ? '0ms' : 'var(--motion-duration-200ms, 200ms)'};
+`;
+
+export const StyledTimelinePanelClip = styled.div`
+    min-height: 0;
+    overflow: hidden;
 `;
 
 export const StyledTimelinePanelContent = styled.div`

@@ -39,20 +39,12 @@ const useVoiceRecorder = (
 
     const session = useRef<Session | null>(null);
     const request = useRef(0);
-    const lastUrl = useRef<string | null>(null);
     const [status, setStatus] = useState<RecorderStatus>('idle');
     const [error, setError] = useState<RecorderError | null>(null);
     const [duration, setDuration] = useState(0);
     const [recording, setRecording] = useState<VoiceRecording | null>(null);
     const [stream, setStream] = useState<MediaStream | null>(null);
     const getLevel = useAudioLevel(stream);
-
-    const releaseUrl = () => {
-        if (lastUrl.current) {
-            URL.revokeObjectURL(lastUrl.current);
-            lastUrl.current = null;
-        }
-    };
 
     const releaseMicrophone = () => {
         session.current?.stream.getTracks().forEach((track) => track.stop());
@@ -76,11 +68,8 @@ const useVoiceRecorder = (
         releaseMicrophone();
         const mimeType = recorder.mimeType || chunks[0]?.type || 'audio/webm';
         const blob = new Blob(chunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        lastUrl.current = url;
         const result: VoiceRecording = {
             blob,
-            url,
             mimeType,
             duration: elapsed / 1000,
             peaks: resamplePeaks(levels, Math.min(levels.length, STORED_PEAKS)),
@@ -101,7 +90,7 @@ const useVoiceRecorder = (
         current.recorder.stop();
     }, []);
 
-    const reset = useCallback(({ shouldKeepUrl = false } = {}) => {
+    const reset = useCallback(() => {
         request.current += 1;
         const { current } = session;
         if (current) {
@@ -111,10 +100,6 @@ const useVoiceRecorder = (
             }
             releaseMicrophone();
         }
-        if (shouldKeepUrl) {
-            lastUrl.current = null;
-        }
-        releaseUrl();
         setRecording(null);
         setDuration(0);
         setError(null);
@@ -131,7 +116,6 @@ const useVoiceRecorder = (
         }
         request.current += 1;
         const requestId = request.current;
-        releaseUrl();
         setRecording(null);
         setError(null);
         setDuration(0);
@@ -241,7 +225,6 @@ const useVoiceRecorder = (
                 current.stream.getTracks().forEach((track) => track.stop());
                 session.current = null;
             }
-            releaseUrl();
         },
         []
     );

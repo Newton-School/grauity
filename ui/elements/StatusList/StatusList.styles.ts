@@ -318,7 +318,7 @@ export const StyledStatusCode = styled.pre<{ $color?: ComponentColor }>`
         `}
     color: ${({ $color }) =>
         $color
-            ? COMPONENT_COLORS[$color].text
+            ? COMPONENT_COLORS[$color].strongText
             : 'var(--text-emphasis-primary-default, #16191d)'};
     font-family: var(--font-family-code, 'Fira Code', monospace);
     font-size: var(--font-size-14px, 14px);

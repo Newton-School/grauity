@@ -23,6 +23,7 @@ import StyledRoundButton from './RoundButton';
 import SkipIcon from './SkipIcon';
 import { AudioPlayerProps } from './types';
 import useAudio from './useAudio';
+import useAudioUrl from './useAudioUrl';
 import Waveform from './Waveform';
 
 const DEFAULT_RATES = [1, 1.5, 2];
@@ -59,7 +60,7 @@ const AudioPlayer = forwardRef<HTMLDivElement, AudioPlayerProps>(
 
         const labels = { ...AUDIO_PLAYER_LABELS, ...labelsProp };
         const audio = useAudio({
-            src,
+            src: useAudioUrl(src),
             duration: durationProp,
             shouldPauseOthers,
             onPlay,
@@ -69,7 +70,7 @@ const AudioPlayer = forwardRef<HTMLDivElement, AudioPlayerProps>(
         });
         const { isPlaying, time, duration, rate, hasError } = audio;
         const [readFrom, setReadFrom] = useState<{
-            src: string;
+            src: string | Blob;
             peaks: number[];
         } | null>(null);
         const canReadPeaks =

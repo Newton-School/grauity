@@ -28,7 +28,7 @@ export const StyledRulerScale = styled.div`
     height: calc(var(--timeline-nodes-height) + ${SCALE_HEIGHT}px);
     margin: 0 ${EDGE}px;
     cursor: ew-resize;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
     user-select: none;
 `;
 

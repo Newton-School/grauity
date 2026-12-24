@@ -2,7 +2,7 @@ import { AnimatePresence } from 'framer-motion';
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
-import { useEscapeKey, useMergedRefs } from '../../../hooks';
+import { useEscapeKey, useMergedRefs, useScrollFocus } from '../../../hooks';
 import { getFocusableElements } from '../../../hooks/useFocusTrap';
 import {
     useIsomorphicLayoutEffect,
@@ -71,6 +71,7 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
         const spacerRef = useRef<HTMLDivElement>(null);
         const hiddenHeight = useRef(0);
         const mergedRef = useMergedRefs(sheetRef, ref);
+        const contentRefs = useMergedRefs(contentRef, useScrollFocus(!isModal));
 
         const hasSnapPoints = snapPoints.length > 0;
         const hasHandle = showDragHandle || closeOnPullDown;
@@ -106,8 +107,8 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
             onCloseWithReason?.(reason);
         };
 
-        useEscapeKey(isOpen, () => {
-            if (closeOnEscape) {
+        useEscapeKey(isOpen, (event) => {
+            if (closeOnEscape && !event.defaultPrevented) {
                 handleClose('escape');
             }
         });
@@ -320,7 +321,7 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
                                     onClose={() => handleClose('close-button')}
                                 />
                                 <StyledBottomSheetContent
-                                    ref={contentRef}
+                                    ref={contentRefs}
                                     $height={!hasHandle && '100%'}
                                     $isColumn={isColumn}
                                     $hasSnapPoints={hasSnapPoints}

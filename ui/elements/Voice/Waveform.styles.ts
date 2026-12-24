@@ -36,7 +36,7 @@ export const StyledWaveform = styled.div<{
         $isSeekable &&
         css`
             cursor: pointer;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
 
             &:focus-visible {
                 ${focusRing}

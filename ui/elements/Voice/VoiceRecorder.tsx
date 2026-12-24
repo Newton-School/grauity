@@ -19,6 +19,7 @@ import {
     VoiceRecording,
 } from './types';
 import useAudio from './useAudio';
+import useAudioUrl from './useAudioUrl';
 import useFrameLoop from './useFrameLoop';
 import useHold from './useHold';
 import useVoiceRecorder from './useVoiceRecorder';
@@ -88,7 +89,7 @@ const VoiceRecorder = forwardRef<HTMLDivElement, VoiceRecorderProps>(
             reset: VoiceRecorderState['reset']
         ) => {
             onSend?.(result);
-            reset({ shouldKeepUrl: true });
+            reset();
         };
 
         const recorder = useVoiceRecorder({
@@ -107,7 +108,7 @@ const VoiceRecorder = forwardRef<HTMLDivElement, VoiceRecorderProps>(
         });
         const { status, error, duration, recording, getLevel } = recorder;
         const playback = useAudio({
-            src: recording?.url,
+            src: useAudioUrl(recording?.blob),
             duration: recording?.duration,
         });
 

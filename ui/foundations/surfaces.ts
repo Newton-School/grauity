@@ -48,6 +48,11 @@ export const raisedSurface = css`
     box-shadow: ${ELEVATIONS.card};
 `;
 
+const opaqueSurface = css`
+    background: ${SURFACES.raised};
+    backdrop-filter: none;
+`;
+
 export const glassSurface = css`
     corner-shape: var(--corner-shape, round);
     border: 1px solid ${SURFACES.line};
@@ -57,13 +62,20 @@ export const glassSurface = css`
     backdrop-filter: blur(20px) saturate(1.6);
 
     ${media.reducedTransparency} {
-        background: ${SURFACES.raised};
-        backdrop-filter: none;
+        ${opaqueSurface}
+    }
+
+    ${media.moreContrast} {
+        ${opaqueSurface}
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+        ${opaqueSurface}
     }
 `;
 
 export const SOLID_SHEEN =
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.07))';
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 32%, rgba(0, 0, 0, 0.07))';
 
 export const solidShadow = (color: string) =>
     `inset 0px 0px 0px var(--solid-ring, 0px) ${color}, inset 0px 1px 0px rgba(255, 255, 255, 0.24), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.1), 0px 1px 2px color-mix(in srgb, ${color} 40%, transparent), 0px 6px 12px -6px color-mix(in srgb, ${color} 56%, transparent), 0px 0px var(--solid-glow, 0px) color-mix(in srgb, ${color} var(--solid-glow-strength, 0%), transparent)`;

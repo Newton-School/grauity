@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import FilterBar from '.';
@@ -206,6 +206,39 @@ describe('FilterBar', () => {
             openSheet();
             fireEvent.keyDown(document.activeElement, { key: 'Escape' });
             expect(screen.queryByRole('dialog')).toBeNull();
+        });
+
+        it('keeps filters that the app does not control', () => {
+            const onUnmount = jest.fn();
+            const Probe = () => {
+                useEffect(
+                    () => () => {
+                        onUnmount();
+                    },
+                    []
+                );
+                return <hr />;
+            };
+            const { unmount } = render(
+                <StatefulFilterBar>
+                    <input aria-label="Project" defaultValue="" />
+                    <Probe />
+                </StatefulFilterBar>
+            );
+            openSheet();
+            fireEvent.change(screen.getByLabelText('Project'), {
+                target: { value: 'Web' },
+            });
+            fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+            expect(screen.queryByLabelText('Project')).toBeNull();
+            openSheet();
+            expect(
+                within(screen.getByRole('dialog')).getByLabelText('Project')
+            ).toHaveValue('Web');
+            expect(onUnmount).not.toHaveBeenCalled();
+            unmount();
+            expect(onUnmount).toHaveBeenCalledTimes(1);
+            expect(screen.queryByLabelText('Project')).toBeNull();
         });
 
         it('shows no button without filter controls', () => {

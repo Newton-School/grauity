@@ -1,6 +1,21 @@
 const NUMBER_DRAFT_PATTERN = /^-?\d*\.?\d*$/;
 
-export const cleanNumberText = (text: string) => text.replace(/[,\s]/g, '');
+const ONE_COMMA_PATTERN = /^[^.,]*,[^.,]*$/;
+
+const COMMA_GROUP_PATTERN = /^-?[1-9]\d{0,2},\d{3}$/;
+
+const DOT_GROUPS_PATTERN = /^-?[1-9]\d{0,2}(\.\d{3})+,\d*$/;
+
+const hasDecimalComma = (text: string) =>
+    DOT_GROUPS_PATTERN.test(text) ||
+    (ONE_COMMA_PATTERN.test(text) && !COMMA_GROUP_PATTERN.test(text));
+
+export const cleanNumberText = (text: string) => {
+    const compactText = text.replace(/\s/g, '');
+    return hasDecimalComma(compactText)
+        ? compactText.replace(/\./g, '').replace(',', '.')
+        : compactText.replace(/,/g, '');
+};
 
 export const isNumberDraft = (text: string, canBeNegative: boolean) =>
     NUMBER_DRAFT_PATTERN.test(text) &&

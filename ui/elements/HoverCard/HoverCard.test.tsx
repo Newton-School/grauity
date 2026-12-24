@@ -96,6 +96,27 @@ describe('HoverCard', () => {
         expect(onToggle).toHaveBeenLastCalledWith(true);
     });
 
+    it('sees a move in a browser that reports no distance', () => {
+        const onToggle = jest.fn();
+        renderCard({ onToggle });
+        const move = (screenX: number) => {
+            const event = new MouseEvent('pointermove', { screenX });
+            Object.assign(event, { pointerType: 'mouse' });
+            Object.defineProperties(event, {
+                movementX: { value: 0 },
+                movementY: { value: 0 },
+            });
+            fireEvent(trigger(), event);
+        };
+        move(10);
+        move(10);
+        wait(1000);
+        expect(onToggle).not.toHaveBeenCalled();
+        move(11);
+        wait(300);
+        expect(onToggle).toHaveBeenLastCalledWith(true);
+    });
+
     it('stays open while the pointer is on the card', () => {
         const onToggle = jest.fn();
         renderCard({ onToggle, defaultOpen: true });

@@ -115,12 +115,17 @@ const rememberPeaks = (src: string, peaks: number[]) => {
     knownPeaks.set(src, peaks);
 };
 
-export const readPeaks = async (src: string, signal?: AbortSignal) => {
-    if (knownPeaks.has(src)) {
+const loadAudio = async (src: string | Blob, signal?: AbortSignal) => {
+    const source = typeof src === 'string' ? await fetch(src, { signal }) : src;
+    return source.arrayBuffer();
+};
+
+export const readPeaks = async (src: string | Blob, signal?: AbortSignal) => {
+    const isFile = typeof src === 'string';
+    if (isFile && knownPeaks.has(src)) {
         return knownPeaks.get(src);
     }
-    const response = await fetch(src, { signal });
-    const data = await response.arrayBuffer();
+    const data = await loadAudio(src, signal);
     const context = getDecoder() ?? getAudioContext();
     if (!context) {
         throw new Error('Web Audio is not available');
@@ -128,7 +133,9 @@ export const readPeaks = async (src: string, signal?: AbortSignal) => {
     try {
         const buffer = await context.decodeAudioData(data);
         const peaks = getPeaksFromSamples(buffer.getChannelData(0));
-        rememberPeaks(src, peaks);
+        if (isFile) {
+            rememberPeaks(src, peaks);
+        }
         return peaks;
     } finally {
         (context as AudioContext).close?.();

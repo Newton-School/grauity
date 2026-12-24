@@ -25,6 +25,8 @@ const useMenuPosition = (
             return undefined;
         }
 
+        const isSideways = /^(left|right)/.test(placement);
+
         return autoUpdate(anchor, menu, () => {
             computePosition(anchor, menu, {
                 placement,
@@ -32,7 +34,10 @@ const useMenuPosition = (
                 middleware: [
                     offsetMiddleware(offset),
                     flip({ padding: VIEWPORT_PADDING }),
-                    shift({ padding: VIEWPORT_PADDING }),
+                    shift({
+                        padding: VIEWPORT_PADDING,
+                        crossAxis: isSideways,
+                    }),
                     size({
                         padding: VIEWPORT_PADDING,
                         apply({

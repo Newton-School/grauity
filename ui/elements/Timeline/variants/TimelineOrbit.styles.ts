@@ -42,7 +42,7 @@ export const StyledOrbitDial = styled.div`
     inset: 0;
     overflow: hidden;
     cursor: grab;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
     user-select: none;
     mask-image: linear-gradient(
             #000 ${APEX + 40}px,

@@ -1,3 +1,4 @@
+import { media } from '../../foundations/breakpoints';
 import {
     DARK_SURFACE,
     LIGHT_ELEVATION,
@@ -76,12 +77,48 @@ const LIQUID_EDGE = {
     dark: 'inset 0.5px 1px 1px rgba(255, 255, 255, 0.56), inset -0.5px -1px 1px rgba(255, 255, 255, 0.24), inset 0px 0px 14px rgba(255, 255, 255, 0.08), inset 0px -10px 20px -12px rgba(0, 0, 0, 0.5)',
 };
 
+const getTextTokens = (
+    ink: string,
+    shades: Record<string, string>
+): Tokens => ({
+    'text-emphasis-secondary-default': `rgba(${ink}, 0.84)`,
+    'text-emphasis-primary-disabled': `rgba(${ink}, 0.72)`,
+    ...Object.keys(shades).reduce(
+        (tokens, color) => ({
+            ...tokens,
+            [`text-emphasis-${color}-default`]: shades[color],
+        }),
+        {}
+    ),
+});
+
+const TEXT = {
+    light: getTextTokens('22, 25, 29', {
+        brand: 'var(--brand-700, #004599)',
+        success: 'var(--success-700, #005c3d)',
+        warning: 'var(--warning-700, #802d00)',
+        error: 'var(--error-600, #a01b22)',
+        yellow: 'var(--yellow-800, #5c2900)',
+        purple: 'var(--purple-700, #46279b)',
+    }),
+    dark: {
+        ...getTextTokens('255, 255, 255', {
+            brand: 'var(--brand-200, #94c4ff)',
+            success: 'var(--success-200, #7ee7b8)',
+            warning: 'var(--warning-200, #ffb286)',
+            error: 'var(--error-200, #fa9499)',
+            yellow: 'var(--yellow-200, #ffd580)',
+            purple: 'var(--purple-200, #cebcfe)',
+        }),
+        'text-emphasis-white-disabled': 'rgba(255, 255, 255, 0.72)',
+    },
+};
+
 const GLASS: ThemedTokens = {
     light: {
         ...RESET,
         ...getTints(16, 'rgba(255, 255, 255, 0.72)'),
-        'text-emphasis-secondary-default': 'rgba(22, 25, 29, 0.76)',
-        'text-emphasis-primary-disabled': 'rgba(22, 25, 29, 0.52)',
+        ...TEXT.light,
         ...getElevations(FROST_EDGE.light, {
             control: '0px 1px 3px rgba(0, 36, 82, 0.12)',
             card: '0px 8px 24px -8px rgba(0, 36, 82, 0.16)',
@@ -90,22 +127,21 @@ const GLASS: ThemedTokens = {
             floating: '0px 32px 64px -16px rgba(0, 36, 82, 0.32)',
             dialog: '0px 48px 96px -24px rgba(0, 36, 82, 0.4)',
         }),
-        'bg-subtle-raised-default': 'rgba(255, 255, 255, 0.58)',
-        'bg-subtle-overlay-default': 'rgba(255, 255, 255, 0.72)',
-        'bg-subtle-sunken-default': 'rgba(255, 255, 255, 0.32)',
+        'bg-subtle-raised-default': 'rgba(255, 255, 255, 0.72)',
+        'bg-subtle-overlay-default': 'rgba(255, 255, 255, 0.84)',
+        'bg-subtle-sunken-default': 'rgba(255, 255, 255, 0.44)',
         'bg-subtle-control-default': 'rgba(255, 255, 255, 0.8)',
         'border-subtle-surface-default': 'rgba(22, 25, 29, 0.1)',
         'bg-subtle-track-default': 'rgba(22, 25, 29, 0.1)',
         'backdrop-filter': 'blur(24px) saturate(1.8)',
-        'bg-subtle-primary-default': 'rgba(255, 255, 255, 0.56)',
-        'bg-subtle-primary-hover': 'rgba(255, 255, 255, 0.8)',
+        'bg-subtle-primary-default': 'rgba(255, 255, 255, 0.72)',
+        'bg-subtle-primary-hover': 'rgba(255, 255, 255, 0.88)',
         'bg-subtle-secondary-default': 'rgba(255, 255, 255, 0.36)',
     },
     dark: {
         ...RESET,
         ...getTints(26, 'rgba(11, 12, 14, 0.56)'),
-        'text-emphasis-secondary-default': 'rgba(255, 255, 255, 0.8)',
-        'text-emphasis-primary-disabled': 'rgba(255, 255, 255, 0.54)',
+        ...TEXT.dark,
         ...getElevations(FROST_EDGE.dark, {
             control: '0px 1px 3px rgba(0, 0, 0, 0.4)',
             card: '0px 8px 24px -8px rgba(0, 0, 0, 0.5)',
@@ -114,14 +150,14 @@ const GLASS: ThemedTokens = {
             floating: '0px 32px 64px -16px rgba(0, 0, 0, 0.72)',
             dialog: '0px 48px 96px -24px rgba(0, 0, 0, 0.8)',
         }),
-        'bg-subtle-raised-default': 'rgba(22, 25, 29, 0.6)',
-        'bg-subtle-overlay-default': 'rgba(22, 25, 29, 0.72)',
+        'bg-subtle-raised-default': 'rgba(22, 25, 29, 0.72)',
+        'bg-subtle-overlay-default': 'rgba(22, 25, 29, 0.84)',
         'bg-subtle-sunken-default': 'rgba(0, 0, 0, 0.2)',
         'bg-subtle-control-default': 'rgba(11, 12, 14, 0.6)',
         'border-subtle-surface-default': 'rgba(255, 255, 255, 0.14)',
         'bg-subtle-track-default': 'rgba(255, 255, 255, 0.14)',
         'backdrop-filter': 'blur(24px) saturate(1.8)',
-        'bg-subtle-primary-default': 'rgba(22, 25, 29, 0.52)',
+        'bg-subtle-primary-default': 'rgba(22, 25, 29, 0.72)',
         'bg-subtle-primary-hover': 'rgba(255, 255, 255, 0.12)',
         'bg-subtle-secondary-default': 'rgba(255, 255, 255, 0.07)',
     },
@@ -139,14 +175,14 @@ const LIQUID_GLASS: ThemedTokens = {
             floating: '0px 32px 64px -16px rgba(0, 36, 82, 0.36)',
             dialog: '0px 48px 96px -24px rgba(0, 36, 82, 0.44)',
         }),
-        'bg-subtle-raised-default': 'rgba(255, 255, 255, 0.34)',
-        'bg-subtle-overlay-default': 'rgba(255, 255, 255, 0.56)',
-        'bg-subtle-sunken-default': 'rgba(255, 255, 255, 0.2)',
-        'bg-subtle-control-default': 'rgba(255, 255, 255, 0.62)',
+        'bg-subtle-raised-default': 'rgba(255, 255, 255, 0.6)',
+        'bg-subtle-overlay-default': 'rgba(255, 255, 255, 0.76)',
+        'bg-subtle-sunken-default': 'rgba(255, 255, 255, 0.36)',
+        'bg-subtle-control-default': 'rgba(255, 255, 255, 0.76)',
         'backdrop-filter': 'blur(10px) saturate(1.8) brightness(1.06)',
-        'bg-subtle-primary-default': 'rgba(255, 255, 255, 0.4)',
-        'bg-subtle-primary-hover': 'rgba(255, 255, 255, 0.64)',
-        'alpha-solid': '88%',
+        'bg-subtle-primary-default': 'rgba(255, 255, 255, 0.64)',
+        'bg-subtle-primary-hover': 'rgba(255, 255, 255, 0.8)',
+        'alpha-solid': '94%',
     },
     dark: {
         ...GLASS.dark,
@@ -159,11 +195,11 @@ const LIQUID_GLASS: ThemedTokens = {
             floating: '0px 32px 64px -16px rgba(0, 0, 0, 0.72)',
             dialog: '0px 48px 96px -24px rgba(0, 0, 0, 0.8)',
         }),
-        'bg-subtle-raised-default': 'rgba(22, 25, 29, 0.46)',
-        'bg-subtle-overlay-default': 'rgba(22, 25, 29, 0.56)',
+        'bg-subtle-raised-default': 'rgba(22, 25, 29, 0.64)',
+        'bg-subtle-overlay-default': 'rgba(22, 25, 29, 0.76)',
         'backdrop-filter': 'blur(10px) saturate(1.8) brightness(0.9)',
-        'bg-subtle-primary-default': 'rgba(22, 25, 29, 0.4)',
-        'alpha-solid': '84%',
+        'bg-subtle-primary-default': 'rgba(22, 25, 29, 0.64)',
+        'alpha-solid': '92%',
     },
 };
 
@@ -184,6 +220,7 @@ const NEON: ThemedTokens = {
     light: {
         ...RESET,
         ...LIGHT_SURFACE,
+        ...TEXT.light,
         ...getTints(14),
         ...getNeonElevations(44, 22, 18),
         'bg-subtle-raised-default': 'rgba(255, 255, 255, 0.88)',
@@ -200,6 +237,7 @@ const NEON: ThemedTokens = {
     dark: {
         ...RESET,
         ...DARK_SURFACE,
+        ...TEXT.dark,
         ...getTints(24),
         ...getNeonElevations(72, 34, 24),
         'bg-subtle-raised-default': getNight(80),
@@ -256,6 +294,12 @@ const OPAQUE: ThemedTokens = {
     dark: getOpaqueTokens(DARK_SURFACE),
 };
 
+const OPAQUE_CONDITIONS = [
+    media.reducedTransparency,
+    media.moreContrast,
+    '@supports not (backdrop-filter: blur(1px))',
+];
+
 const withLens = (tokens: Tokens): Tokens => ({
     ...tokens,
     'backdrop-filter': `blur(2px) ${getLensFilter(
@@ -274,9 +318,11 @@ const buildNamedLook = (name: LookName, canRefract: boolean) => {
             ? { light: withLens(light), dark: withLens(dark) }
             : { light, dark }
     )}
-@media (prefers-reduced-transparency: reduce) {
+${OPAQUE_CONDITIONS.map(
+        (condition) => `${condition} {
 ${getThemedRules(OPAQUE)}
-}`;
+}`
+    ).join('\n')}`;
 };
 
 const toTokens = (overrides: TokenOverrides = {}): Tokens =>

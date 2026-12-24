@@ -72,10 +72,16 @@ const useHoverCard = ({
         }
         let isTouch = false;
         let isInside = false;
+        let lastPoint: string | null = null;
 
         const enter = (event: PointerEvent) => {
             const { pointerType, buttons, movementX, movementY } = event;
-            const isStill = movementX === 0 && movementY === 0;
+            const point = `${event.screenX},${event.screenY}`;
+            const isStill =
+                movementX === 0 &&
+                movementY === 0 &&
+                (lastPoint === null || lastPoint === point);
+            lastPoint = point;
             if (isInside || pointerType === 'touch' || buttons || isStill) {
                 return;
             }
@@ -88,6 +94,7 @@ const useHoverCard = ({
             pointermove: enter,
             pointerleave: ({ pointerType }: PointerEvent) => {
                 isInside = false;
+                lastPoint = null;
                 if (pointerType !== 'touch') {
                     change(false, closeDelay);
                 }

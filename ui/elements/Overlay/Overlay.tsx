@@ -1,18 +1,30 @@
-import React, { forwardRef, useEffect, useRef } from 'react';
+import React, {
+    forwardRef,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import ReactDOM from 'react-dom';
 
 import GrauityLazyMotion from '../../../common/motion';
 import {
     useDisableBodyScroll,
     useFocusTrap,
+    useMergedRefs,
     useReturnFocus,
 } from '../../../hooks';
+import { useIsomorphicLayoutEffect } from '../../../hooks/useSwipe';
 import ThemeScope from '../ThemeScope';
 import {
     StyledOverlay,
     StyledOverlayContent,
     StyledOverlayContentChildren,
 } from './Overlay.styles';
+import OverlayContext, {
+    hasFocusInLayer,
+    OverlayLayer,
+} from './OverlayContext';
 import { OverlayProps } from './types';
 
 const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
@@ -35,20 +47,39 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
         ...rest
     } = props;
 
+    const overlayRef = useRef<HTMLDivElement>(null);
+    const mergedRef = useMergedRefs(overlayRef, ref);
     const childrenRef = useRef<HTMLDivElement>(null);
+    const parentLayer = useContext(OverlayContext);
+    const [layer] = useState<OverlayLayer>(() => ({
+        overlayRef,
+        focusRef: shouldTrapFocus ? childrenRef : undefined,
+        nestedLayers: new Set(),
+        isMounted: false,
+    }));
+    const [parentFocusRef] = useState(() =>
+        parentLayer?.isMounted ? undefined : parentLayer?.focusRef
+    );
 
     useDisableBodyScroll(shouldDisableScroll);
-    useReturnFocus(childrenRef, shouldReturnFocus);
+    useReturnFocus(childrenRef, shouldReturnFocus, parentFocusRef);
     useFocusTrap(childrenRef, shouldTrapFocus);
 
+    useIsomorphicLayoutEffect(() => {
+        const [firstNestedLayer] = Array.from(layer.nestedLayers);
+        firstNestedLayer?.overlayRef.current?.before(overlayRef.current);
+        layer.isMounted = true;
+        parentLayer?.nestedLayers.add(layer);
+        return () => {
+            parentLayer?.nestedLayers.delete(layer);
+        };
+    }, []);
+
     useEffect(() => {
-        const hasFocusInside = childrenRef.current?.contains(
-            document.activeElement
-        );
         if (
             shouldFocusOnFirstElement &&
             childrenRef.current &&
-            !hasFocusInside
+            !hasFocusInLayer(layer)
         ) {
             const firstFocusableElement = childrenRef.current.querySelector(
                 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -99,7 +130,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
     return ReactDOM.createPortal(
         <GrauityLazyMotion>
             <StyledOverlay
-                ref={ref}
+                ref={mergedRef}
                 onClick={handleOverlayClick}
                 $shouldTintOverlay={shouldTintOverlay}
                 $shouldBlurOverlay={shouldBlurOverlay}
@@ -121,7 +152,9 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>((props, ref) => {
                         ref={childrenRef}
                         tabIndex={shouldTrapFocus ? -1 : undefined}
                     >
-                        {children}
+                        <OverlayContext.Provider value={layer}>
+                            {children}
+                        </OverlayContext.Provider>
                     </StyledOverlayContentChildren>
                 </ThemeScope>
             </StyledOverlay>

@@ -26,7 +26,7 @@ export const StyledSparkline = styled.div<{
     container-type: size;
     height: ${({ $height }) => $height}px;
     margin-right: ${({ $isBackdrop }) => ($isBackdrop ? 0 : 4)}px;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
 `;
 
 export const StyledSparklineCanvas = styled.div`

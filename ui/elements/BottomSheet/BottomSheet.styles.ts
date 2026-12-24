@@ -183,6 +183,11 @@ export const StyledBottomSheetContent = styled.div<StyledBottomSheetContentProps
     overflow-x: hidden;
     overflow-y: auto;
 
+    &:focus-visible {
+        ${focusRing}
+        outline-offset: -3px;
+    }
+
     ${({ $height }) =>
         $height &&
         css`

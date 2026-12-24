@@ -12,6 +12,7 @@ import {
     useEscapeKey,
     useMergedRefs,
     useReturnFocus,
+    useScrollFocus,
 } from '../../../hooks';
 import { isMotionReduced, MOTION_TRANSITIONS } from '../../foundations';
 import { IconSlot, IconValue } from '../Icon';
@@ -140,6 +141,7 @@ const FloatingPanelWindow = forwardRef<
     const gripRef = useRef<HTMLButtonElement>(null);
     const cornerRef = useRef<HTMLButtonElement>(null);
     const mergedRef = useMergedRefs(windowRef, ref);
+    const bodyRef = useScrollFocus();
     const labels = { ...DEFAULT_LABELS, ...labelsProp };
     const { level, isFront, bringToFront } = usePanelOrder(id);
     const { isDragging, start } = usePointerDrag();
@@ -489,6 +491,7 @@ const FloatingPanelWindow = forwardRef<
                 </StyledFloatingPanelHeader>
                 <StyledFloatingPanelBody
                     {...slot('body')}
+                    ref={bodyRef}
                     $isMinimized={isMinimized}
                     $padding={`var(--spacing-${contentPadding}, ${contentPadding})`}
                     onScroll={(event) =>

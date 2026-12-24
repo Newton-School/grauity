@@ -238,8 +238,8 @@ export default function PopOver(props: PopOverProps) {
         }
     };
 
-    useEscapeKey(isOpen, () => {
-        if (closeOnEscape) {
+    useEscapeKey(isOpen, (event) => {
+        if (closeOnEscape && !event.defaultPrevented) {
             onClose();
         }
     });

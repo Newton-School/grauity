@@ -127,6 +127,30 @@ describe('AudioPlayer', () => {
         expect(second).toHaveAccessibleName('Pause');
     });
 
+    it('plays a blob and frees its address', () => {
+        const createObjectURL = jest
+            .fn()
+            .mockReturnValueOnce('blob:1')
+            .mockReturnValueOnce('blob:2');
+        const revokeObjectURL = jest.fn();
+        Object.assign(URL, { createObjectURL, revokeObjectURL });
+        const [first, second] = [new Blob(['1']), new Blob(['2'])];
+        const { container, rerender, unmount } = render(
+            <AudioPlayer src={first} peaks={[1]} />
+        );
+        const audio = container.querySelector('audio');
+        expect(audio).toHaveAttribute('src', 'blob:1');
+        rerender(<AudioPlayer src={first} peaks={[1]} size="small" />);
+        expect(createObjectURL).toHaveBeenCalledTimes(1);
+        rerender(<AudioPlayer src={second} peaks={[1]} />);
+        expect(audio).toHaveAttribute('src', 'blob:2');
+        expect(revokeObjectURL.mock.calls).toEqual([['blob:1']]);
+        rerender(<AudioPlayer src="/note.mp3" peaks={[1]} />);
+        expect(audio).toHaveAttribute('src', '/note.mp3');
+        unmount();
+        expect(revokeObjectURL.mock.calls).toEqual([['blob:1'], ['blob:2']]);
+    });
+
     it('can play next to another player', () => {
         render(
             <>

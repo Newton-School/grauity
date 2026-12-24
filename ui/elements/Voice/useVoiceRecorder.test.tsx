@@ -80,26 +80,12 @@ describe('useVoiceRecorder', () => {
         }
     );
 
-    it('gives the url away only when the caller keeps it', async () => {
-        const { result, unmount } = await record();
+    it('gives a blob and holds no address of it', async () => {
+        const { result } = await record();
         act(() => result.current.stop());
-        act(() => result.current.reset({ shouldKeepUrl: true }));
-        expect(result.current.recording).toBeNull();
-        expect(audio.revokeObjectURL).not.toHaveBeenCalled();
-
-        await act(() => result.current.start());
-        act(() => result.current.stop());
+        expect(result.current.recording.blob).toBeInstanceOf(Blob);
+        expect(audio.createObjectURL).not.toHaveBeenCalled();
         act(() => result.current.reset());
-        expect(audio.revokeObjectURL.mock.calls).toEqual([['blob:2']]);
-
-        await act(() => result.current.start());
-        act(() => result.current.stop());
-        await act(() => result.current.start());
-        expect(audio.revokeObjectURL).toHaveBeenLastCalledWith('blob:3');
-
-        act(() => result.current.stop());
-        unmount();
-        expect(audio.revokeObjectURL).toHaveBeenLastCalledWith('blob:4');
-        expect(audio.revokeObjectURL).toHaveBeenCalledTimes(3);
+        expect(result.current.recording).toBeNull();
     });
 });
