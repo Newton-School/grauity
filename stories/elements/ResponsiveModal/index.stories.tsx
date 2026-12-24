@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
-import Button from 'ui/elements/Button';
-import TextField from 'ui/elements/Form/TextField';
-import ResponsiveModal, {
-    ResponsiveModalProps,
-} from 'ui/elements/ResponsiveModal';
+import { ResponsiveModalProps } from 'ui/elements/ResponsiveModal';
+import { NSButton, NSResponsiveModal, NSTextField } from 'ui/index';
 
 export default {
-    title: 'Elements/ResponsiveModal',
-    component: ResponsiveModal,
+    title: 'Elements/NSResponsiveModal',
+    component: NSResponsiveModal,
 };
 
 const Template = (args: ResponsiveModalProps) => {
@@ -15,19 +12,19 @@ const Template = (args: ResponsiveModalProps) => {
 
     return (
         <>
-            <Button onClick={() => setIsOpen(true)}>Edit profile</Button>
-            <ResponsiveModal
+            <NSButton onClick={() => setIsOpen(true)}>Edit profile</NSButton>
+            <NSResponsiveModal
                 {...args}
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
                 action={
-                    <Button fullWidth onClick={() => setIsOpen(false)}>
+                    <NSButton fullWidth onClick={() => setIsOpen(false)}>
                         Save
-                    </Button>
+                    </NSButton>
                 }
             >
-                <TextField name="name" label="Name" placeholder="Your name" />
-            </ResponsiveModal>
+                <NSTextField name="name" label="Name" placeholder="Your name" />
+            </NSResponsiveModal>
         </>
     );
 };

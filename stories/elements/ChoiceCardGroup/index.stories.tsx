@@ -1,44 +1,50 @@
 import React from 'react';
-import ChoiceCardGroup from 'ui/elements/ChoiceCardGroup';
-import { ChoiceCardGroupProps } from 'ui/elements/ChoiceCardGroup/types';
-import Tag from 'ui/elements/Tag';
+import {
+    ChoiceCardGroupProps,
+    ChoiceCardOption,
+} from 'ui/elements/ChoiceCardGroup/types';
+import { NSChip, NSChoiceCardGroup } from 'ui/index';
 
 export default {
-    title: 'Elements/ChoiceCardGroup',
-    component: ChoiceCardGroup,
+    title: 'Elements/NSChoiceCardGroup',
+    component: NSChoiceCardGroup,
 };
 
-const Template = (args: ChoiceCardGroupProps) => <ChoiceCardGroup {...args} />;
+const Template = (args: ChoiceCardGroupProps) => (
+    <NSChoiceCardGroup {...args} />
+);
 
 const defaultArgs: ChoiceCardGroupProps = {
-    label: 'How do you want to pay?',
+    label: 'Choose a plan',
     options: [
         {
-            value: 'full',
-            title: 'Pay in full',
-            description: 'Pay the full fee today and save ₹5,000.',
-            icon: 'currency-rupee-filled',
+            value: 'starter',
+            title: 'Starter',
+            description: 'One workspace and up to three members.',
+            icon: 'person',
         },
         {
-            value: 'emi',
-            title: 'Monthly EMI',
-            description: 'Pay in 12 months with no extra cost.',
-            icon: 'calender',
-            badge: (
-                <Tag onButtonClick={null} shouldTruncateText={false}>
-                    Popular
-                </Tag>
-            ),
+            value: 'team',
+            title: 'Team',
+            description: 'Unlimited workspaces, roles and shared templates.',
+            icon: 'users',
+            badge: <NSChip variant="purple">Popular</NSChip>,
         },
         {
-            value: 'later',
-            title: 'Pay after placement',
-            description: 'Not available for this course.',
+            value: 'business',
+            title: 'Business',
+            description: 'Single sign-on, audit log and priority support.',
             icon: 'briefcase',
+        },
+        {
+            value: 'custom',
+            title: 'Custom',
+            description: 'Not available in your region.',
+            icon: 'gear',
             isDisabled: true,
         },
     ],
-    defaultValue: 'emi',
+    defaultValue: 'team',
     columns: 2,
     isRequired: false,
     isDisabled: false,
@@ -49,30 +55,106 @@ const defaultArgs: ChoiceCardGroupProps = {
 export const Component = Template.bind({});
 Component.args = defaultArgs;
 
+export const Vertical = Template.bind({});
+Vertical.args = {
+    ...defaultArgs,
+    columns: 3,
+    layout: 'vertical',
+    options: defaultArgs.options.slice(0, 3),
+};
+
 export const Multiple = Template.bind({});
 Multiple.args = {
-    label: 'Which roles do you want?',
+    label: 'Which updates do you want?',
     helpMessage: 'Select all that apply.',
     multiple: true,
-    columns: 3,
-    defaultValue: ['frontend', 'data'],
+    columns: 2,
+    defaultValue: ['product', 'security'],
     options: [
-        { value: 'frontend', title: 'Frontend Engineer' },
-        { value: 'backend', title: 'Backend Engineer' },
-        { value: 'data', title: 'Data Analyst' },
-        { value: 'product', title: 'Product Manager' },
+        { value: 'product', title: 'Product news' },
+        { value: 'security', title: 'Security alerts' },
+        { value: 'billing', title: 'Invoices and billing' },
+        { value: 'events', title: 'Events' },
     ],
 };
 
-export const OneColumn = Template.bind({});
-OneColumn.args = { ...defaultArgs, columns: 1 };
+export const LetterMarkers = Template.bind({});
+LetterMarkers.args = {
+    label: 'Which layout do you prefer?',
+    columns: 1,
+    marker: 'letter',
+    defaultValue: 'board',
+    options: [
+        { value: 'list', title: 'List' },
+        { value: 'board', title: 'Board' },
+        { value: 'calendar', title: 'Calendar' },
+    ],
+};
+
+export const WithResults = Template.bind({});
+WithResults.args = {
+    label: 'Which changes can we publish?',
+    columns: 1,
+    marker: 'letter',
+    multiple: true,
+    isReadOnly: true,
+    defaultValue: ['header', 'footer'],
+    options: [
+        {
+            value: 'header',
+            title: 'Header',
+            status: 'success',
+            statusLabel: 'Approved',
+        },
+        {
+            value: 'footer',
+            title: 'Footer',
+            description: 'Two links do not work.',
+            status: 'error',
+            statusLabel: 'Rejected',
+        },
+        {
+            value: 'pricing',
+            title: 'Pricing table',
+            status: 'warning',
+            statusLabel: 'Needs review',
+        },
+        { value: 'blog', title: 'Blog' },
+    ],
+};
+
+export const CustomContent = Template.bind({});
+CustomContent.args = {
+    label: 'Accent colour',
+    columns: 3,
+    marker: 'none',
+    defaultValue: 'brand',
+    options: [
+        { value: 'brand', title: 'Ocean' },
+        { value: 'purple', title: 'Iris' },
+        { value: 'success', title: 'Forest' },
+    ],
+    renderOption: (option: ChoiceCardOption) => (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span
+                style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    background: `var(--bg-emphasis-${option.value}-default)`,
+                }}
+            />
+            {option.title}
+        </span>
+    ),
+};
 
 export const WithError = Template.bind({});
 WithError.args = {
     ...defaultArgs,
     defaultValue: undefined,
     isRequired: true,
-    errorMessage: 'Select a payment plan to continue.',
+    errorMessage: 'Select a plan to continue.',
 };
 
 export const Disabled = Template.bind({});

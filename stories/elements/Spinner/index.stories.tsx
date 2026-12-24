@@ -1,31 +1,30 @@
 import React from 'react';
-import { Inline } from 'ui/elements/Layout';
-import Spinner from 'ui/elements/Spinner';
 import { SpinnerProps } from 'ui/elements/Spinner/types';
+import { NSInline, NSSpinner } from 'ui/index';
 
 export default {
-    title: 'Elements/Spinner',
-    component: Spinner,
+    title: 'Elements/NSSpinner',
+    component: NSSpinner,
 };
 
-const Template = (args: SpinnerProps) => <Spinner {...args} />;
+const Template = (args: SpinnerProps) => <NSSpinner {...args} />;
 
 export const Component = Template.bind({});
 
-Component.args = { size: 'medium', label: 'Loading assignments' };
+Component.args = { size: 'medium', label: 'Loading tasks' };
 
 export const Sizes = () => (
-    <Inline gap="24px">
-        <Spinner size="small" />
-        <Spinner size="medium" />
-        <Spinner size="large" />
-    </Inline>
+    <NSInline gap="24px">
+        <NSSpinner size="small" />
+        <NSSpinner size="medium" />
+        <NSSpinner size="large" />
+    </NSInline>
 );
 
 export const Colors = () => (
-    <Inline gap="24px">
-        <Spinner color="var(--bg-emphasis-success-default, #009965)" />
-        <Spinner color="var(--bg-emphasis-error-default, #d22d3a)" />
-        <Spinner color="var(--text-emphasis-secondary-default, #5b6271)" />
-    </Inline>
+    <NSInline gap="24px">
+        <NSSpinner color="var(--bg-emphasis-success-default, #009965)" />
+        <NSSpinner color="var(--bg-emphasis-error-default, #d22d3a)" />
+        <NSSpinner color="var(--text-emphasis-secondary-default, #5b6271)" />
+    </NSInline>
 );

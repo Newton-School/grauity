@@ -1,21 +1,21 @@
 import React from 'react';
-import TagInput from 'ui/elements/TagInput';
 import { TagInputProps } from 'ui/elements/TagInput/types';
+import { NSTagInput } from 'ui/index';
 
 export default {
-    title: 'Elements/TagInput',
-    component: TagInput,
+    title: 'Elements/NSTagInput',
+    component: NSTagInput,
 };
 
-const Template = (args: TagInputProps) => <TagInput {...args} />;
+const Template = (args: TagInputProps) => <NSTagInput {...args} />;
 
 const defaultArgs: TagInputProps = {
-    name: 'skills',
-    label: 'Skills',
-    placeholder: 'Type a skill and press Enter',
-    defaultValue: ['React', 'TypeScript', 'SQL'],
+    name: 'labels',
+    label: 'Labels',
+    placeholder: 'Type a label and press Enter',
+    defaultValue: ['Design', 'Website', 'Urgent'],
     maxTags: 5,
-    helpMessage: 'Add up to 5 skills.',
+    helpMessage: 'Add up to 5 labels.',
     isDisabled: false,
     isReadOnly: false,
 };
@@ -34,8 +34,10 @@ Emails.args = {
     label: 'Invite by email',
     placeholder: 'name@example.com',
     helpMessage: 'You can paste many emails.',
-    defaultValue: ['asha@example.com'],
+    defaultValue: ['maya@example.com', 'omar@example.com'],
     maxTags: undefined,
+    icon: 'email',
+    tagColor: 'brand',
     validateTag: (tag: string) =>
         tag.includes('@') ? undefined : 'Enter a valid email.',
 };

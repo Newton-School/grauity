@@ -1,6 +1,5 @@
 import React from 'react';
-import Table from 'ui/elements/Table';
-import { BREAKPOINTS, media } from 'ui/foundations';
+import { NS_BREAKPOINTS, nsMedia, NSTable } from 'ui/index';
 
 import TokenBlock from '../../helper-components/TokenBlock';
 
@@ -9,10 +8,10 @@ export default {
     tags: ['!autodocs'],
 };
 
-const NAMES = Object.keys(BREAKPOINTS) as (keyof typeof BREAKPOINTS)[];
+const NAMES = Object.keys(NS_BREAKPOINTS) as (keyof typeof NS_BREAKPOINTS)[];
 
 export const Breakpoints = () => (
-    <Table
+    <NSTable
         columns={[
             { key: 'name', display: 'Name', align: 'left' },
             { key: 'width', display: 'Last width', align: 'left' },
@@ -21,12 +20,16 @@ export const Breakpoints = () => (
         ]}
         rows={NAMES.map((name) => ({
             name: { display: name },
-            width: { display: `${BREAKPOINTS[name]}px` },
+            width: { display: `${NS_BREAKPOINTS[name]}px` },
             upTo: {
-                render: () => <TokenBlock copy>{media.upTo(name)}</TokenBlock>,
+                render: () => (
+                    <TokenBlock copy>{nsMedia.upTo(name)}</TokenBlock>
+                ),
             },
             above: {
-                render: () => <TokenBlock copy>{media.above(name)}</TokenBlock>,
+                render: () => (
+                    <TokenBlock copy>{nsMedia.above(name)}</TokenBlock>
+                ),
             },
         }))}
         borderAround={false}

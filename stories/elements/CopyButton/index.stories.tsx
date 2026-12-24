@@ -1,35 +1,42 @@
 import React from 'react';
-import CopyButton from 'ui/elements/CopyButton';
 import { CopyButtonProps } from 'ui/elements/CopyButton/types';
-import { Inline } from 'ui/elements/Layout';
-import Typography from 'ui/elements/Typography';
+import { NSCopyButton, NSInline, NSTypography } from 'ui/index';
 
 export default {
-    title: 'Elements/CopyButton',
-    component: CopyButton,
+    title: 'Elements/NSCopyButton',
+    component: NSCopyButton,
 };
 
-const Template = (args: CopyButtonProps) => <CopyButton {...args} />;
+const Template = (args: CopyButtonProps) => <NSCopyButton {...args} />;
 
 export const Component = Template.bind({});
-
 Component.args = {
-    text: 'https://my.newtonschool.co/course/dsa',
-    label: 'Copy link',
-    copiedLabel: 'Link copied',
+    text: 'https://example.com/invite/8f2k',
+    buttonText: 'Copy link',
+    copiedText: 'Link copied',
 };
 
 export const IconOnly = () => (
-    <Inline gap="4px">
-        <Typography variant="paragraph-md-p3">NST-2027-0418</Typography>
-        <CopyButton
-            text="NST-2027-0418"
-            label="Copy the student ID"
+    <NSInline gap="4px">
+        <NSTypography variant="paragraph-md-p3">INV-2041-0418</NSTypography>
+        <NSCopyButton
+            text="INV-2041-0418"
+            buttonText="Copy the invoice number"
             isIconOnly
         />
-    </Inline>
+    </NSInline>
 );
 
-export const Disabled = Template.bind({});
+export const CustomIcons = Template.bind({});
+CustomIcons.args = {
+    text: 'https://example.com/invite/8f2k',
+    buttonText: 'Share',
+    copiedText: 'Ready to paste',
+    variant: 'secondary',
+    copyIcon: 'link',
+    copiedIcon: 'check-circle-filled',
+    resetAfter: 4000,
+};
 
-Disabled.args = { text: '', isDisabled: true };
+export const Disabled = Template.bind({});
+Disabled.args = { text: '', disabled: true };

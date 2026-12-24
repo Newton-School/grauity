@@ -1,10 +1,12 @@
 import {
+    withLook,
     withTheme,
     withStorybookTheme,
     withThemeBackground,
     withPadding,
 } from './decorators';
 import '../ui/css/index.scss';
+import './fonts.css';
 
 import STORYBOOK_THEME from './theme';
 
@@ -28,6 +30,7 @@ export const parameters = {
 
 // Storybook Decorators
 export const decorators = [
+    withLook,
     // // Grauity init
     // withGrauityInit,
     // Component theme
@@ -53,6 +56,22 @@ export const globalTypes = {
                 { value: 'light', title: 'Light', icon: 'sun' },
                 { value: 'dark', title: 'Dark', icon: 'moon' },
                 { value: 'system', title: 'System', icon: 'mirror' },
+            ],
+            showName: true,
+            dynamicTitle: true,
+        },
+    },
+    look: {
+        name: 'Look',
+        description: 'Look of the components',
+        defaultValue: 'solid',
+        toolbar: {
+            title: 'Look',
+            items: [
+                { value: 'solid', title: 'Solid' },
+                { value: 'glass', title: 'Glass' },
+                { value: 'liquid-glass', title: 'Liquid glass' },
+                { value: 'neon', title: 'Neon' },
             ],
             showName: true,
             dynamicTitle: true,

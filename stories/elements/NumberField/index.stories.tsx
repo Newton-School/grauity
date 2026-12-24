@@ -1,13 +1,13 @@
 import React from 'react';
-import NumberField from 'ui/elements/NumberField';
 import { NumberFieldProps } from 'ui/elements/NumberField/types';
+import { NSNumberField } from 'ui/index';
 
 export default {
-    title: 'Elements/NumberField',
-    component: NumberField,
+    title: 'Elements/NSNumberField',
+    component: NSNumberField,
 };
 
-const Template = (args: NumberFieldProps) => <NumberField {...args} />;
+const Template = (args: NumberFieldProps) => <NSNumberField {...args} />;
 
 const defaultArgs: NumberFieldProps = {
     name: 'seats',
@@ -42,12 +42,13 @@ AtLimit.args = {
 export const WithCurrency = Template.bind({});
 WithCurrency.args = {
     ...defaultArgs,
-    id: 'fee',
-    label: 'Fee',
+    id: 'budget',
+    label: 'Budget',
     defaultValue: 25000,
     max: 100000,
     step: 500,
-    adornments: { start: <span>₹</span> },
+    formatValue: (value: number) => value.toLocaleString('en-US'),
+    adornments: { start: <span>$</span> },
 };
 
 export const Small = Template.bind({});

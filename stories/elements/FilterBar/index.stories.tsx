@@ -1,68 +1,81 @@
 import React, { useState } from 'react';
+import { BaseItemOptionProps } from 'ui/elements/DropdownMenu/types';
 import {
-    BaseItemOptionProps,
-    BaseItemType,
-} from 'ui/elements/DropdownMenu/types';
-import FilterBar from 'ui/elements/FilterBar';
-import Dropdown from 'ui/elements/Form/Dropdown';
-import SearchField from 'ui/elements/SearchField';
-import SegmentedControl from 'ui/elements/SegmentedControl';
+    NSButton,
+    NSDropdown,
+    NSDropdownMenuBaseItemType,
+    NSFilterBar,
+    NSSearchField,
+    NSSegmentedControl,
+} from 'ui/index';
 
 export default {
-    title: 'Elements/FilterBar',
-    component: FilterBar,
+    title: 'Elements/NSFilterBar',
+    component: NSFilterBar,
 };
 
-const COURSES: BaseItemOptionProps[] = [
-    { value: 'web', label: 'Web Development' },
-    { value: 'dsa', label: 'Data Structures' },
-    { value: 'data', label: 'Data Science' },
-].map((item) => ({ ...item, type: BaseItemType.OPTION }));
+const PROJECTS: BaseItemOptionProps[] = [
+    { value: 'website', label: 'Website' },
+    { value: 'app', label: 'Mobile app' },
+    { value: 'brand', label: 'Brand' },
+].map((item) => ({ ...item, type: NSDropdownMenuBaseItemType.OPTION }));
+
+const STATUS_LABELS: Record<string, string> = {
+    active: 'Active',
+    paused: 'Paused',
+};
 
 export const Component = () => {
-    const [course, setCourse] = useState<BaseItemOptionProps | null>(
-        COURSES[0]
+    const [project, setProject] = useState<BaseItemOptionProps | null>(
+        PROJECTS[0]
     );
     const [status, setStatus] = useState('active');
 
     const activeFilters = [
-        course && {
-            id: 'course',
-            label: `Course: ${course.label}`,
+        project && {
+            id: 'project',
+            label: 'Project',
+            value: project.label,
+            icon: 'folder' as const,
         },
-        status !== 'all' && { id: 'status', label: `Status: ${status}` },
+        status !== 'all' && {
+            id: 'status',
+            label: 'Status',
+            value: STATUS_LABELS[status],
+        },
     ].filter(Boolean);
 
     const clearFilter = (id: string) =>
-        id === 'course' ? setCourse(null) : setStatus('all');
+        id === 'project' ? setProject(null) : setStatus('all');
 
     return (
-        <FilterBar
+        <NSFilterBar
             search={
-                <SearchField
-                    placeholder="Search students"
-                    ariaLabel="Search students"
+                <NSSearchField
+                    placeholder="Search tasks"
+                    ariaLabel="Search tasks"
                 />
             }
             activeFilters={activeFilters}
             onRemoveFilter={clearFilter}
             onClearAll={() => {
-                setCourse(null);
+                setProject(null);
                 setStatus('all');
             }}
+            actions={<NSButton icon="plus">New task</NSButton>}
         >
-            <div style={{ minWidth: 220 }}>
-                <Dropdown
-                    name="course"
-                    placeholder="Course"
-                    items={COURSES}
-                    value={course}
+            <div style={{ width: 160 }}>
+                <NSDropdown
+                    name="project"
+                    placeholder="Project"
+                    items={PROJECTS}
+                    value={project}
                     onChange={(value) =>
-                        setCourse(value as BaseItemOptionProps)
+                        setProject(value as BaseItemOptionProps)
                     }
                 />
             </div>
-            <SegmentedControl
+            <NSSegmentedControl
                 ariaLabel="Status"
                 value={status}
                 onChange={setStatus}
@@ -72,18 +85,18 @@ export const Component = () => {
                     { value: 'paused', label: 'Paused' },
                 ]}
             />
-        </FilterBar>
+        </NSFilterBar>
     );
 };
 
 export const NoActiveFilters = () => (
-    <FilterBar search={<SearchField ariaLabel="Search orders" />}>
-        <SegmentedControl
+    <NSFilterBar search={<NSSearchField ariaLabel="Search orders" />}>
+        <NSSegmentedControl
             ariaLabel="Period"
             options={[
                 { value: 'week', label: 'This week' },
                 { value: 'month', label: 'This month' },
             ]}
         />
-    </FilterBar>
+    </NSFilterBar>
 );

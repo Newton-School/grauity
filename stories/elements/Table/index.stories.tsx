@@ -44,7 +44,7 @@ export const ScrollableWithStickyHeader = ScrollTemplate.bind({});
 ScrollableWithStickyHeader.args = {
     ...simpleArgs,
     ariaLabel: 'Students',
-    isScrollable: true,
-    hasStickyHeader: true,
+    scrollable: true,
+    stickyHeader: true,
     style: { minWidth: '600px' },
 };

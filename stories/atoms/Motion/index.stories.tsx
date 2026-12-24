@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import Button from 'ui/elements/Button';
-import Table from 'ui/elements/Table';
+import { NSButton, NSTable } from 'ui/index';
 import { motionTokens } from 'ui/themes/foundationTokens';
 
 import { extractTokensFromGlobalStyles } from '../../utils/extractTokensFromGlobalStyles';
@@ -27,7 +26,7 @@ const MotionTable = ({
     regExp: RegExp;
     render?: (token: string) => React.ReactNode;
 }) => (
-    <Table
+    <NSTable
         columns={render ? columnsWithExample : columns}
         rows={extractTokensFromGlobalStyles({
             type: render ? 'visual' : undefined,
@@ -74,7 +73,7 @@ const MovingTable = ({
 
     return (
         <>
-            <Button onClick={() => setIsMoved(!isMoved)}>Play</Button>
+            <NSButton onClick={() => setIsMoved(!isMoved)}>Play</NSButton>
             <MotionTable
                 regExp={regExp}
                 render={(token) => (

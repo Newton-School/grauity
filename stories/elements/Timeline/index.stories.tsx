@@ -1,84 +1,60 @@
 import React, { useEffect, useState } from 'react';
-import Button from 'ui/elements/Button';
-import Chip from 'ui/elements/Chip';
-import Timeline from 'ui/elements/Timeline';
 import { TimelineItemData, TimelineProps } from 'ui/elements/Timeline/types';
-import Typography from 'ui/elements/Typography';
+import {
+    NSAvatar,
+    NSAvatarGroup,
+    NSButton,
+    NSCard,
+    NSChip,
+    NSInline,
+    NSProgressBar,
+    NSStack,
+    NSTimeline,
+    NSTypography,
+} from 'ui/index';
 
 export default {
-    title: 'Elements/Timeline',
-    component: Timeline,
+    title: 'Elements/NSTimeline',
+    component: NSTimeline,
 };
 
-const Template = (args: TimelineProps) => <Timeline {...args} />;
+const Template = (args: TimelineProps) => <NSTimeline {...args} />;
 
-const applicationItems: TimelineItemData[] = [
+const releaseItems: TimelineItemData[] = [
     {
-        id: 'applied',
-        title: 'Application sent',
-        description: 'Frontend Engineer at Acme',
+        id: 'plan',
+        title: 'Plan approved',
+        description: 'Scope, budget and dates are final.',
         timestamp: '12 Mar, 10:30 AM',
         dateTime: '2026-03-12T10:30',
         status: 'completed',
     },
     {
-        id: 'test',
-        title: 'Online test',
-        description: 'You scored 84 out of 100.',
+        id: 'design',
+        title: 'Design finished',
+        description: '14 screens and one component library.',
         timestamp: '15 Mar, 6:00 PM',
         dateTime: '2026-03-15T18:00',
         status: 'completed',
     },
     {
-        id: 'interview',
-        title: 'Technical interview',
-        description: 'Join the call 5 minutes early.',
-        timestamp: 'Tomorrow, 4:00 PM',
+        id: 'build',
+        title: 'Build in progress',
+        description: '8 of 12 tasks are done.',
+        timestamp: 'Today',
         status: 'current',
     },
-    {
-        id: 'hr',
-        title: 'HR discussion',
-        status: 'pending',
-    },
-    {
-        id: 'offer',
-        title: 'Offer letter',
-        status: 'pending',
-    },
+    { id: 'test', title: 'Test', status: 'pending' },
+    { id: 'launch', title: 'Launch', status: 'pending' },
 ];
 
-const cardStyle: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'var(--spacing-8px, 8px)',
-    padding: 'var(--spacing-12px, 12px)',
-    border: '1px solid var(--border-subtle-primary-default, #e1e5ea)',
-    borderRadius: 'var(--corner-radius-8px, 8px)',
-    background: 'var(--bg-subtle-primary-default, #ffffff)',
-    textAlign: 'left',
-};
-
-const avatarStyle: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '32px',
-    height: '32px',
-    borderRadius: 'var(--corner-radius-full, 9999px)',
-    background: 'var(--bg-subtle-purple-default, #f5e5ff)',
-    color: 'var(--text-emphasis-purple-default, #7b55ee)',
-    fontSize: 'var(--font-size-12px, 12px)',
-    fontWeight: 'var(--font-weight-550, 550)',
-};
-
 const defaultArgs: TimelineProps = {
-    items: applicationItems,
+    items: releaseItems,
     orientation: 'vertical',
     align: 'left',
     size: 'medium',
-    ariaLabel: 'Application progress',
-    isLoading: false,
+    ariaLabel: 'Release progress',
+    loading: false,
 };
 
 export const Component = Template.bind({});
@@ -100,78 +76,296 @@ export const FailedStep = Template.bind({});
 FailedStep.args = {
     ...defaultArgs,
     items: [
-        applicationItems[0],
+        releaseItems[0],
         {
-            title: 'Online test',
-            description: 'You scored 31 out of 100. The cut-off was 60.',
+            title: 'Payment declined',
+            description: 'The bank refused the card. Add another one.',
             timestamp: '15 Mar, 6:00 PM',
             status: 'failed',
-            statusLabel: 'Not cleared',
+            statusLabel: 'Declined',
         },
-        { title: 'Technical interview', status: 'pending' },
+        { title: 'Shipped', status: 'pending' },
     ],
 };
+
+const conceptDetails = (
+    <NSStack gap="12px">
+        <NSInline gap="8px" justify="between">
+            <NSTypography as="div" variant="paragraph-sb-p3">
+                Concept B
+            </NSTypography>
+            <NSChip variant="success" size="small">
+                Approved
+            </NSChip>
+        </NSInline>
+        <NSTypography as="div" variant="paragraph-md-p3">
+            9 of 11 people voted for this concept in the final review.
+        </NSTypography>
+        <NSProgressBar value={9} max={11} ariaLabel="Votes" size="small" />
+        <NSAvatarGroup max={4} size="small" ariaLabel="Reviewers">
+            <NSAvatar name="Maya Lopez" />
+            <NSAvatar name="Omar Haddad" />
+            <NSAvatar name="Lena Fischer" />
+            <NSAvatar name="Tom Baker" />
+            <NSAvatar name="Ines Costa" />
+        </NSAvatarGroup>
+    </NSStack>
+);
+
+const launchItems: TimelineItemData[] = [
+    {
+        id: 'research',
+        title: 'Research finished',
+        description: 'We talked to 24 customers in three cities.',
+        timestamp: '12 Jan',
+        dateTime: '2026-01-12',
+        status: 'completed',
+        track: 'design',
+        attachments: [
+            {
+                id: 'notes',
+                label: 'Interview notes',
+                description: '24 pages',
+                details:
+                    'Most customers want a faster setup and clear prices. The last page has all quotes.',
+                icon: 'file',
+                color: 'brand',
+                href: '#notes',
+            },
+            {
+                id: 'board',
+                label: 'Insight board',
+                icon: 'pin',
+                color: 'purple',
+                href: '#board',
+            },
+        ],
+    },
+    {
+        id: 'design',
+        title: 'Design approved',
+        description: 'The team picked the second concept.',
+        details: conceptDetails,
+        timestamp: '20 Feb',
+        dateTime: '2026-02-20',
+        status: 'completed',
+        track: ['design', 'product'],
+        attachments: [
+            {
+                id: 'file',
+                label: 'Concept B',
+                description: 'Version 4',
+                icon: 'image',
+                color: 'purple',
+                href: '#concept',
+            },
+            {
+                id: 'review',
+                label: 'Review video',
+                description: '12 min',
+                icon: 'play-circle',
+                color: 'error',
+                onClick: () => {},
+            },
+            {
+                id: 'decision',
+                label: 'Decision log',
+                icon: 'file-alt',
+                color: 'brand',
+                href: '#decision',
+            },
+            {
+                id: 'budget',
+                label: 'Budget',
+                description: '3 sheets',
+                icon: 'note',
+                color: 'success',
+                href: '#budget',
+            },
+            {
+                id: 'approval',
+                label: 'Approval',
+                icon: 'check-circle',
+                color: 'success',
+            },
+        ],
+    },
+    {
+        id: 'beta',
+        title: 'Beta opened',
+        description: '320 people have access.',
+        timestamp: '4 Mar',
+        dateTime: '2026-03-04',
+        status: 'completed',
+        track: 'product',
+    },
+    {
+        id: 'campaign',
+        title: 'Campaign in progress',
+        description: 'The first ads run next week.',
+        timestamp: '2 Apr',
+        dateTime: '2026-04-02',
+        status: 'current',
+        track: ['product', 'marketing'],
+        attachments: [
+            {
+                id: 'plan',
+                label: 'Media plan',
+                icon: 'play-rectangle',
+                color: 'warning',
+                href: '#plan',
+            },
+            {
+                id: 'owner',
+                label: 'Maya Lopez',
+                description: 'Owner',
+                details: 'Maya leads the campaign and approves each ad.',
+                media: <NSAvatar name="Maya Lopez" size="small" />,
+            },
+        ],
+    },
+    {
+        id: 'press',
+        title: 'Press day',
+        description: 'Six interviews are planned.',
+        timestamp: '28 Apr',
+        dateTime: '2026-04-28',
+        status: 'pending',
+        track: 'marketing',
+    },
+    {
+        id: 'launch',
+        title: 'Launch',
+        description: 'The product opens for everyone.',
+        timestamp: '1 Jun',
+        dateTime: '2026-06-01',
+        status: 'pending',
+        track: ['product', 'marketing'],
+    },
+];
+
+const launchArgs: TimelineProps = {
+    items: launchItems,
+    ariaLabel: 'Product launch',
+};
+
+export const Attachments = Template.bind({});
+Attachments.args = launchArgs;
+
+export const River = Template.bind({});
+River.args = { ...launchArgs, variant: 'river' };
+
+export const Metro = Template.bind({});
+Metro.args = {
+    ...launchArgs,
+    variant: 'metro',
+    tracks: [
+        { id: 'design', label: 'Design', color: 'purple' },
+        { id: 'product', label: 'Product', color: 'brand' },
+        { id: 'marketing', label: 'Marketing', color: 'yellow' },
+    ],
+};
+
+export const Orbit = Template.bind({});
+Orbit.args = { ...launchArgs, variant: 'orbit' };
+
+export const Tunnel = Template.bind({});
+Tunnel.args = { ...launchArgs, variant: 'tunnel' };
+
+export const Ruler = Template.bind({});
+Ruler.args = { ...launchArgs, variant: 'ruler' };
 
 export const DotsAndIcons = Template.bind({});
 DotsAndIcons.args = {
     ...defaultArgs,
     ariaLabel: 'Account activity',
     items: [
-        { title: 'You signed in', timestamp: '2 minutes ago' },
+        {
+            title: 'You upgraded to Pro',
+            description: 'The invoice is in your email.',
+            timestamp: '2 minutes ago',
+            icon: 'crown',
+            color: 'purple',
+        },
         {
             title: 'You changed your phone number',
             timestamp: 'Yesterday',
             icon: 'mobile',
+            color: 'brand',
         },
         {
-            title: 'You bought NST Pro',
-            description: 'The invoice is in your email.',
+            title: 'We blocked a sign-in attempt',
             timestamp: '3 Mar',
-            icon: 'crown',
+            icon: 'shield-alert',
+            color: 'warning',
         },
+        { title: 'You added a member', timestamp: '1 Mar', color: 'success' },
         { title: 'You created your account', timestamp: '1 Jan' },
     ],
 };
 
-export const WithAvatarsAndCards = () => (
-    <Timeline ariaLabel="Leave request activity">
-        <Timeline.Item
+export const TimestampStart = Template.bind({});
+TimestampStart.args = {
+    ...defaultArgs,
+    timestampPosition: 'start',
+    ariaLabel: 'Schedule',
+    completedColor: 'brand',
+    items: [
+        { title: 'Stand-up', timestamp: '9:30 AM', status: 'completed' },
+        {
+            title: 'Design review',
+            description: 'Navigation and empty states',
+            timestamp: '11:00 AM',
+            status: 'current',
+        },
+        { title: 'Release call', timestamp: '4:00 PM', status: 'pending' },
+    ],
+};
+
+export const TimestampEnd = Template.bind({});
+TimestampEnd.args = { ...defaultArgs, timestampPosition: 'end' };
+
+export const WithCustomContent = () => (
+    <NSTimeline ariaLabel="Request activity">
+        <NSTimeline.Item
             title="Request created"
             timestamp="10 Mar, 9:00 AM"
             status="completed"
         />
-        <Timeline.Item marker={<span style={avatarStyle}>AR</span>}>
-            <div style={cardStyle}>
-                <Typography as="div" variant="paragraph-sb-p3">
-                    Asha Rao
-                </Typography>
-                <Typography as="div" variant="paragraph-md-p3">
-                    Please attach the medical certificate. We can then approve
-                    all three days.
-                </Typography>
-                <Chip variant="yellow" size="small">
-                    Action needed
-                </Chip>
-            </div>
-        </Timeline.Item>
-        <Timeline.Item
+        <NSTimeline.Item marker={<NSAvatar name="Maya Lopez" size="small" />}>
+            <NSCard variant="elevated">
+                <NSCard.Header>
+                    <NSTypography as="div" variant="paragraph-sb-p3">
+                        Maya Lopez
+                    </NSTypography>
+                    <NSChip variant="yellow" size="small">
+                        Action needed
+                    </NSChip>
+                </NSCard.Header>
+                <NSCard.Body>
+                    Please attach the signed contract. We can then approve the
+                    full budget.
+                </NSCard.Body>
+            </NSCard>
+        </NSTimeline.Item>
+        <NSTimeline.Item
             title="Waiting for your document"
             description="Upload it before 14 March."
             status="current"
         >
-            <Button size="small" variant="secondary">
+            <NSButton size="small" variant="secondary">
                 Upload document
-            </Button>
-        </Timeline.Item>
-        <Timeline.Item title="Final decision" status="pending" />
-    </Timeline>
+            </NSButton>
+        </NSTimeline.Item>
+        <NSTimeline.Item title="Final decision" status="pending" />
+    </NSTimeline>
 );
 
 export const ShowMore = Template.bind({});
 ShowMore.args = { ...defaultArgs, maxVisibleItems: 2 };
 
 export const Loading = Template.bind({});
-Loading.args = { ...defaultArgs, isLoading: true };
+Loading.args = { ...defaultArgs, loading: true };
 
 export const LiveProgress = () => {
     const [step, setStep] = useState(0);
@@ -194,7 +388,7 @@ export const LiveProgress = () => {
     );
 
     return (
-        <Timeline
+        <NSTimeline
             items={items}
             orientation="horizontal"
             ariaLabel="Order progress"

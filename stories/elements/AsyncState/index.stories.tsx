@@ -1,52 +1,102 @@
 import React, { useState } from 'react';
-import AsyncState from 'ui/elements/AsyncState';
-import { AsyncStateProps } from 'ui/elements/AsyncState/types';
-import Button from 'ui/elements/Button';
-import EmptyState from 'ui/elements/EmptyState';
-import { Inline, Stack } from 'ui/elements/Layout';
-import Skeleton from 'ui/elements/Skeleton';
-import Typography from 'ui/elements/Typography';
+import {
+    AsyncStateContext,
+    AsyncStateProps,
+} from 'ui/elements/AsyncState/types';
+import {
+    NSAlert,
+    NSAsyncState,
+    NSButton,
+    NSEmptyState,
+    NSInline,
+    NSSkeleton,
+    NSStack,
+    NSTypography,
+} from 'ui/index';
 
 export default {
-    title: 'Elements/AsyncState',
-    component: AsyncState,
+    title: 'Elements/NSAsyncState',
+    component: NSAsyncState,
 };
 
-const Assignments = () => (
-    <Stack gap="8px">
-        <Typography variant="paragraph-md-p2">Binary search</Typography>
-        <Typography variant="paragraph-md-p2">Merge sort</Typography>
-        <Typography variant="paragraph-md-p2">Dynamic programming</Typography>
-    </Stack>
+const Projects = () => (
+    <NSStack gap="8px">
+        <NSTypography variant="paragraph-md-p2">Website redesign</NSTypography>
+        <NSTypography variant="paragraph-md-p2">Mobile app</NSTypography>
+        <NSTypography variant="paragraph-md-p2">Brand guidelines</NSTypography>
+    </NSStack>
 );
 
 const Template = (args: AsyncStateProps) => (
-    <AsyncState {...args}>
-        <Assignments />
-    </AsyncState>
+    <NSAsyncState {...args}>
+        <Projects />
+    </NSAsyncState>
 );
 
 export const Component = Template.bind({});
 
-Component.args = { isLoading: false, isRefreshing: false, isEmpty: false };
+Component.args = { loading: false, isRefreshing: false, isEmpty: false };
 
 export const Loading = Template.bind({});
 
-Loading.args = { isLoading: true };
+Loading.args = { loading: true };
 
 export const LoadingWithSkeleton = Template.bind({});
 
 LoadingWithSkeleton.args = {
-    isLoading: true,
-    skeleton: <Skeleton.Text lines={3} />,
+    loading: true,
+    loadingState: <NSSkeleton.Text lines={3} />,
 };
+
+export const LoadingWithCustomIcon = Template.bind({});
+
+LoadingWithCustomIcon.args = { loading: true, loadingIcon: 'refresh' };
 
 export const ErrorWithRetry = Template.bind({});
 
 ErrorWithRetry.args = {
     error: 'Network error',
-    errorTitle: 'We could not load the assignments',
+    errorTitle: 'We could not load the projects',
     onRetry: () => {},
+};
+
+export const ErrorWithCustomIconAndText = Template.bind({});
+
+ErrorWithCustomIconAndText.args = {
+    error: 'Offline',
+    errorIcon: 'thunder',
+    errorTitle: 'You are offline',
+    errorDescription: 'Your changes are safe. We sync them later.',
+    errorActions: <NSButton variant="tertiary">Work offline</NSButton>,
+    retryText: 'Connect again',
+    retryIcon: null,
+    onRetry: () => {},
+};
+
+export const ErrorWithCustomComponent = Template.bind({});
+
+ErrorWithCustomComponent.args = {
+    error: new Error('The server did not answer in 30 seconds.'),
+    onRetry: () => {},
+    errorState: ({ error, onRetry }: AsyncStateContext) => (
+        <NSAlert
+            variant="error"
+            icon="auto"
+            title="The report did not load"
+            description={(error as Error).message}
+            actionButtons={[{ children: 'Load again', onClick: onRetry }]}
+        />
+    ),
+};
+
+export const EmptyWithCustomIcon = Template.bind({});
+
+EmptyWithCustomIcon.args = {
+    isEmpty: true,
+    emptyIcon: 'bell-filled',
+    emptyTitle: 'You are up to date',
+    emptyDescription: 'New alerts show here.',
+    emptyActions: <NSButton variant="secondary">Open settings</NSButton>,
 };
 
 export const Empty = Template.bind({});
@@ -54,9 +104,9 @@ export const Empty = Template.bind({});
 Empty.args = {
     isEmpty: true,
     emptyState: (
-        <EmptyState
-            title="No assignments yet"
-            description="Your mentor adds assignments after the first class."
+        <NSEmptyState
+            title="No projects yet"
+            description="Create a project to plan work with your team."
         />
     ),
 };
@@ -73,28 +123,28 @@ export const Playground = () => {
     const [step, setStep] = useState<Step>('content');
 
     return (
-        <Stack gap="24px">
-            <Inline>
+        <NSStack gap="24px">
+            <NSInline>
                 {STEPS.map((name) => (
-                    <Button
+                    <NSButton
                         key={name}
                         size="small"
                         variant={name === step ? 'primary' : 'tertiary'}
                         onClick={() => setStep(name)}
                     >
                         {name}
-                    </Button>
+                    </NSButton>
                 ))}
-            </Inline>
-            <AsyncState
-                isLoading={step === 'loading'}
+            </NSInline>
+            <NSAsyncState
+                loading={step === 'loading'}
                 isRefreshing={step === 'refreshing'}
                 isEmpty={step === 'empty'}
                 error={step === 'error'}
                 onRetry={() => setStep('loading')}
             >
-                <Assignments />
-            </AsyncState>
-        </Stack>
+                <Projects />
+            </NSAsyncState>
+        </NSStack>
     );
 };

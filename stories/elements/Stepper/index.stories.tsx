@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import Button from 'ui/elements/Button';
-import Stepper from 'ui/elements/Stepper';
 import { StepperProps } from 'ui/elements/Stepper/types';
+import { NSButton, NSStepper } from 'ui/index';
 
 export default {
-    title: 'Elements/Stepper',
-    component: Stepper,
+    title: 'Elements/NSStepper',
+    component: NSStepper,
 };
 
-const Template = (args: StepperProps) => <Stepper {...args} />;
+const Template = (args: StepperProps) => <NSStepper {...args} />;
 
 const defaultArgs: StepperProps = {
     steps: [
@@ -18,18 +17,18 @@ const defaultArgs: StepperProps = {
             description: 'Name, email and phone',
         },
         {
-            id: 'education',
-            label: 'Education',
-            description: 'College and degree',
+            id: 'address',
+            label: 'Address',
+            description: 'Where we ship to',
         },
-        { id: 'resume', label: 'Resume', description: 'PDF, up to 5 MB' },
+        { id: 'payment', label: 'Payment', description: 'Card or bank' },
         { id: 'review', label: 'Review', description: 'Check and submit' },
     ],
     activeStep: 1,
     orientation: 'horizontal',
     size: 'medium',
-    isCompactOnMobile: true,
-    ariaLabel: 'Application form',
+    isCompactWhenNarrow: true,
+    ariaLabel: 'Checkout',
 };
 
 export const Component = Template.bind({});
@@ -48,9 +47,9 @@ FailedStep.args = {
     steps: [
         defaultArgs.steps[0],
         {
-            id: 'education',
-            label: 'Education',
-            description: 'Add your graduation year',
+            id: 'address',
+            label: 'Address',
+            description: 'Add your postal code',
             status: 'failed',
         },
         defaultArgs.steps[2],
@@ -60,6 +59,19 @@ FailedStep.args = {
 
 export const AllCompleted = Template.bind({});
 AllCompleted.args = { ...defaultArgs, activeStep: 4 };
+
+export const CustomIconsAndColor = Template.bind({});
+CustomIconsAndColor.args = {
+    ...defaultArgs,
+    completedColor: 'brand',
+    activeStep: 2,
+    steps: [
+        { label: 'Account', description: 'Name and email', icon: 'person' },
+        { label: 'Address', description: 'Where we ship to', icon: 'map-pin' },
+        { label: 'Payment', description: 'Card or bank', icon: 'currency' },
+        { label: 'Done', description: 'Order receipt', icon: 'flag' },
+    ],
+};
 
 export const ClickableSteps = () => {
     const [activeStep, setActiveStep] = useState(2);
@@ -72,17 +84,17 @@ export const ClickableSteps = () => {
                 gap: 'var(--spacing-24px, 24px)',
             }}
         >
-            <Stepper
+            <NSStepper
                 {...defaultArgs}
                 activeStep={activeStep}
                 onStepClick={setActiveStep}
             />
-            <Button
+            <NSButton
                 disabled={activeStep === 4}
                 onClick={() => setActiveStep(activeStep + 1)}
             >
                 Next step
-            </Button>
+            </NSButton>
         </div>
     );
 };

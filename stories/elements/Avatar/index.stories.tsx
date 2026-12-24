@@ -1,61 +1,68 @@
 import React from 'react';
-import Avatar, { AvatarGroup } from 'ui/elements/Avatar';
-import { AvatarGroupProps, AvatarProps } from 'ui/elements/Avatar/types';
-import { Inline } from 'ui/elements/Layout';
+import { AvatarProps } from 'ui/elements/Avatar/types';
+import { NSAvatar, NSInline } from 'ui/index';
 
 export default {
-    title: 'Elements/Avatar',
-    component: Avatar,
+    title: 'Elements/NSAvatar',
+    component: NSAvatar,
 };
 
 const PHOTO = 'https://i.pravatar.cc/160?img=47';
 
-const Template = (args: AvatarProps) => <Avatar {...args} />;
+const Template = (args: AvatarProps) => <NSAvatar {...args} />;
 
 export const Component = Template.bind({});
 
-Component.args = { name: 'Arshiya Nanda', src: PHOTO, size: 'large' };
+Component.args = { name: 'Maya Lopez', src: PHOTO, size: 'large' };
 
 export const Fallbacks = () => (
-    <Inline gap="16px">
-        <Avatar name="Arshiya Nanda" src={PHOTO} />
-        <Avatar name="Arshiya Nanda" src="/missing.png" />
-        <Avatar />
-    </Inline>
+    <NSInline gap="16px">
+        <NSAvatar name="Maya Lopez" src={PHOTO} />
+        <NSAvatar name="Maya Lopez" src="/missing.png" />
+        <NSAvatar />
+    </NSInline>
 );
 
 export const Sizes = () => (
-    <Inline gap="16px">
-        <Avatar name="Arshiya Nanda" size="extra-small" />
-        <Avatar name="Arshiya Nanda" size="small" />
-        <Avatar name="Arshiya Nanda" size="medium" />
-        <Avatar name="Arshiya Nanda" size="large" />
-        <Avatar name="Arshiya Nanda" size="extra-large" />
-    </Inline>
+    <NSInline gap="16px">
+        <NSAvatar name="Maya Lopez" size="extra-small" />
+        <NSAvatar name="Maya Lopez" size="small" />
+        <NSAvatar name="Maya Lopez" size="medium" />
+        <NSAvatar name="Maya Lopez" size="large" />
+        <NSAvatar name="Maya Lopez" size="extra-large" />
+    </NSInline>
+);
+
+export const ColorsAndShapes = () => (
+    <NSInline gap="16px">
+        <NSAvatar name="Maya Lopez" shape="square" size="large" />
+        <NSAvatar
+            name="Acme Studio"
+            shape="square"
+            size="large"
+            color="brand"
+        />
+        <NSAvatar
+            name="Team"
+            icon="users"
+            initials=""
+            size="large"
+            color="purple"
+        />
+        <NSAvatar name="Omar Haddad" color="neutral" size="large" />
+    </NSInline>
 );
 
 export const Status = () => (
-    <Inline gap="16px">
-        <Avatar name="Arshiya Nanda" size="large" status="online" />
-        <Avatar name="Bilal Khan" size="large" status="away" />
-        <Avatar
-            name="Chen Li"
+    <NSInline gap="16px">
+        <NSAvatar name="Maya Lopez" size="large" status="online" />
+        <NSAvatar name="Omar Haddad" size="large" status="away" />
+        <NSAvatar
+            name="Ines Berg"
             size="large"
             status="busy"
-            statusLabel="In class"
+            statusLabel="In a meeting"
         />
-        <Avatar name="Dev Shah" size="large" status="offline" />
-    </Inline>
+        <NSAvatar name="Theo Park" size="large" status="offline" />
+    </NSInline>
 );
-
-export const Group = (args: AvatarGroupProps) => (
-    <AvatarGroup {...args}>
-        <Avatar name="Arshiya Nanda" src={PHOTO} />
-        <Avatar name="Bilal Khan" />
-        <Avatar name="Chen Li" />
-        <Avatar name="Dev Shah" />
-        <Avatar name="Esha Patel" />
-    </AvatarGroup>
-);
-
-Group.args = { max: 3, size: 'medium', ariaLabel: 'Mentors of this batch' };

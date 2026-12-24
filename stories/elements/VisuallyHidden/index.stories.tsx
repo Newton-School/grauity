@@ -1,28 +1,27 @@
 import React from 'react';
-import Typography from 'ui/elements/Typography';
-import VisuallyHidden from 'ui/elements/VisuallyHidden';
+import { NSTypography, NSVisuallyHidden } from 'ui/index';
 
 export default {
-    title: 'Elements/VisuallyHidden',
-    component: VisuallyHidden,
+    title: 'Elements/NSVisuallyHidden',
+    component: NSVisuallyHidden,
 };
 
 export const Component = () => (
-    <Typography variant="paragraph-md-p2">
+    <NSTypography variant="paragraph-md-p2">
         4.5
-        <VisuallyHidden> out of 5 stars</VisuallyHidden>
-    </Typography>
+        <NSVisuallyHidden> out of 5 stars</NSVisuallyHidden>
+    </NSTypography>
 );
 
 export const SkipLink = () => (
     <>
-        <VisuallyHidden as="a" href="#main" isFocusable>
+        <NSVisuallyHidden as="a" href="#main" isFocusable>
             Skip to content
-        </VisuallyHidden>
+        </NSVisuallyHidden>
         <main id="main">
-            <Typography variant="paragraph-md-p2">
+            <NSTypography variant="paragraph-md-p2">
                 Press Tab to show the skip link.
-            </Typography>
+            </NSTypography>
         </main>
     </>
 );

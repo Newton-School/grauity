@@ -1,7 +1,8 @@
 import { Meta, StoryFn } from '@storybook/react';
 import React from 'react';
-import { Icon } from 'ui/elements/Icon';
-
+import Button from 'ui/elements/Button';
+import { Icon, IconProps } from 'ui/elements/Icon';
+import { Inline, Stack } from 'ui/elements/Layout';
 
 export default {
     title: 'Elements/Icon',
@@ -167,6 +168,88 @@ InvertedCircularIcon.parameters = {
     docs: {
         description: {
             story: 'An icon can have its colors inverted.',
+        },
+    },
+};
+
+const ICONS = [
+    'folder',
+    'briefcase',
+    'bell',
+    'gear',
+    'heart',
+    'message',
+    'database',
+    'shield-check',
+    'calender',
+    'image',
+    'bulb',
+] as IconProps['name'][];
+
+const ICON_COLORS = ['brand', 'purple', 'success', 'warning', 'error'].map(
+    (tone) => `var(--text-emphasis-${tone}-default)`
+);
+
+export const Duotone = () => (
+    <Stack gap="24px">
+        {(['line', 'duotone'] as const).map((variant) => (
+            <Inline key={variant} gap="24px">
+                {ICONS.map((name, index) => (
+                    <Icon
+                        key={name}
+                        name={name}
+                        size="28"
+                        variant={variant}
+                        color={ICON_COLORS[index % ICON_COLORS.length]}
+                    />
+                ))}
+            </Inline>
+        ))}
+    </Stack>
+);
+Duotone.parameters = {
+    docs: {
+        description: {
+            story: 'The duotone variant puts a soft fill of the same colour behind the lines.',
+        },
+    },
+};
+
+export const MovesOnHover = () => (
+    <Inline gap="12px">
+        {(
+            [
+                ['Next', 'arrow-right'],
+                ['Download', 'download'],
+                ['Settings', 'gear'],
+                ['Alerts', 'bell'],
+                ['Like', 'heart'],
+                ['Delete', 'bin'],
+                ['Search', 'search'],
+            ] as const
+        ).map(([label, name]) => (
+            <Button
+                key={name}
+                variant="secondary"
+                color="neutral"
+                icon={
+                    <Icon
+                        name={name}
+                        size="20"
+                        color="currentColor"
+                        animation="auto"
+                    />
+                }
+            >
+                {label}
+            </Button>
+        ))}
+    </Inline>
+);
+MovesOnHover.parameters = {
+    docs: {
+        description: {
+            story: 'With animation="auto" each icon moves in a way that fits its name while the pointer is on the button.',
         },
     },
 };

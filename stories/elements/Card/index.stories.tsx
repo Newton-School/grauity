@@ -1,39 +1,43 @@
 import React from 'react';
-import Button from 'ui/elements/Button';
-import Card from 'ui/elements/Card';
 import { CardProps } from 'ui/elements/Card/types';
-import Chip from 'ui/elements/Chip';
-import { Grid } from 'ui/elements/Layout';
-import Typography from 'ui/elements/Typography';
+import {
+    NSAvatar,
+    NSAvatarGroup,
+    NSButton,
+    NSCard,
+    NSChip,
+    NSGrid,
+    NSTypography,
+} from 'ui/index';
 
 export default {
-    title: 'Elements/Card',
-    component: Card,
+    title: 'Elements/NSCard',
+    component: NSCard,
 };
 
 const SECONDARY_TEXT = 'var(--text-emphasis-secondary-default, #5b6271)';
 
 const CardContent = () => (
     <>
-        <Card.Header>
-            <Typography variant="heading-sb-h6" as="h3">
-                Data structures and algorithms
-            </Typography>
-            <Chip variant="success">Live</Chip>
-        </Card.Header>
-        <Card.Body>
-            <Typography variant="paragraph-md-p3" color={SECONDARY_TEXT}>
-                24 lectures and 18 contests. The next class starts at 7 pm.
-            </Typography>
-        </Card.Body>
+        <NSCard.Header>
+            <NSTypography variant="heading-sb-h6" as="h3">
+                Website redesign
+            </NSTypography>
+            <NSChip variant="success">On track</NSChip>
+        </NSCard.Header>
+        <NSCard.Body>
+            <NSTypography variant="paragraph-md-p3" color={SECONDARY_TEXT}>
+                12 of 18 tasks are done. The next review is on Friday at 4 pm.
+            </NSTypography>
+        </NSCard.Body>
     </>
 );
 
 const Template = (args: CardProps) => (
     <div style={{ maxWidth: 360 }}>
-        <Card {...args}>
+        <NSCard {...args}>
             <CardContent />
-        </Card>
+        </NSCard>
     </div>
 );
 
@@ -42,17 +46,52 @@ export const Component = Template.bind({});
 Component.args = { variant: 'outlined', padding: '16px' };
 
 export const Variants = () => (
-    <Grid minColumnWidth="260px">
-        <Card variant="outlined">
+    <NSGrid minColumnWidth="260px">
+        <NSCard variant="outlined">
             <CardContent />
-        </Card>
-        <Card variant="elevated">
+        </NSCard>
+        <NSCard variant="elevated">
             <CardContent />
-        </Card>
-        <Card variant="filled">
+        </NSCard>
+        <NSCard variant="filled">
             <CardContent />
-        </Card>
-    </Grid>
+        </NSCard>
+    </NSGrid>
+);
+
+const COVER =
+    'linear-gradient(135deg, var(--brand-500, #0673f9), var(--purple-500, #7b55ee))';
+
+export const Glass = () => (
+    <div
+        style={{
+            maxWidth: 420,
+            padding: 32,
+            borderRadius: 12,
+            background: `radial-gradient(circle at 80% 20%, var(--yellow-400, #feb000), transparent 40%), ${COVER}`,
+        }}
+    >
+        <NSCard variant="glass">
+            <CardContent />
+        </NSCard>
+    </div>
+);
+
+export const WithMedia = () => (
+    <div style={{ maxWidth: 360 }}>
+        <NSCard onClick={() => {}} ariaLabel="Open website redesign">
+            <NSCard.Media style={{ height: 140, background: COVER }} />
+            <CardContent />
+            <NSCard.Footer>
+                <NSAvatarGroup size="small" max={3} ariaLabel="Members">
+                    <NSAvatar name="Maya Lopez" />
+                    <NSAvatar name="Omar Haddad" />
+                    <NSAvatar name="Ines Berg" />
+                    <NSAvatar name="Theo Park" />
+                </NSAvatarGroup>
+            </NSCard.Footer>
+        </NSCard>
+    </div>
 );
 
 export const Clickable = Template.bind({});
@@ -61,18 +100,34 @@ Clickable.args = { onClick: () => {} };
 
 export const Link = Template.bind({});
 
-Link.args = { href: '#course', ariaLabel: 'Open data structures' };
+Link.args = { href: '#project', ariaLabel: 'Open website redesign' };
 
 export const ClickableWithNestedAction = () => (
     <div style={{ maxWidth: 360 }}>
-        <Card onClick={() => {}} ariaLabel="Open data structures">
+        <NSCard onClick={() => {}} ariaLabel="Open website redesign">
             <CardContent />
-            <Card.Footer>
-                <Button size="small">Join class</Button>
-                <Button size="small" variant="tertiary">
-                    View notes
-                </Button>
-            </Card.Footer>
-        </Card>
+            <NSCard.Footer>
+                <NSButton size="small">Open board</NSButton>
+                <NSButton size="small" variant="tertiary">
+                    Share
+                </NSButton>
+            </NSCard.Footer>
+        </NSCard>
     </div>
+);
+
+export const Tilt = () => (
+    <NSGrid minColumnWidth="260px">
+        <NSCard variant="elevated" shouldTiltOnHover>
+            <CardContent />
+        </NSCard>
+        <NSCard
+            variant="elevated"
+            shouldTiltOnHover
+            onClick={() => {}}
+            ariaLabel="Open"
+        >
+            <CardContent />
+        </NSCard>
+    </NSGrid>
 );

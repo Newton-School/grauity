@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { Stack } from 'ui/elements/Layout';
-import Switch from 'ui/elements/Switch';
 import { SwitchProps } from 'ui/elements/Switch/types';
+import { NSStack, NSSwitch } from 'ui/index';
 
 export default {
-    title: 'Elements/Switch',
-    component: Switch,
+    title: 'Elements/NSSwitch',
+    component: NSSwitch,
 };
 
-const Template = (args: SwitchProps) => <Switch {...args} />;
+const Template = (args: SwitchProps) => <NSSwitch {...args} />;
 
 export const Component = Template.bind({});
 
@@ -23,8 +22,8 @@ export const Controlled = () => {
     const [isChecked, setIsChecked] = useState(true);
 
     return (
-        <Switch
-            label={isChecked ? 'Attendance is open' : 'Attendance is closed'}
+        <NSSwitch
+            label={isChecked ? 'The form is open' : 'The form is closed'}
             isChecked={isChecked}
             onChange={setIsChecked}
         />
@@ -32,26 +31,44 @@ export const Controlled = () => {
 };
 
 export const LabelOnTheLeft = () => (
-    <Stack gap="16px" style={{ maxWidth: 320 }}>
-        <Switch label="Class reminders" labelPosition="left" defaultChecked />
-        <Switch label="Contest results" labelPosition="left" />
-    </Stack>
+    <NSStack gap="16px" style={{ maxWidth: 320 }}>
+        <NSSwitch label="Weekly summary" labelPosition="left" defaultChecked />
+        <NSSwitch label="Product news" labelPosition="left" />
+    </NSStack>
+);
+
+export const WithIcons = () => (
+    <NSStack gap="16px">
+        <NSSwitch
+            size="large"
+            label="Dark mode"
+            checkedIcon="moon"
+            uncheckedIcon="sun"
+            defaultChecked
+        />
+        <NSSwitch
+            size="large"
+            label="Public link"
+            checkedIcon="check"
+            uncheckedIcon="close"
+        />
+    </NSStack>
 );
 
 export const Sizes = () => (
-    <Stack gap="16px">
-        <Switch size="small" label="Small" defaultChecked />
-        <Switch size="medium" label="Medium" defaultChecked />
-        <Switch size="large" label="Large" defaultChecked />
-    </Stack>
+    <NSStack gap="16px">
+        <NSSwitch size="small" label="Small" defaultChecked />
+        <NSSwitch size="medium" label="Medium" defaultChecked />
+        <NSSwitch size="large" label="Large" defaultChecked />
+    </NSStack>
 );
 
 export const States = () => (
-    <Stack gap="16px">
-        <Switch label="Off" />
-        <Switch label="On" defaultChecked />
-        <Switch label="Loading" isLoading defaultChecked size="large" />
-        <Switch label="Disabled off" isDisabled />
-        <Switch label="Disabled on" isDisabled defaultChecked />
-    </Stack>
+    <NSStack gap="16px">
+        <NSSwitch label="Off" />
+        <NSSwitch label="On" defaultChecked />
+        <NSSwitch label="Loading" loading defaultChecked size="large" />
+        <NSSwitch label="Disabled off" isDisabled />
+        <NSSwitch label="Disabled on" isDisabled defaultChecked />
+    </NSStack>
 );

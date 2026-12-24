@@ -1,39 +1,42 @@
 import React from 'react';
-import { Inline } from 'ui/elements/Layout';
-import Skeleton from 'ui/elements/Skeleton';
 import {
     SkeletonTableRowsProps,
     SkeletonTextProps,
 } from 'ui/elements/Skeleton/types';
+import { NSInline, NSSkeleton } from 'ui/index';
 
 export default {
-    title: 'Elements/Skeleton',
-    component: Skeleton,
+    title: 'Elements/NSSkeleton',
+    component: NSSkeleton,
 };
 
-export const Text = (args: SkeletonTextProps) => <Skeleton.Text {...args} />;
+export const Text = (args: SkeletonTextProps) => <NSSkeleton.Text {...args} />;
 
 Text.args = { lines: 3 };
 
-export const Avatar = () => <Skeleton.Avatar size="large" />;
+export const Pulse = (args: SkeletonTextProps) => <NSSkeleton.Text {...args} />;
+
+Pulse.args = { widths: ['40%', '100%', '80%'], animation: 'pulse' };
+
+export const Avatar = () => <NSSkeleton.Avatar size="large" />;
 
 export const Card = () => (
     <div style={{ maxWidth: 360 }}>
-        <Skeleton.Card label="Loading course" />
+        <NSSkeleton.Card label="Loading project" />
     </div>
 );
 
 export const TableRows = (args: SkeletonTableRowsProps) => (
-    <Skeleton.TableRows {...args} />
+    <NSSkeleton.TableRows {...args} />
 );
 
 TableRows.args = { rows: 5, columns: 4 };
 
 export const Composed = () => (
-    <Skeleton label="Loading profile">
-        <Inline gap="16px">
-            <Skeleton.Avatar />
-            <Skeleton.Text lines={2} style={{ flex: 1 }} />
-        </Inline>
-    </Skeleton>
+    <NSSkeleton label="Loading profile">
+        <NSInline gap="16px">
+            <NSSkeleton.Avatar />
+            <NSSkeleton.Text lines={2} style={{ flex: 1 }} />
+        </NSInline>
+    </NSSkeleton>
 );

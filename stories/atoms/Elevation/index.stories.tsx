@@ -1,5 +1,5 @@
 import React from 'react';
-import Table from 'ui/elements/Table';
+import { NSTable } from 'ui/index';
 import { DARK_ELEVATION, LIGHT_ELEVATION } from 'ui/themes/foundationTokens';
 
 import TokenBlock from '../../helper-components/TokenBlock';
@@ -10,7 +10,7 @@ export default {
 };
 
 export const ElevationTokens = () => (
-    <Table
+    <NSTable
         columns={[
             { key: 'token', display: 'Token', align: 'left' },
             { key: 'light', display: 'Light', align: 'left' },

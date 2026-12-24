@@ -215,7 +215,7 @@ grauity uses a systematic color naming convention that follows the structure: `-
 #### Motion System
 ```css
 /* Durations */
---motion-duration-0ms | 50ms | 100ms | 150ms | 200ms | 250ms | 300ms | 400ms | 600ms
+--motion-duration-0ms | 50ms | 100ms | 150ms | 200ms | 250ms | 300ms | 400ms | 600ms | 800ms | 1600ms | 3200ms
 
 /* Easings: use enter for things that appear, exit for things that leave, move for things that change place */
 --motion-ease-enter  --motion-ease-exit  --motion-ease-move  --motion-ease-hover  --motion-ease-drawer
@@ -227,7 +227,15 @@ grauity uses a systematic color naming convention that follows the structure: `-
 --motion-modal-enter: 250ms;        --motion-modal-exit: 200ms;
 --motion-drawer-enter: 300ms;       --motion-drawer-exit: 200ms;
 --motion-disclosure-enter: 200ms;   --motion-disclosure-exit: 150ms;
---motion-progress: 400ms;
+--motion-mark-enter: 300ms;         --motion-mark-exit: 150ms;         /* a check, a dot, a badge */
+--motion-listitem-enter: 400ms;     --motion-chart-enter: 600ms;       /* items and charts on mount */
+--motion-progress: 400ms;           --motion-highlight: 600ms;         /* one light over a surface */
+--motion-lift: 250ms;               /* a card that rises on hover */
+--motion-glide: 300ms;              /* a surface that follows the pointer or the selection */
+--motion-release: 400ms;            /* an element that comes back after a press or a drag */
+
+/* Loops */
+--motion-spin: 800ms;  --motion-shimmer: 1600ms;  --motion-pulse: 1600ms;  --motion-breathe: 3200ms;
 
 /* Distances and scales. They become 0px and 1 when the user asks for less motion. */
 --motion-distance-4px | 8px | 16px
@@ -240,15 +248,21 @@ grauity uses a systematic color naming convention that follows the structure: `-
 
 Do not animate `width`, `height`, `top` or `left`. Animate `transform` and `opacity`.
 
-#### Elevation System
+#### Elevation, Surfaces and Component Colors
 ```css
---elevation-raised;     /* cards */
+--elevation-control;    /* small controls */
+--elevation-card;       /* cards at rest */
+--elevation-lift;       /* cards on hover */
 --elevation-popover;    /* menus, popovers, tooltips */
---elevation-floating;   /* floating panels */
 --elevation-dialog;     /* modals */
+
+--bg-subtle-raised-default;   --bg-subtle-overlay-default;  --bg-subtle-sunken-default;
+--bg-subtle-control-default;  --bg-subtle-track-default;    --border-subtle-surface-default;
 ```
 
-Each theme has its own values. Do not write a raw `box-shadow`.
+Each theme has its own values. In the dark theme a raised surface is lighter. Do not write a raw `box-shadow`.
+`NS_SURFACES`, `NS_ELEVATIONS` and `NS_COMPONENT_COLORS` hold the same values for styled-components. A component color (`neutral`, `brand`, `success`, `warning`, `error`, `yellow`, `purple`) has `solid`, `subtle`, `text`, `strongText`, `line` and `wash`.
+The Tailwind theme has the same names: `bg-surface-raised`, `border-surface-line`, `shadow-card`, `ease-enter`.
 
 #### Breakpoints
 | Name | Last width | `media.upTo(name)` | `media.above(name)` |
@@ -267,6 +281,20 @@ const Panel = styled.div`
 `;
 ```
 
+`media` also has `hover`, `moreContrast`, `reducedTransparency` and `forcedColors`.
+
+A component can follow the width of its container, not of the screen:
+```ts
+import { container, whenNarrow } from '@newtonschool/grauity/foundations';
+
+const Panel = styled.div`${container.scope}`;
+const Row = styled.div`
+    display: flex;
+    ${whenNarrow('mobile', 'flex-direction: column;')}
+`;
+```
+NSContainer, NSSplitter.Panel and NSFloatingPanel are container scopes. Jest skips container rules, because jsdom cannot read them.
+
 `@newtonschool/grauity/foundations` exports `BREAKPOINTS`, `media`, `MOTION_DURATIONS`, `MOTION_EASINGS`, `MOTION_TRANSITIONS` (for framer-motion) and the keyframes `spin`, `shimmer`, `pulse`, `fadeIn`, `fadeInUp`, `scaleIn`. The main package exports the same constants as `NS_BREAKPOINTS`, `nsMedia`, `NS_MOTION_DURATIONS`, `NS_MOTION_EASINGS` and `NS_MOTION_TRANSITIONS`.
 
 #### Hooks
@@ -277,9 +305,91 @@ const Panel = styled.div`
 | `useNSReturnFocus(ref, isEnabled)` | Gives focus back to the trigger on unmount |
 | `useNSDisableBodyScroll(isLocked)` | Counts locks, so nested dialogs work |
 | `useNSControllableState(value, defaultValue, onChange)` | One state for controlled and uncontrolled use |
-| `useNSCopyToClipboard(resetAfter)` | Returns `{ isCopied, copy }` |
+| `useNSCopyToClipboard(resetAfter)` | Returns `{ isCopied, hasFailed, copy }` |
 | `useNSMergedRefs(...refs)` | Joins refs |
 | `useNSClickAway(...)` | Reacts to a click outside |
+| `useNSHotkey(keys, handler)` | A keyboard shortcut, for example `['mod', 'k']` |
+| `useNSIsNarrow(maxWidth)` | Returns `{ ref, isNarrow }` for the screen or the element |
+| `useNSSwipe(options)` | Reads a drag with the pointer |
+
+### Configuration
+
+#### NSConfigProvider
+Put it at the root, or around one part of the page. Nested providers merge. Keep `tokens` and `components` outside of the component: a new object on each render updates all components inside.
+```jsx
+const TOKENS = { '--bg-emphasis-brand-default': '#7b55ee' };
+const COMPONENTS = {
+  NSButton: { size: 'small' },
+  NSTimeline: { size: 'small', classNames: { header: 'my-header' } },
+  NSActionRequest: { labels: { approve: 'Autoriser', deny: 'Refuser' } },
+};
+
+<NSConfigProvider
+  density="compact"          // 'compact' | 'comfortable' | 'spacious'
+  cornerRadius="small"       // 'none' | 'small' | 'medium' | 'large'
+  cornerShape="squircle"     // 'round' | 'squircle'
+  look="glass"               // 'solid' | 'glass' | 'liquid-glass' | 'neon' | your own
+  motion="reduced"           // 'system' | 'reduced'. Loops such as a spinner only become slower
+  tokens={TOKENS}
+  components={COMPONENTS}
+>
+```
+- `components` sets the default props of a component. A prop on the component wins.
+- `className`, `classNames`, `style`, `styles` and `labels` merge. Other props replace the default.
+- The settings also apply inside portals (modals, menus, sheets).
+- In TypeScript use the types `ComponentDefaults`, `TokenOverrides` and `CustomLook`.
+
+#### Looks
+`look` changes the material of a component and of all components inside it. Set it on NSConfigProvider or on one component.
+
+| Look | Result |
+|---|---|
+| `solid` | The default look of grauity |
+| `glass` | A frosted surface that blurs the page behind it |
+| `liquid-glass` | A clear lens that bends the page at its edges. Only Chromium bends; other browsers blur |
+| `neon` | Dark surfaces with coloured light |
+
+- Put an image or a gradient behind a glass look. On a flat page it looks like `solid`.
+- Use NSConfigProvider to change the look while the page runs. If `look` goes from empty to a value on one component, that component mounts again.
+- `liquid-glass` looks best with `cornerRadius="large"`.
+- With `prefers-reduced-transparency` or `prefers-contrast: more` the surfaces become opaque.
+
+Make your own look from a base look and tokens:
+```jsx
+const SUNSET = {
+  name: 'sunset',
+  base: 'glass',
+  light: { '--bg-emphasis-brand-default': '#a83e00', '--bg-subtle-raised-default': 'rgba(255, 241, 229, 0.72)' },
+  dark: { '--bg-emphasis-brand-default': '#de5a02', '--bg-subtle-raised-default': 'rgba(68, 23, 4, 0.56)' },
+};
+
+<NSConfigProvider look={SUNSET}>...</NSConfigProvider>
+<NSCard look="liquid-glass">...</NSCard>
+```
+
+#### Slots
+Each component in sections 9 to 11 takes `classNames` and `styles` with one key for each inner part, plus `root`. Each part also has a `data-slot` attribute such as `card-header`.
+```jsx
+<NSCard classNames={{ header: 'my-header' }} styles={{ footer: { justifyContent: 'flex-end' } }} />
+```
+
+#### Other patterns
+- An `icon` prop takes an icon name or a node. `null` removes a default icon.
+- `iconPosition` and `iconAlign` move an icon in NSRevealList, NSActionRequest and other components that show one.
+- `labels` changes the texts of a component, for example for a translation.
+- A `value` prop has a `defaultValue` for uncontrolled use, and an `onChange`.
+- A `render…` prop replaces one part and gets the state of the component.
+
+#### Border radius
+| Radius | Use |
+|---|---|
+| 4px | Chips, tags, badges, checkboxes, keys |
+| 8px | Buttons, fields, menu items, small tiles |
+| 12px | Cards, lists, menus, modals, panels |
+| 16px | Drawers, sheets, chat bubbles, prompt input |
+| full | Avatars, switches, progress bars, dots |
+
+Use NSChip for each small label. Do not draw a chip by hand. An inner radius is the outer radius minus the gap.
 
 ### Common Component Patterns
 - All components extend appropriate HTML element props (e.g., `HTMLButtonElement` for buttons)
@@ -385,10 +495,10 @@ interface TextFieldProps {
 `aria-*`, `data-*` and other DOM props go to the input.
 
 #### NSTextArea
-Same field props as NSTextField, plus `rows`, `cols`, `isAutoResize` (default `false`) and `maxRows`. It takes a ref.
+Same field props as NSTextField, plus `rows`, `cols`, `shouldAutoResize` (default `false`) and `maxRows`. It takes a ref.
 
 #### NSOtpInput
-`name`, `onChange`, `length` (default `4`), `type` (`'numeric' | 'alphanumeric'`, default `'numeric'`), `isFluid` (default `false`: the boxes share the width of the row).
+`name`, `onChange`, `length` (default `4`), `type` (`'numeric' | 'alphanumeric'`, default `'numeric'`), `fullWidth` (default `false`: the boxes share the width of the row).
 
 #### NSRangeInput
 `value` (`{ min, max }`), `onChange`, `minValue`, `maxValue`, `step`, `mode` (`'range' | 'single'`, default `'range'`; `'single'` changes only `max`), `isDisabled`, `formatValue(value)`, `ariaLabel`. `onChange` fires only when the user moves a thumb.
@@ -450,8 +560,8 @@ interface TableProps {
   capitalizeHeaders?: boolean                       // Default: false
   highlightHeaders?: boolean                        // Default: true
   emptyState?: React.ReactNode                      // Shows when there are no rows
-  isScrollable?: boolean                            // Default: false. Scrolls on a small screen
-  hasStickyHeader?: boolean                         // Default: false
+  scrollable?: boolean                              // Default: false. Scrolls on a small screen
+  stickyHeader?: boolean                         // Default: false
   ariaLabel?: string
 }
 
@@ -503,7 +613,35 @@ NSModal on a wide screen, NSBottomSheet on a small screen. It takes the NSModal 
 ```
 
 #### NSDrawer and NSBottomSheet
-Both accept `title`, `showCloseButton`, `closeOnEscape` (default: the value of `closeOnBackdropClick`), `onCloseWithReason` and `ariaLabel`. NSBottomSheet accepts `height="auto"`.
+Each drag has a click alternative: the close button and the resize handle.
+```typescript
+DrawerCloseReason = 'escape' | 'overlay' | 'close-button' | 'swipe'
+DrawerProps {
+    children?: ReactNode; isOpen?: boolean = false; onClose?: () => void; fullScreen?: boolean = false;
+    closeOnBackdropClick?: boolean = true; width?: string = '30%'; height?: string = '50%';
+    position?: 'left' | 'right' | 'top' | 'bottom' = 'left'; shouldFocusOnFirstElement?: boolean = true;
+    shouldDisableScroll?: boolean = true; title?: ReactNode; showCloseButton?: boolean = false;
+    closeLabel?: string = 'Close'; closeOnEscape?: boolean = closeOnBackdropClick;
+    onCloseWithReason?: (reason: DrawerCloseReason) => void; ariaLabel?: string; isDraggable?: boolean = false;
+    closeThreshold?: number = 0.25; showDragHandle?: boolean = isDraggable || isResizable; dragHandle?: ReactNode;
+    dragHandleLabel?: string = 'Resize drawer'; isResizable?: boolean = false; minWidth?: number = 240;
+    maxWidth?: number = Infinity; onWidthChange?: (width: number) => void;
+}
+BottomSheetCloseReason = 'escape' | 'overlay' | 'close-button' | 'pull-down'
+BottomSheetProps {
+    children?: ReactNode; isOpen?: boolean = false; onClose?: () => void; fullScreen?: boolean = false;
+    closeOnBackdropClick?: boolean = true; height?: string = '50%'; showDragHandle?: boolean = true;
+    closeOnPullDown?: boolean = true; shouldFocusOnFirstElement?: boolean = isModal;
+    shouldDisableScroll?: boolean = isModal; title?: ReactNode; showCloseButton?: boolean = false;
+    closeLabel?: string = 'Close'; closeOnEscape?: boolean = closeOnBackdropClick;
+    onCloseWithReason?: (reason: BottomSheetCloseReason) => void; ariaLabel?: string; snapPoints?: number[];
+    activeSnapPoint?: number; defaultSnapPoint?: number = snapPoints[0];
+    onSnapPointChange?: (snapPoint: number) => void; isContentDraggable?: boolean = snapPoints.length > 0;
+    closeThreshold?: number; dragHandle?: ReactNode; dragHandleLabel?: string = 'Resize'; isModal?: boolean = true;
+}
+```
+- `snapPoints`: a value from 0 to 1 is a part of the screen. A larger value is in pixels.
+- Put `data-no-drag` on an element that must not start a drag.
 
 #### NSTooltip
 `delay` (ms, default `0`) and `isPortaled` (default `false`: use it when a parent cuts the tooltip). It opens on hover and on keyboard focus, and closes on Escape.
@@ -623,418 +761,1170 @@ interface CalendarEvent<T = {}> {
 
 ### 9. Layout and Basics
 
-These components take a ref, `className`, `style` and DOM props on the root element. NSSwitch gives `ref` and `id` to its input.
+These components take a ref, `className`, `style`, `classNames`, `styles` and DOM props.
 
-#### NSStack, NSInline and NSGrid
+#### NSStack, NSInline, NSGrid and NSContainer
+NSInline is horizontal and it wraps. A missing key in `columns` takes the value of the next smaller range that has one. NSContainer limits the width of a page or a section, and its children adapt to the width of the container.
 ```typescript
-interface StackProps {
-  gap?: SpacingValue                                // A spacing token value such as '16px'. Default: '16px' (NSInline: '8px')
-  align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline'  // Default: 'stretch' (NSInline: 'center')
-  justify?: 'start' | 'center' | 'end' | 'between'  // Default: 'start'
-  as?: React.ElementType
+StackProps {
+    justify?: 'start' | 'center' | 'end' | 'between' = 'start'; as?: ElementType<any>; gap?: SpacingValue = '16px';
+    align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline' = 'stretch';
 }
-// NSInline takes the same props. It is horizontal and it wraps.
-
-interface GridProps {
-  columns?: number | { mobile?: number; tablet?: number; laptop?: number; desktop?: number }  // Default: 1
-  minColumnWidth?: string                           // Fits as many columns as possible. It wins over columns
-  gap?: SpacingValue                                // Default: '16px'
-  align?: 'start' | 'center' | 'end' | 'stretch'    // Default: 'stretch'
-  justify?: 'start' | 'center' | 'end' | 'stretch'  // Default: 'stretch'
+InlineProps {
+    justify?: 'start' | 'center' | 'end' | 'between' = 'start'; as?: ElementType<any>; gap?: SpacingValue = '8px';
+    align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline' = 'center';
+}
+GridColumns = number | Partial<Record<'mobile' | 'tablet' | 'laptop' | 'desktop', number>>
+GridProps {
+    columns?: GridColumns = 1; minColumnWidth?: string;
+    justify?: 'start' | 'center' | 'end' | 'stretch' = 'stretch'; as?: ElementType<any>;
+    gap?: SpacingValue = '16px'; align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline' = 'stretch';
+}
+ContainerProps {
+    as?: ElementType<any>; maxWidth?: 'mobile' | 'tablet' | 'laptop' | 'desktop' | (string & {}) = 'none';
+    padding?: SpacingValue = '0px'; isCentered?: boolean = true;
 }
 ```
-A missing key in `columns` keeps the value of the smaller range.
-
 ```jsx
-<NSGrid columns={{ mobile: 1, tablet: 2, desktop: 4 }} gap="16px">...</NSGrid>
+<NSContainer maxWidth="desktop" padding="24px">
+  <NSGrid columns={{ mobile: 1, tablet: 2, desktop: 4 }} gap="16px">...</NSGrid>
+</NSContainer>
 ```
 
 #### NSCard
+Parts: `NSCard.Header`, `NSCard.Media`, `NSCard.Body`, `NSCard.Footer`. With `onClick` or `href` the whole card is one action, and buttons inside keep their own click. Use `glass` only on top of an image or a colour.
 ```typescript
-interface CardProps {
-  variant?: 'outlined' | 'elevated' | 'filled'      // Default: 'outlined'
-  padding?: SpacingValue                            // Default: '16px'
-  onClick?: (event) => void                         // Makes the whole card one button
-  href?: string                                     // Makes the whole card one link
-  target?: string
-  rel?: string
-  ariaLabel?: string                                // Name of the action. Default: the text of the card
+CardProps {
+    variant?: 'outlined' | 'elevated' | 'filled' | 'glass' = 'outlined'; padding?: SpacingValue = '16px';
+    onClick?: (event: MouseEvent<HTMLElement, MouseEvent>) => void; href?: string; target?: string;
+    rel?: string = target === '_blank' ? 'noopener noreferrer' : undefined; ariaLabel?: string;
+    shouldTiltOnHover?: boolean = false; look?: Look;
 }
 ```
 ```jsx
-<NSCard onClick={openCourse} ariaLabel="Open course">
+<NSCard onClick={openProject} ariaLabel="Open project">
   <NSCard.Header>...</NSCard.Header>
   <NSCard.Body>...</NSCard.Body>
-  <NSCard.Footer><NSButton>Join</NSButton></NSCard.Footer>
+  <NSCard.Footer><NSButton>Share</NSButton></NSCard.Footer>
 </NSCard>
 ```
-Buttons inside a clickable card keep their own click.
+Slots: `action`, `body`, `footer`, `header`, `media`.
 
-#### NSStatTile
+#### NSIconTile
+An icon on a coloured tile.
 ```typescript
-interface StatTileProps extends CardProps {
-  label: React.ReactNode                            // Required
-  value?: React.ReactNode
-  change?: { value: React.ReactNode; direction: 'up' | 'down' | 'flat'; color?: 'success' | 'error' | 'neutral' }
-  helperText?: React.ReactNode
-  icon?: grauityIconName
-  color?: 'neutral' | 'brand' | 'success' | 'warning' | 'error' | 'yellow' | 'purple'  // Colour of the icon. Default: 'neutral'
-  isLoading?: boolean
+IconTileProps {
+    icon: IconValue; color?: ComponentColor = 'brand';
+    size?: 'small' | 'medium' | 'large' | 'extra-large' = 'medium';
+    variant?: 'subtle' | 'solid' | 'raised' = 'subtle'; shape?: 'circle' | 'square' = 'square';
+    iconVariant?: 'line' | 'duotone' = 'duotone';
 }
 ```
 
-#### NSAsyncState, NSEmptyState, NSSkeleton and NSSpinner
-Use NSAsyncState for the loading, error, empty and content states of a request.
+#### NSMorphIcon
+The lines of one icon move into the next icon when `name` changes.
+```typescript
+MorphIconName = 'menu' | 'close' | 'plus' | 'minus' | 'equals' | 'check' | 'arrow-right' | 'arrow-left' | 'arrow-up' | 'arrow-down' | 'chevron-right' | 'chevron-left' | 'chevron-up' | 'chevron-down' | 'play' | 'pause' | 'filter' | 'more-horizontal' | 'more-vertical'
+MorphIconProps {
+    name: 'menu' | 'close' | 'plus' | 'minus' | 'equals' | 'check' | 'arrow-right' | 'arrow-left' | 'arrow-up' | 'arrow-down' | 'chevron-right' | 'chevron-left' | 'chevron-up' | 'chevron-down' | 'play' | 'pause' | 'filter' | 'more-horizontal' | 'more-vertical';
+    size?: string | number = 20; color?: string = 'currentColor'; strokeWidth?: number = 1.5;
+    duration?: number = 300; ariaLabel?: string;
+}
+```
+
+#### NSIconSwap
+It changes one icon for another with a short motion.
+```typescript
+IconSwapProps {
+    icon: IconValue; swapKey?: string | number = getKey(icon); size?: grauityIconSizeName = '20';
+    color?: string = 'currentColor'; isDrawn?: boolean = false;
+}
+```
+
+#### NSAnimatedNumber
+The digits roll when `value` changes. A screen reader gets the full number.
+```typescript
+AnimatedNumberProps {
+    value: string | number; format?: NumberFormatOptions; locale?: string = 'en-US';
+    formatValue?: (value: string | number) => string; prefix?: string = ''; suffix?: string = '';
+    duration?: number = 600; stagger?: number = 40; shouldAnimateOnMount?: boolean = false; ariaLabel?: string;
+}
+```
+
+#### NSStatTile and NSStatGroup
+It also takes the NSCard props. `trend` draws a chart in one of four types. `trendGoal` draws a line, `previousTrend` draws a second line, and the person reads each point with the pointer. A screen reader gets the text of `getTrendSummary`. `chart` replaces the drawing.
+
+NSStatGroup puts tiles in a row. `variant="joined"` draws them as one card. With `shouldSyncHover` the pointer reads the same point in each tile. It also takes `columns` and `minColumnWidth`.
+```typescript
+StatTileGoal {
+    value: number; label?: ReactNode;
+}
+StatTileChange {
+    value: ReactNode; direction: 'up' | 'down' | 'flat'; color?: 'success' | 'error' | 'neutral'; icon?: IconValue;
+    label?: string;
+}
+StatTileProps {
+    label: ReactNode; value?: ReactNode; change?: StatTileChange; helpMessage?: ReactNode; icon?: IconValue;
+    color?: ComponentColor = 'brand'; size?: 'small' | 'medium' | 'large' = 'medium';
+    iconPosition?: 'left' | 'right' = 'right'; trend?: number[];
+    trendType?: 'change' | 'dots' | 'line' | 'bars' = 'line'; trendLabels?: string[]; trendGoal?: StatTileGoal;
+    previousTrend?: number[]; trendReadout?: 'value' | 'tooltip' | 'none' = formatTrendValue ? 'value' : 'tooltip';
+    trendHeight?: number; getTrendSummary?: (trend: number[]) => string = getDefaultSummary;
+    formatTrendValue?: (value: number, index: number) => ReactNode; shouldAnimateValue?: boolean = true;
+    chart?: ReactNode; chartPosition?: 'bottom' | 'side' | 'backdrop' = 'bottom'; footer?: ReactNode;
+    loading?: boolean = false; loadingLabel?: string = 'Loading'; emptyValue?: ReactNode; target?: string;
+    onClick?: (event: MouseEvent<HTMLElement, MouseEvent>) => void; rel?: string;
+    variant?: 'outlined' | 'elevated' | 'filled' | 'glass'; padding?: SpacingValue; href?: string;
+    shouldTiltOnHover?: boolean; look?: Look;
+}
+```
+```jsx
+<NSStatGroup columns={{ mobile: 1, tablet: 3 }}>
+  <NSStatTile label="Revenue" value={48210} trend={revenue} color="brand" />
+  <NSStatTile label="Orders" value={1204} trend={orders} trendType="bars" color="purple" />
+</NSStatGroup>
+```
+Slots: `bar`, `change`, `chart`, `dots`, `goal`, `goalLabel`, `header`, `layout`, `main`, `meta`, `previous`, `sparkline`, `sparklineDot`, `sparklineLabel`, `value`.
+
+#### NSAsyncState
+One component for the loading, error, empty and content states of a request. Each state takes an icon, a text or a component of your own.
+```typescript
+AsyncStateContext {
+    error: unknown; isRefreshing: boolean; onRetry?: () => void;
+}
+AsyncStateSlot = ReactNode | ((context: AsyncStateContext) => ReactNode)
+AsyncStateProps {
+    children?: AsyncStateSlot; loading?: boolean = false; isRefreshing?: boolean = false; error?: unknown;
+    isEmpty?: boolean = false; onRetry?: () => void; size?: 'small' | 'medium' = 'medium';
+    loadingState?: AsyncStateSlot; loadingIcon?: IconValue; loadingLabel?: string = 'Loading';
+    loadedLabel?: string = 'Content loaded'; errorState?: AsyncStateSlot; errorIcon?: IconValue;
+    errorTitle?: string = 'Something went wrong'; errorDescription?: ReactNode; errorActions?: ReactNode;
+    retryText?: string = 'Try again'; retryIcon?: IconValue = 'refresh'; emptyState?: AsyncStateSlot;
+    emptyIcon?: IconValue; emptyTitle?: string = 'Nothing here yet'; emptyDescription?: ReactNode;
+    emptyActions?: ReactNode; look?: Look;
+}
+```
 ```jsx
 <NSAsyncState
-  isLoading={isLoading}
+  loading={isLoading}
   isRefreshing={isFetching && !!data}
   error={error}
   isEmpty={!data?.length}
   onRetry={refetch}
-  skeleton={<NSSkeleton.TableRows rows={3} columns={5} />}
-  emptyState={<NSEmptyState title="No assignments yet" />}
+  loadingState={<NSSkeleton.TableRows rows={3} columns={5} />}
+  emptyState={<NSEmptyState title="No projects yet" icon="folder-open" />}
 >
-  {() => <AssignmentList items={data} />}
+  {() => <ProjectList items={data} />}
 </NSAsyncState>
 ```
-- `isRefreshing` keeps the content on the page. Set it only when data exists.
-- NSEmptyState: `title` (required), `description`, `variant` (`'default' | 'error' | 'search'`), `icon`, `illustration`, `actions`, `size` (`'small' | 'medium'`).
-- NSSkeleton parts: `NSSkeleton.Text` (`lines`), `NSSkeleton.Avatar` (`size`), `NSSkeleton.Card` (`lines`), `NSSkeleton.TableRows` (`rows`, `columns`). Put several parts in one `<NSSkeleton label="Loading">` to announce them once.
-- NSSpinner: `size` (`'small' | 'medium' | 'large'`), `color` (a CSS value), `label` (default `'Loading'`; `null` makes it decorative).
+
+Set `isRefreshing` only when data exists. It keeps the content on the page.
+Slots: `spinner`.
+
+#### NSEmptyState
+```typescript
+EmptyStateProps {
+    title: ReactNode; description?: ReactNode; icon?: IconValue; illustration?: ReactNode; actions?: ReactNode;
+    shouldFollowPointer?: boolean = true; color?: ComponentColor;
+    variant?: 'search' | 'error' | 'default' = 'default'; size?: 'small' | 'medium' = 'medium'; look?: Look;
+}
+```
+Slots: `orbit`, `orbitBody`, `orbitRing`, `text`.
+
+#### NSSkeleton and NSSpinner
+Parts: `NSSkeleton.Text`, `.Avatar`, `.Card`, `.TableRows`. Put several parts in one `<NSSkeleton label="Loading">` to announce them once. NSSpinner takes `size`, `color` (a CSS value) and `label` (`null` makes it decorative).
+```typescript
+SkeletonProps {
+    label?: string; animation?: 'shimmer' | 'pulse' | 'none';
+}
+SkeletonTextProps {
+    lines?: number; widths?: string[]; label?: string; animation?: 'shimmer' | 'pulse' | 'none';
+}
+SkeletonAvatarProps {
+    size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'; label?: string;
+    animation?: 'shimmer' | 'pulse' | 'none';
+}
+SkeletonCardProps {
+    lines?: number; label?: string; animation?: 'shimmer' | 'pulse' | 'none';
+}
+SkeletonTableRowsProps {
+    rows?: number; columns?: number; label?: string; animation?: 'shimmer' | 'pulse' | 'none';
+}
+```
 
 #### NSSwitch
 ```typescript
-interface SwitchProps {
-  name?: string
-  value?: string
-  label?: React.ReactNode
-  labelPosition?: 'left' | 'right'                  // Default: 'right'
-  helpMessage?: string
-  size?: 'small' | 'medium' | 'large'               // Default: 'medium'
-  isChecked?: boolean                               // Controlled
-  defaultChecked?: boolean                          // Uncontrolled. Default: false
-  isDisabled?: boolean
-  isLoading?: boolean
-  onChange?: (isChecked: boolean) => void
-  ariaLabel?: string                                // Required when there is no label
+SwitchProps {
+    name?: string; value?: string; label?: ReactNode; labelPosition?: 'left' | 'right' = 'right';
+    helpMessage?: ReactNode; size?: 'small' | 'medium' | 'large' = 'medium'; isChecked?: boolean;
+    defaultChecked?: boolean = false; isDisabled?: boolean = false; loading?: boolean = false;
+    checkedIcon?: IconValue; uncheckedIcon?: IconValue; onChange?: (isChecked: boolean) => void;
+    ariaLabel?: string; look?: Look;
 }
 ```
+Slots: `control`, `input`, `knob`, `label`, `row`, `track`.
+
+#### NSHoldButton
+The person holds the button to confirm. It also takes the NSButton props. A screen reader user presses it two times.
+```typescript
+HoldButtonLabels {
+    description: string; confirm: string; done: string;
+}
+HoldButtonProps {
+    onConfirm: () => void; onHoldChange?: (isHolding: boolean) => void; holdDuration?: number = 900;
+    doneIcon?: IconValue = 'check'; doneDuration?: number = 1600; labels?: Partial<HoldButtonLabels>;
+    variant?: 'primary' | 'secondary' | 'tertiary' | 'text' = 'primary';
+    color?: 'brand' | 'neutral' | 'error' | 'success' | 'warning' | 'yellow' | 'purple' = 'brand';
+    size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'; icon?: IconValue;
+    iconSize?: grauityIconSizeName = '20'; iconPosition?: 'left' | 'right'; disabled?: boolean = false;
+    loading?: boolean = false; fullWidth?: boolean; children?: ReactNode; ariaLabel?: string; tooltip?: string;
+    tabIndex?: number; onMouseEnter?: (e: MouseEvent<HTMLButtonElement, MouseEvent>) => void;
+    onMouseLeave?: (e: MouseEvent<HTMLButtonElement, MouseEvent>) => void; buttonProps?: StyledButtonProps;
+    showAnimationOnClick?: boolean; ref?: Ref<HTMLButtonElement>; look?: Look;
+}
+```
+```jsx
+<NSHoldButton icon="bin" color="error" onConfirm={remove}>Hold to delete</NSHoldButton>
+```
+Slots: `fill`, `label`.
 
 #### NSAvatar and NSAvatarGroup
-`src`, `name`, `size` (`'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'`), `status` (`'online' | 'away' | 'busy' | 'offline'`), `statusLabel`. The image falls back to initials, then to an icon. NSAvatarGroup takes `max`, `size` and `ariaLabel`.
+The image falls back to initials, then to an icon.
+```typescript
+AvatarProps {
+    src?: string; name?: string; initials?: string = getInitials(name); icon?: IconValue = 'person-filled';
+    fallbackLabel?: string = 'Avatar';
+    color?: 'neutral' | 'brand' | 'success' | 'warning' | 'error' | 'yellow' | 'purple' | 'auto' = 'auto';
+    shape?: 'circle' | 'square' = 'circle';
+    size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large' = groupSize ?? 'medium';
+    status?: 'online' | 'away' | 'busy' | 'offline'; statusLabel?: string; look?: Look;
+}
+AvatarGroupProps {
+    max?: number; size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large' = 'medium';
+    ariaLabel?: string; renderMore?: (hiddenCount: number) => ReactNode;
+    getMoreLabel?: (hiddenCount: number) => string = getDefaultMoreLabel; look?: Look;
+}
+```
+Slots: NSAvatar: `content`, `image`, `status`. NSAvatarGroup: `avatar`, `content`.
 
 #### NSProgressBar
-`value`, `max` (default `100`), `label`, `valueText`, `color` (`'brand' | 'success' | 'warning' | 'error' | 'yellow' | 'purple'`), `size` (`'small' | 'medium' | 'large'`), `isIndeterminate`, `ariaLabel`.
-
-#### NSCopyButton, NSReadMore, NSDivider and NSVisuallyHidden
-- NSCopyButton: `text` (required), `label`, `copiedLabel`, `failedLabel`, `isIconOnly`, `isDisabled`, `onCopy(isCopied)`, plus `variant`, `color` and `size` of NSButton.
-- NSReadMore: `lines` (default `3`), `moreLabel`, `lessLabel`, `isExpanded`, `defaultExpanded`, `onToggle(isExpanded)`. The button shows only when the text does not fit.
-- NSDivider: `orientation` (`'horizontal' | 'vertical'`), `label`.
-- NSVisuallyHidden: `as` (default `'span'`), `isFocusable` (shows on focus, for skip links).
-
-### 10. Learning and AI
-
-These components take a ref, `className`, `style` and DOM props on the root element. The NSPromptInput ref goes to the text area. The NSCoachmark ref goes to the card.
-
-#### NSChatThread, NSChatMessage, NSChatThinking, NSChatSources and NSChatSuggestions
+`parts` draws a stacked bar, `thresholds` changes the colour at a value, and `milestones` puts marks on the bar.
 ```typescript
-interface ChatThreadProps {
-  children: React.ReactNode
-  ariaLabel?: string                                // Default: 'Conversation'
-  jumpToLatestLabel?: string                        // Default: 'Jump to latest'
+ProgressPart {
+    id?: string | number; label: ReactNode; value: number; valueText?: ReactNode; color?: ComponentColor;
 }
-interface ChatMessageProps {
-  sender: 'user' | 'assistant' | 'system'           // Required
-  children?: React.ReactNode
-  avatar?: React.ReactNode
-  actions?: React.ReactNode                         // Hidden while the message streams
-  isStreaming?: boolean                             // Default: false
-  errorMessage?: React.ReactNode
-  onRetry?: () => void
-  retryLabel?: string                               // Default: 'Retry'
+ProgressThreshold {
+    from: number; color: 'brand' | 'success' | 'warning' | 'error' | 'yellow' | 'purple';
 }
-interface ChatThinkingProps {
-  label?: string                                    // Default: 'Thinking'
-  isActive?: boolean                                // Default: true
-  elapsedSeconds?: number
-  steps?: { id?; label; status?: 'pending' | 'active' | 'done' | 'failed' }[]
-  isOpen?: boolean
-  defaultOpen?: boolean                             // Default: false
-  onToggle?: (isOpen: boolean) => void
+ProgressMilestone {
+    value: number; label?: ReactNode; icon?: IconValue;
 }
-interface ChatSourcesProps {
-  sources: { id?; title; url; description? }[]
-  title?: string                                    // Default: 'Sources'
-  onSourceClick?: (source, index) => void
+ProgressGoal {
+    value: number; label?: ReactNode;
 }
-interface ChatSuggestionsProps {
-  suggestions: { id?; label; icon? }[]
-  onSelect: (suggestion, index) => void
-  isDisabled?: boolean                              // Default: false
+ProgressBarProps {
+    value?: number = 0; max?: number = 100; label?: ReactNode; valueText?: string;
+    color?: 'brand' | 'success' | 'warning' | 'error' | 'yellow' | 'purple' = 'brand';
+    size?: 'small' | 'medium' | 'large' = 'medium';
+    variant?: 'ring' | 'bar' | 'segments' | 'wave' | 'dial' | 'gauge' | 'liquid' = 'bar'; children?: ReactNode;
+    isIndeterminate?: boolean = false; isPaused?: boolean = false; ariaLabel?: string; buffer?: number;
+    parts?: ProgressPart[]; showLegend?: boolean = true; thresholds?: ProgressThreshold[];
+    milestones?: ProgressMilestone[]; goal?: ProgressGoal; steps?: number; thickness?: number; diameter?: number;
+    shouldAnimateOnMount?: boolean = true; shouldCelebrate?: boolean = true; look?: Look;
 }
 ```
-The thread follows the newest message until the user scrolls up.
-
-#### NSPromptInput
-```typescript
-interface PromptInputProps {
-  value?: string                                    // Controlled
-  defaultValue?: string                             // Default: ''
-  onChange?: (value: string) => void
-  onSend?: (value: string) => void
-  onStop?: () => void
-  isStreaming?: boolean                             // Default: false. Send becomes Stop
-  isLoading?: boolean                               // Default: false
-  isDisabled?: boolean                              // Default: false
-  canSend?: boolean                                 // Default: true when there is text
-  maxLength?: number                                // Shows a counter
-  maxRows?: number                                  // Default: 8
-  placeholder?: string                              // Default: 'Ask a question'
-  attachments?: React.ReactNode
-  tools?: React.ReactNode
-}
+```jsx
+<NSProgressBar variant="gauge" value={72} thresholds={[{ from: 0, color: 'error' }, { from: 60, color: 'success' }]} ariaLabel="Health" />
 ```
-Enter sends. Shift+Enter adds a line. The text clears on send, so restore the draft if the request fails.
+Slots: `buffer`, `fill`, `goal`, `header`, `legend`, `legendItem`, `milestone`, `milestoneLabel`, `part`, `ring`, `ringContent`, `ringTrack`, `ringValue`, `segment`, `track`, `value`.
 
-#### NSAnswerOptionGroup
+#### NSCopyButton
+It also takes `variant`, `color` and `size` of NSButton.
 ```typescript
-interface AnswerOptionGroupProps {
-  options: { value: string; content: React.ReactNode; isDisabled?: boolean }[]
-  isMultiple?: boolean                              // Default: false
-  value?: string[]                                  // Controlled
-  defaultValue?: string[]
-  onChange?: (value: string[]) => void
-  label?: React.ReactNode
-  ariaLabel?: string
-  isSubmitted?: boolean                             // Default: false. Shows the results
-  correctValues?: string[]
-  explanation?: React.ReactNode
-  isLocked?: boolean                                // Default: false
-  isDisabled?: boolean                              // Default: false
+CopyButtonProps {
+    text: string; buttonText?: string = 'Copy'; copiedText?: string = 'Copied';
+    failedText?: string = 'Could not copy'; copyIcon?: IconValue = 'copy'; copiedIcon?: IconValue = 'check';
+    failedIcon?: IconValue = 'exclamation-circle'; resetAfter?: number; isIconOnly?: boolean = false;
+    disabled?: boolean = false; onCopy?: (isCopied: boolean) => void; ariaLabel?: string;
+    variant?: 'primary' | 'secondary' | 'tertiary' | 'text' = 'tertiary';
+    color?: 'brand' | 'neutral' | 'error' | 'success' | 'warning' | 'yellow' | 'purple' = 'neutral';
+    size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large' = 'small';
 }
 ```
 
-#### NSTestCaseList and NSConsoleOutput
+#### NSReadMore
+The button shows only when the text does not fit.
 ```typescript
-interface TestCaseListProps {
-  testCases: {
-    id; status: 'passed' | 'failed' | 'running' | 'hidden' | 'error'
-    name?; input?; expectedOutput?; actualOutput?; errorMessage?
-    runtime?: string; memory?: string
-  }[]
-  title?: string                                    // Default: 'Test cases'
-  expandedIds?; defaultExpandedIds?; onExpandedChange?: (ids) => void
-  emptyMessage?: React.ReactNode
-}
-interface ConsoleOutputProps { stdout?: string; stderr?: string; title?: string; emptyMessage?: React.ReactNode }
-```
-
-#### NSHintLadder
-```typescript
-interface HintLadderProps {
-  hints: { content?; title?; cost?: string; confirmMessage?: React.ReactNode }[]
-  solution?: HintLadderStep                         // The last step
-  revealedCount?: number                            // Controlled
-  defaultRevealedCount?: number                     // Default: 0
-  onReveal?: (revealedCount: number) => void
-  title?: string                                    // Default: 'Hints'
-  isLoading?: boolean                               // Default: false
-  isDisabled?: boolean                              // Default: false
+ReadMoreProps {
+    lines?: number = 3; showFade?: boolean = true; moreText?: string = 'Read more';
+    lessText?: string = 'Read less'; moreIcon?: IconValue = 'chevron-down'; lessIcon?: IconValue = 'chevron-up';
+    color?: 'brand' | 'neutral' | 'error' | 'success' | 'warning' | 'yellow' | 'purple' = 'brand';
+    isExpanded?: boolean; defaultExpanded?: boolean = false; onToggle?: (isExpanded: boolean) => void;
+    renderToggle?: (props: ReadMoreToggleProps) => ReactNode; look?: Look;
 }
 ```
+Slots: `content`, `toggle`.
 
-#### NSStreakCalendar
+#### NSKbd
+`mod` shows Command on Apple devices and Ctrl on other devices.
 ```typescript
-interface StreakCalendarProps {
-  days: { date: string; level: number; count?: number }[]  // date is 'YYYY-MM-DD', level is 0 to 4
-  endDate: string                                   // Required
-  startDate?: string                                // Default: 364 days before endDate
-  today?: string
-  variant?: 'grid' | 'week'                         // Default: 'grid'
-  weekStartsOn?: 0 | 1                              // Default: 0
-  locale?: string                                   // Default: 'en-US'
-  getDayLabel?: (day) => string
-  summary?: string
+KbdProps {
+    children?: ReactNode; keys?: string[]; size?: 'small' | 'medium' = 'medium';
+    variant?: 'raised' | 'plain' = 'raised'; separator?: ReactNode; platform?: 'auto' | 'apple' | 'other' = 'auto';
+    keyLabels?: KbdKeyLabels; ariaLabel?: string; isListening?: boolean = false; look?: Look;
+}
+```
+```jsx
+<NSKbd keys={['mod', 'k']} />
+```
+Slots: `key`, `separator`.
+
+#### NSDivider and NSVisuallyHidden
+NSVisuallyHidden takes `as` (default `span`) and `isFocusable` (it shows on focus, for skip links).
+```typescript
+DividerProps {
+    orientation?: 'horizontal' | 'vertical' = 'horizontal'; variant?: 'solid' | 'dashed' | 'fade' = 'solid';
+    label?: ReactNode; align?: 'start' | 'center' | 'end' = 'center';
+    color?: string = 'var(--border-subtle-primary-default, #e1e5ea)';
 }
 ```
 
-#### NSLeaderboard
+### 10. AI and Data
+
+These components take a ref, `className`, `style`, `classNames`, `styles` and DOM props.
+
+#### NSChatThread and NSChatMessage
+The thread follows the newest message until the person scrolls up. `actions` stay hidden while the message streams.
 ```typescript
-interface LeaderboardProps {
-  entries: { id; rank: number; name: string; score: React.ReactNode; avatar?; description?; rankChange?: number }[]
-  currentUser?: LeaderboardEntry                    // Stays visible when it is not in entries
-  scoreLabel?: string                               // Default: 'Score'
-  maxHeight?: string                                // Makes the list scroll
-  isLoading?: boolean                               // Default: false
-  loadingRowCount?: number                          // Default: 5
-  emptyMessage?: React.ReactNode
+ChatThreadProps {
+    children?: ReactNode; ariaLabel?: string = 'Conversation'; jumpToLatestText?: string = 'Jump to latest';
+    jumpToLatestIcon?: IconValue = 'arrow-down'; look?: Look;
+}
+ChatMessageProps {
+    sender: 'user' | 'assistant' | 'system'; children?: ReactNode; ariaLabel?: string; avatar?: ReactNode;
+    name?: ReactNode; timestamp?: ReactNode; variant?: 'bubble' | 'plain' = sender === 'user' ? 'bubble' : 'plain';
+    color?: ComponentColor = sender === 'user' ? 'brand' : 'neutral'; attachments?: ReactNode; actions?: ReactNode;
+    showActionsOnHover?: boolean = false; shouldAnimateOnMount?: boolean = true; isStreaming?: boolean = false;
+    errorMessage?: ReactNode; errorIcon?: IconValue = 'exclamation-circle'; onRetry?: () => void;
+    retryText?: string = 'Retry'; retryIcon?: IconValue = 'refresh'; look?: Look;
 }
 ```
-
-#### NSCoachmark
-```typescript
-interface CoachmarkProps {
-  steps: { target: RefObject<HTMLElement> | string; content: React.ReactNode; title?: string; placement?: Placement }[]
-  isOpen: boolean                                   // Required
-  onClose: (reason: 'finished' | 'skipped' | 'unavailable') => void  // Required
-  stepIndex?: number                                // Controlled
-  defaultStepIndex?: number                         // Default: 0
-  onStepChange?: (stepIndex: number) => void
-}
-```
-It skips a step that has no target on the page.
-
 ```jsx
 <NSChatThread>
-  <NSChatMessage sender="user">How does a tree work?</NSChatMessage>
+  <NSChatMessage sender="user">How did orders change?</NSChatMessage>
   <NSChatMessage sender="assistant" isStreaming>{answer}</NSChatMessage>
 </NSChatThread>
 <NSPromptInput onSend={ask} onStop={stop} isStreaming={isStreaming} />
-<NSAnswerOptionGroup label="Pick one" options={[{ value: 'a', content: 'O(n)' }]} onChange={setValue} />
 ```
+Slots: NSChatMessage: `actions`, `attachments`, `avatar`, `body`, `caret`, `content`, `error`, `header`, `name`. NSChatSources: `link`, `list`, `mark`, `meta`, `source`, `text`, `title`. NSChatSuggestions: `button`, `description`, `text`. NSChatThinking: `chevron`, `elapsed`, `header`, `label`, `orbitLoader`, `step`, `stepDescription`, `stepIcon`, `stepText`, `steps`, `toggle`. NSChatThread: `jumpButton`, `jumpToLatest`, `messages`, `viewport`.
 
-### 11. Product Components
-
-These components take a ref, `className`, `style` and DOM props. In the four fields, `onChange` gives the value, not the event.
-
-#### NSTimeline
+#### NSChatThinking, NSChatSources and NSChatSuggestions
 ```typescript
-interface TimelineProps {
-  items?: TimelineItemData[]                        // Or children: <NSTimeline.Item>
-  orientation?: 'vertical' | 'horizontal'           // Default: 'vertical'
-  align?: 'left' | 'right' | 'alternate'            // Default: 'left'. Vertical only
-  size?: 'small' | 'medium'                         // Default: 'medium'
-  maxVisibleItems?: number                          // Shows a "Show more" button
-  showMoreLabel?: string
-  showLessLabel?: string
-  isLoading?: boolean                               // Default: false
-  ariaLabel?: string
+ChatThinkingStep {
+    id?: string; label: ReactNode; description?: ReactNode; status?: 'pending' | 'active' | 'done' | 'failed';
+    statusLabel?: string; icon?: IconValue;
 }
-interface TimelineItemData {
-  id?: string | number
-  title?: React.ReactNode
-  description?: React.ReactNode
-  timestamp?: React.ReactNode
-  dateTime?: string                                 // Machine-readable date
-  status?: 'completed' | 'current' | 'pending' | 'failed'
-  statusLabel?: string
-  icon?: grauityIconName
-  marker?: React.ReactNode                          // Replaces the marker
-  content?: React.ReactNode
+ChatThinkingProps {
+    label?: string = 'Thinking'; icon?: IconValue; toggleIcon?: IconValue = 'chevron-down';
+    isActive?: boolean = true; elapsedSeconds?: number;
+    formatElapsed?: (elapsedSeconds: number) => string = formatElapsedDefault; steps?: ChatThinkingStep[];
+    isOpen?: boolean; defaultOpen?: boolean = false; onToggle?: (isOpen: boolean) => void; look?: Look;
+}
+ChatSource {
+    id?: string; title: string; url: string; description?: ReactNode; icon?: IconValue;
+}
+ChatSourcesProps {
+    sources: ChatSource[]; title?: string = 'Sources'; layout?: 'list' | 'cards' = 'cards';
+    newTabLabel?: string = 'opens in a new tab'; renderSource?: (source: ChatSource, index: number) => ReactNode;
+    onSourceClick?: (source: ChatSource, index: number) => void; look?: Look;
+}
+ChatSuggestion {
+    id?: string; label: string; description?: ReactNode; icon?: IconValue;
+}
+ChatSuggestionsProps {
+    suggestions: ChatSuggestion[]; onSelect: (suggestion: ChatSuggestion, index: number) => void;
+    layout?: 'wrap' | 'stack' = 'wrap'; isDisabled?: boolean = false; ariaLabel?: string = 'Suggestions';
+    look?: Look;
 }
 ```
 
-#### NSStepper
+#### NSPromptInput
+Enter sends. Shift+Enter adds a line. The text clears on send, so restore the draft if the request fails.
 ```typescript
-interface StepperProps {
-  steps: { id?; label; description?; status?; isDisabled?: boolean }[]
-  activeStep?: number                               // Default: 0
-  onStepClick?: (index: number) => void             // Finished steps become buttons
-  orientation?: 'horizontal' | 'vertical'           // Default: 'horizontal'
-  size?: 'small' | 'medium'                         // Default: 'medium'
-  isCompactOnMobile?: boolean                       // Default: true
+PromptInputLabels {
+    send: string; stop: string; count: (length: number, maxLength: number) => string;
+    tooLong: (maxLength: number) => string;
+}
+PromptInputProps {
+    value?: string; defaultValue?: string = ''; onChange?: (value: string) => void;
+    onSend: (value: string) => void; onStop?: () => void; isStreaming?: boolean = false;
+    showStreamingLight?: boolean = true; loading?: boolean = false; isDisabled?: boolean = false;
+    canSend?: boolean; maxLength?: number; maxRows?: number = 8; placeholder?: string = 'Ask a question';
+    name?: string; ariaLabel?: string = 'Message'; attachments?: ReactNode; tools?: ReactNode;
+    helpMessage?: ReactNode; sendIcon?: IconValue = 'arrow-up'; stopIcon?: IconValue = 'square-filled';
+    renderSubmit?: (state: PromptInputState) => ReactNode; labels?: Partial<PromptInputLabels>; look?: Look;
 }
 ```
+Slots: `attachments`, `box`, `counter`, `focusFrame`, `footer`, `helper`, `light`, `submit`, `textArea`, `textWrapper`, `tools`.
+
+#### NSVoiceRecorder, NSAudioPlayer, NSWaveform and NSVoiceOrb
+NSVoiceRecorder records the microphone: click, or hold and slide to cancel or lock. NSAudioPlayer plays a file with its wave. NSWaveform draws `peaks` or a live level. NSVoiceOrb shows the state of a voice assistant.
+Use `useNSVoiceRecorder` and `useNSAudioLevel` to build your own recorder. Recording needs HTTPS and a permission from the person.
+`onSend` gives `url` to you: call `URL.revokeObjectURL(url)` when you no longer need it. The recorder frees the url of a recording that is not sent.
+```typescript
+VoiceRecording {
+    blob: Blob; url: string; duration: number; peaks: number[]; mimeType: string;
+}
+VoiceRecorderLabels {
+    record: string; pause: string; resume: string; stop: string; discard: string; send: string; lock: string;
+    play: string; pausePlayback: string; seek: string; idleHint: string; holdHint: string; requesting: string;
+    recording: string; paused: string; ready: string; slideToCancel: string; releaseToCancel: string;
+    errors: Record<RecorderError, string>;
+}
+VoiceRecorderProps {
+    onSend?: (recording: VoiceRecording) => void; onDiscard?: () => void;
+    onStatusChange?: (status: RecorderStatus) => void; variant?: 'bar' | 'compact' = 'bar';
+    trigger?: 'tap' | 'hold' = 'tap'; showReview?: boolean = true; showPauseButton?: boolean = true;
+    showLimitRing?: boolean = true; color?: ComponentColor = 'brand'; waveform?: WaveformLook;
+    micIcon?: IconValue = 'mic'; stopIcon?: IconValue = 'square-filled'; sendIcon?: IconValue = 'arrow-up';
+    discardIcon?: IconValue = 'bin'; isDisabled?: boolean = false;
+    formatTime?: (seconds: number) => string = formatSeconds;
+    labels?: Partial<Omit<VoiceRecorderLabels, 'errors'>> & { errors?: Partial<Record<RecorderError, string>>; };
+    maxDuration?: number; audioConstraints?: MediaTrackConstraints; mimeTypes?: string[];
+    audioBitsPerSecond?: number; onStart?: () => void; onComplete?: (recording: VoiceRecording) => void;
+    onError?: (error: RecorderError) => void; look?: Look;
+}
+AudioPlayerLabels {
+    play: string; pause: string; seek: string; speed: (rate: string) => string;
+    skipBack: (seconds: number) => string; skipForward: (seconds: number) => string; error: string;
+}
+AudioPlayerProps {
+    src: string; peaks?: number[]; duration?: number; title?: ReactNode; description?: ReactNode;
+    media?: ReactNode; actions?: ReactNode; variant?: 'raised' | 'plain' = 'raised';
+    size?: 'small' | 'medium' = 'medium'; color?: ComponentColor = 'brand'; waveform?: WaveformLook;
+    rates?: number[]; skipSeconds?: number; preload?: 'none' | 'metadata' | 'auto' = 'metadata';
+    shouldReadPeaks?: boolean = true; shouldPauseOthers?: boolean = true; isDisabled?: boolean = false;
+    onPlay?: () => void; onPause?: () => void; onEnded?: () => void; onTimeChange?: (seconds: number) => void;
+    formatTime?: (seconds: number) => string = formatSeconds; labels?: Partial<AudioPlayerLabels>; look?: Look;
+}
+WaveformProps {
+    peaks?: number[]; stream?: MediaStream; getLevel?: LevelReader;
+    isLive?: boolean = Boolean(stream || (getLevelProp && !peaks)); isPaused?: boolean = false;
+    isPlaying?: boolean = false; progress?: number = 0; getProgress?: () => number;
+    onSeek?: (progress: number) => void; duration?: number; variant?: 'bars' | 'baseline' | 'ribbon' = 'bars';
+    color?: ComponentColor = 'brand'; height?: number = 40; barWidth?: number = 3; barGap?: number = 2;
+    sampleInterval?: number = 70; sensitivity?: number = 1; showFade?: boolean = isLive;
+    showTimeOnHover?: boolean = true; isDisabled?: boolean = false;
+    formatTime?: (seconds: number) => string = formatSeconds; ariaLabel?: string; look?: Look;
+}
+VoiceOrbProps {
+    status?: 'idle' | 'listening' | 'thinking' | 'speaking' = 'idle'; stream?: MediaStream; getLevel?: LevelReader;
+    size?: number = 160; color?: ComponentColor = 'brand'; icon?: IconValue; barCount?: number = 48;
+    barWidth?: number = 4; sensitivity?: number = 1; labels?: Partial<Record<VoiceOrbStatus, string>>; look?: Look;
+}
+```
+```jsx
+<NSVoiceRecorder
+  onSend={({ blob, url }) => upload(blob).finally(() => URL.revokeObjectURL(url))}
+/>
+<NSAudioPlayer src={url} />
+```
+Slots: NSWaveform: `track`, `played`, `time`. NSVoiceRecorder: `content`, `discard`, `dot`, `halo`, `hint`, `lock`, `main`, `mainButton`, `time`, `waveform`. NSAudioPlayer: `body`, `button`, `controls`, `description`, `error`, `header`, `rate`, `text`, `time`, `title`, `waveform`. NSVoiceOrb: `core`, `halo`, `ring`.
+
+#### NSActionRequest
+An assistant asks a person before it acts. Change `status` when the action starts and ends.
+```typescript
+ActionRequestDetail {
+    id?: string | number; label: ReactNode; value: ReactNode;
+}
+ActionRequestLabels {
+    approve: string; deny: string; edit: string; remember: string; showDetails: string; hideDetails: string;
+    status: Record<ActionRequestStatus, string>;
+}
+ActionRequestProps {
+    title: ReactNode; description?: ReactNode; icon?: IconValue = 'shield-check'; color?: ComponentColor = 'brand';
+    status?: 'pending' | 'running' | 'approved' | 'denied' | 'failed' = 'pending'; resolution?: ReactNode;
+    details?: ActionRequestDetail[]; children?: ReactNode; approveMode?: 'hold' | 'click' = 'click';
+    holdDuration?: number; onApprove?: (decision: ActionRequestDecision) => void;
+    onDeny?: (decision: ActionRequestDecision) => void; onEdit?: () => void; showRemember?: boolean = false;
+    isRemembered?: boolean; defaultRemembered?: boolean = false;
+    onRememberChange?: (isRemembered: boolean) => void; isDisabled?: boolean = false;
+    isCollapsible?: boolean = true; isExpanded?: boolean; defaultExpanded?: boolean = false;
+    onToggle?: (isExpanded: boolean) => void;
+    statuses?: Partial<Record<ActionRequestStatus, Partial<ActionRequestStatusConfig>>>;
+    labels?: Partial<Omit<ActionRequestLabels, 'status'>> & { status?: Partial<Record<ActionRequestStatus, string>>; };
+    renderActions?: (context: ActionRequestActionsContext) => ReactNode;
+    iconPosition?: 'left' | 'right' | 'top' = 'left'; iconAlign?: 'start' | 'center' | 'end' = 'center';
+    look?: Look;
+}
+```
+```jsx
+<NSActionRequest
+  title="Send the email to 42 people?"
+  details={[{ label: 'Subject', value: 'What changed this week' }]}
+  status={status}
+  showRemember
+  onApprove={({ shouldRemember }) => send(shouldRemember)}
+  onDeny={cancel}
+/>
+```
+Slots: `main`, `mark`, `text`, `title`, `description`, `status`, `details`, `detail`, `detailLabel`, `detailValue`, `content`, `footer`, `remember`, `actions`.
+
+#### NSTextDiff
+It shows what changed between two texts. With `isReviewable` a person accepts or rejects each change, and `result.text` has the final text. Review works with the `inline` layout.
+```typescript
+TextDiffLabels {
+    before: string; after: string; added: string; removed: string; accept: (position: number) => string;
+    reject: (position: number) => string; undo: (position: number) => string; acceptAll: string; rejectAll: string;
+    getProgress: (reviewed: number, total: number) => string; getStats: (added: number, removed: number) => string;
+    noChanges: ReactNode;
+}
+TextDiffResult {
+    text: string; decisions: TextDiffDecisions; isComplete: boolean;
+}
+TextDiffProps {
+    before: string; after: string; granularity?: 'line' | 'word' = 'word'; layout?: 'inline' | 'split' = 'inline';
+    title?: ReactNode; showStats?: boolean = true; isReviewable?: boolean = false;
+    showChangeActions?: boolean = true; showBulkActions?: boolean = true; decisions?: TextDiffDecisions;
+    defaultDecisions?: TextDiffDecisions;
+    onDecisionsChange?: (decisions: TextDiffDecisions, result: TextDiffResult) => void;
+    isDisabled?: boolean = false; acceptIcon?: IconValue = 'check'; rejectIcon?: IconValue = 'close';
+    undoIcon?: IconValue = 'refresh'; actions?: ReactNode; footer?: ReactNode; maxHeight?: string;
+    labels?: Partial<TextDiffLabels>; look?: Look;
+}
+```
+```jsx
+<NSTextDiff
+  before={draft}
+  after={suggestion}
+  isReviewable
+  onDecisionsChange={(decisions, { text, isComplete }) => isComplete && save(text)}
+/>
+```
+Slots: `header`, `title`, `stats`, `body`, `column`, `columnLabel`, `change`, `removed`, `added`, `line`, `lineMark`, `lineText`, `changeActions`, `footer`, `progress`, `actions`.
+
+#### NSCodeBlock
+`renderCode` takes a syntax highlighter of your own.
+```typescript
+CodeBlockSection {
+    id?: string | number; code: string; label?: ReactNode; icon?: IconValue; color?: ComponentColor;
+}
+CodeBlockProps {
+    code?: string = ''; sections?: CodeBlockSection[]; title?: ReactNode; icon?: IconValue; language?: ReactNode;
+    actions?: ReactNode; footer?: ReactNode; variant?: 'subtle' | 'inverted' = 'subtle';
+    showLineNumbers?: boolean = false; highlightedLines?: number[]; isWrapped?: boolean = false;
+    maxHeight?: string; renderCode?: (code: string, section: CodeBlockSection) => ReactNode;
+    emptyStateMessage?: ReactNode = 'Nothing to show'; showCopyButton?: boolean = true; copyText?: string;
+    copyButtonText?: string = 'Copy'; copiedText?: string = 'Copied'; copyFailedText?: string = 'Could not copy';
+    copyIcon?: IconValue; copiedIcon?: IconValue; onCopy?: (isCopied: boolean) => void;
+    ariaLabel?: string = 'Code'; look?: Look;
+}
+```
+Slots: `actions`, `body`, `custom`, `empty`, `floatingActions`, `footer`, `header`, `headerIcon`, `label`, `language`, `line`, `lineText`, `number`, `pre`, `section`, `title`.
+
+#### NSStatusList
+A list of checks, jobs or steps with a status and optional details. `statuses` changes the text, the icon or the colour of a status. Buttons and links in `suffix` keep their own click.
+```typescript
+StatusListDetail {
+    label: ReactNode; value: ReactNode; isCode?: boolean; color?: ComponentColor;
+}
+StatusListItem {
+    id: StatusListItemId; status: 'success' | 'warning' | 'error' | 'running' | 'pending' | 'locked';
+    title: ReactNode; description?: ReactNode; statusLabel?: string; icon?: IconValue; color?: ComponentColor;
+    meta?: ReactNode; suffix?: ReactNode; details?: StatusListDetail[]; content?: ReactNode;
+}
+StatusListProps {
+    items: StatusListItem[]; title?: ReactNode; actions?: ReactNode; summary?: ReactNode;
+    getSummary?: (items: StatusListItem[]) => string = getDefaultSummary; showSummaryBar?: boolean = true;
+    showStatusLabel?: boolean = true;
+    statuses?: Partial<Record<StatusListStatus, Partial<StatusListStatusConfig>>>;
+    expandedIds?: StatusListItemId[]; defaultExpandedIds?: StatusListItemId[];
+    onExpandedIdsChange?: (expandedIds: StatusListItemId[]) => void; isSingleOpen?: boolean = false;
+    expandIcon?: IconValue = 'chevron-down'; emptyStateMessage?: ReactNode = 'Nothing here yet';
+    emptyDetailLabel?: ReactNode = 'Empty'; ariaLabel?: string = 'Status list'; look?: Look;
+}
+```
+Slots: `code`, `description`, `detail`, `detailLabel`, `detailValue`, `details`, `empty`, `emptyDetail`, `expand`, `expandSpace`, `header`, `itemTitle`, `label`, `mark`, `meta`, `panel`, `row`, `rowHeader`, `rows`, `summary`, `summaryBar`, `summarySegment`, `suffix`, `text`, `title`, `toggle`.
+
+#### NSRevealList
+It opens one item at a time. `confirmMessage` asks first.
+```typescript
+RevealListItem {
+    id?: string | number; title?: ReactNode; content?: ReactNode; preview?: ReactNode; meta?: ReactNode;
+    icon?: IconValue; color?: ComponentColor; revealButtonText?: string; confirmMessage?: ReactNode;
+    confirmText?: string; isDisabled?: boolean;
+}
+RevealListLabels {
+    reveal: string; cancel: string; getItemTitle: (index: number) => string;
+    getCount: (revealedCount: number, total: number) => string;
+}
+RevealListProps {
+    items: RevealListItem[]; title?: ReactNode; revealedCount?: number; defaultRevealedCount?: number = 0;
+    onReveal?: (revealedCount: number) => void; icon?: IconValue = 'eye-on'; lockedIcon?: IconValue = 'lock';
+    revealIcon?: IconValue; color?: ComponentColor = 'brand'; showCount?: boolean = true;
+    showStack?: boolean = true; loading?: boolean = false; isDisabled?: boolean = false;
+    labels?: Partial<RevealListLabels>; renderFooter?: (revealedCount: number, total: number) => ReactNode;
+    iconPosition?: 'left' | 'right' | 'top' = 'left'; iconAlign?: 'start' | 'center' | 'end' = 'center';
+    look?: Look;
+}
+```
+Slots: `actions`, `body`, `content`, `count`, `header`, `item`, `itemHeader`, `itemTitle`, `items`, `meta`, `next`, `nextMain`, `nextText`, `preview`, `stack`, `stackCard`, `title`.
+
+#### NSActivityCalendar
+`date` is `'YYYY-MM-DD'`. `level` is 0 to 4.
+```typescript
+ActivityDay {
+    date: string; level: number; count?: number;
+}
+ActivityCalendarLabels {
+    less: string; more: string; active: string; inactive: string; upcoming: string;
+    getCount: (count: number) => string;
+}
+ActivityCalendarProps {
+    days: ActivityDay[]; endDate: string; startDate?: string; today?: string; variant?: 'grid' | 'week' = 'grid';
+    color?: ComponentColor = 'brand'; size?: 'small' | 'medium' | 'large' = 'medium'; weekStartsOn?: 0 | 1 = 0;
+    locale?: string = 'en-US'; showMonthLabels?: boolean = true; showWeekdayLabels?: boolean = true;
+    showLegend?: boolean = true; shouldAnimateOnMount?: boolean = true; legend?: ReactNode; footer?: ReactNode;
+    activeIcon?: IconValue = 'check'; labels?: Partial<ActivityCalendarLabels>;
+    getDayLabel?: (day: ActivityDay) => string; renderTooltip?: (day: ActivityDay, label: string) => ReactNode;
+    onDayClick?: (day: ActivityDay) => void; summary?: string; ariaLabel?: string = 'Activity calendar';
+    look?: Look;
+}
+```
+Slots: `cell`, `day`, `footer`, `grid`, `gridScroll`, `legend`, `legendText`, `month`, `week`, `weekDay`, `weekMark`, `weekdayLabel`.
+
+#### NSLeaderboard
+`currentUser` stays visible when it is not in `entries`.
+```typescript
+LeaderboardEntry {
+    id: string | number; rank: number; name: string; score: ReactNode; avatar?: ReactNode; avatarSrc?: string;
+    description?: ReactNode; rankChange?: number; suffix?: ReactNode;
+}
+LeaderboardLabels {
+    rank: string; name: string; change: string; score: string; you: string; loading: string; noChange: string;
+    getChange: (rankChange: number) => string;
+}
+LeaderboardProps {
+    entries: LeaderboardEntry[]; currentUser?: LeaderboardEntry; scoreLabel?: string;
+    labels?: Partial<LeaderboardLabels>; showHeader?: boolean = true; showAvatars?: boolean = true;
+    showPodium?: boolean = false; highlightColor?: ComponentColor = 'brand'; maxHeight?: string;
+    renderRank?: (entry: LeaderboardEntry) => ReactNode; renderScore?: (entry: LeaderboardEntry) => ReactNode;
+    onEntryClick?: (entry: LeaderboardEntry) => void; loading?: boolean = false; loadingRowCount?: number = 5;
+    emptyStateMessage?: ReactNode = 'No rankings yet'; ariaLabel?: string = 'Leaderboard'; look?: Look;
+}
+```
+Slots: `cell`, `columnHeader`, `description`, `empty`, `entryButton`, `medal`, `name`, `nameCell`, `person`, `personText`, `podium`, `podiumAvatar`, `podiumName`, `podiumPlace`, `podiumScore`, `podiumStep`, `rank`, `rankChange`, `row`, `scoreCell`, `scroll`, `table`, `you`.
+
+### 11. Navigation, Fields and Overlays
+
+These components take a ref, `className`, `style`, `classNames`, `styles` and DOM props.
+
+#### NSCommandPalette
+An item with `items` opens a nested page. Set `filter={false}` when the server does the search.
+```typescript
+CommandPaletteItem {
+    id: string; label: string; description?: string; icon?: IconValue; iconColor?: ComponentColor;
+    keywords?: string[]; shortcut?: string[]; badge?: ReactNode; isDisabled?: boolean; closeOnSelect?: boolean;
+    onSelect?: (item: CommandPaletteItem, event: CommandPaletteEvent) => void; items?: CommandPaletteItem[];
+    placeholder?: string;
+}
+CommandPaletteGroup {
+    id: string; label?: ReactNode; items: CommandPaletteItem[];
+}
+CommandPaletteLabels {
+    commands: string; back: string; close: string; loading: string; nested: string; navigateHint: string;
+    selectHint: string; backHint: string; emptyTitle: (search: string) => string; emptyDescription: string;
+    resultCount: (count: number) => string;
+}
+CommandPaletteProps {
+    isOpen: boolean; onClose: (reason: CommandPaletteCloseReason) => void; groups: CommandPaletteGroup[];
+    onItemSelect?: (item: CommandPaletteItem, event: CommandPaletteEvent) => void; search?: string;
+    defaultSearch?: string; onSearchChange?: (search: string) => void; filter?: false | CommandPaletteFilter;
+    shouldSearchNestedItems?: boolean; closeOnSelect?: boolean; shouldLoop?: boolean; loading?: boolean;
+    hotkey?: string[]; onOpenRequest?: () => void; placeholder?: string; ariaLabel?: string;
+    labels?: Partial<CommandPaletteLabels>;
+    emptyState?: ReactNode | ((context: CommandPaletteContext) => ReactNode);
+    footer?: ReactNode | ((context: CommandPaletteContext) => ReactNode);
+    renderItem?: (item: CommandPaletteItem, state: CommandPaletteItemState) => ReactNode; searchIcon?: IconValue;
+    backIcon?: IconValue; closeIcon?: IconValue; nestedIcon?: IconValue; iconVariant?: 'tile' | 'plain';
+    width?: string; maxListHeight?: string; look?: Look;
+}
+```
+```jsx
+<NSCommandPalette
+  isOpen={isOpen}
+  onClose={close}
+  hotkey={['mod', 'k']}
+  onOpenRequest={open}
+  groups={[{ id: 'pages', label: 'Pages', items: [{ id: 'home', label: 'Home', icon: 'home', onSelect: goHome }] }]}
+/>
+```
+Slots: `backButton`, `badge`, `closeButton`, `closeIcon`, `closeKey`, `description`, `empty`, `footer`, `group`, `groupLabel`, `header`, `hint`, `hints`, `input`, `label`, `list`, `loadingBar`, `match`, `overlay`, `page`, `pageName`, `parent`, `plainIcon`, `row`, `rowEnd`, `rowText`, `searchIcon`, `skeletonRow`.
 
 #### NSMenu
-```typescript
-interface MenuProps {
-  trigger: React.ReactElement                       // Required
-  items: MenuEntry[]                                // Required
-  isOpen?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (isOpen: boolean) => void
-  triggerOn?: 'click' | 'contextmenu'               // Default: 'click'
-  placement?: Placement                             // Default: 'bottom-start'
-}
-type MenuEntry =
-  | { label; icon?; description?; shortcut?; isDisabled?; isDanger?; onSelect? }
-  | { type: 'checkbox' | 'radio'; label; isChecked; onSelect }
-  | { type: 'submenu'; label; items }
-  | { type: 'group'; label; items }
-  | { type: 'divider' }
-```
 Use NSMenu for actions. Use NSDropdown to select a form value.
-
-#### NSSegmentedControl and NSChoiceCardGroup
 ```typescript
-interface SegmentedControlProps {
-  options: { value: string; label?; icon?; ariaLabel?; isDisabled? }[]
-  value?: string
-  defaultValue?: string                             // Default: the first enabled option
-  onChange?: (value: string) => void
-  size?: 'small' | 'medium' | 'large'               // Default: 'medium'
-  isFullWidth?: boolean                             // Default: false
-  isDisabled?: boolean                              // Default: false
-  ariaLabel?: string
+MenuActionItem {
+    type?: 'item'; isDanger?: boolean; onSelect?: () => void; label: ReactNode; icon?: IconValue;
+    description?: ReactNode; shortcut?: string | string[]; suffix?: ReactNode; isDisabled?: boolean;
 }
-interface ChoiceCardGroupProps {
-  options: { value: string; title; description?; icon?; badge?; isDisabled? }[]
-  multiple?: boolean                                // Default: false. The value is then string[]
-  value?: string | string[]
-  defaultValue?: string | string[]
-  onChange?: (value) => void
-  label?: React.ReactNode
-  columns?: number                                  // Default: 2. One column on mobile
-  isRequired?: boolean
-  isDisabled?: boolean
-  helpMessage?: string
-  errorMessage?: string
+MenuChoiceItem {
+    type: 'checkbox' | 'radio'; isChecked?: boolean; onSelect?: () => void; label: ReactNode; icon?: IconValue;
+    description?: ReactNode; shortcut?: string | string[]; suffix?: ReactNode; isDisabled?: boolean;
+}
+MenuSubmenuItem {
+    type: 'submenu'; items: MenuSubmenuEntry[]; label: ReactNode; icon?: IconValue; description?: ReactNode;
+    shortcut?: string | string[]; suffix?: ReactNode; isDisabled?: boolean;
+}
+MenuGroup {
+    type: 'group'; label: ReactNode; items: T[];
+}
+MenuProps {
+    trigger: ReactElement; items: MenuEntry[]; isOpen?: boolean; defaultOpen?: boolean = false;
+    onToggle?: (isOpen: boolean) => void; triggerOn?: 'click' | 'contextmenu' = 'click';
+    placement?: Placement = 'bottom-start'; ariaLabel?: string; header?: ReactNode; footer?: ReactNode;
+    submenuIcon?: IconValue = 'chevron-right'; checkIcon?: IconValue = 'check'; look?: Look;
 }
 ```
-
-#### NSSearchField, NSPasswordField, NSNumberField and NSTagInput
-They also take the NSTextField props `label`, `size`, `helpMessage`, `errorMessage`, `isDisabled`, `isReadOnly` and so on.
-- NSSearchField: `value`, `defaultValue`, `onChange(value)`, `onSearch(value)`, `debounceDuration` (default `300`), `ariaLabel`.
-- NSPasswordField: `name` (required), `value`, `defaultValue`, `onChange(value)`.
-- NSNumberField: `name` (required), `value` (`number | null`), `onChange(value)`, `min`, `max`, `step` (default `1`). It limits the value on blur.
-- NSTagInput: `name` (required), `value` (`string[]`), `onChange(tags)`, `maxTags`, `validateTag(tag, tags)` returns an error text.
-
-#### NSBreadcrumb, NSPageHeader, NSSidebarNav and NSFilterBar
-```typescript
-interface BreadcrumbProps {
-  items: { label; href?; onClick?; icon? }[]        // The last item is the current page
-  maxItems?: number
-  renderLink?: (props: NavLinkProps) => React.ReactNode  // For a router link
-}
-interface PageHeaderProps {
-  title: React.ReactNode                            // Required
-  description?: React.ReactNode
-  breadcrumb?: React.ReactNode
-  status?: React.ReactNode
-  actions?: React.ReactNode
-  tabs?: React.ReactNode
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6              // Default: 1
-}
-interface SidebarNavProps {
-  groups: { id: string; label?: string; items: SidebarNavItem[] }[]
-  activeItemId?: string
-  isCollapsed?: boolean                             // Default: false
-  renderLink?: (props: NavLinkProps) => React.ReactNode
-  ariaLabel?: string                                // Default: 'Main'
-}
-// SidebarNavItem: { id, label, icon?, href?, onClick?, badge?, isDisabled?, items? }
-interface FilterBarProps {
-  search?: React.ReactNode
-  children?: React.ReactNode                        // Controlled filter fields. A bottom sheet on mobile
-  activeFilters?: { id: string; label: string }[]
-  onRemoveFilter?: (id: string) => void
-  onClearAll?: () => void
-  label?: string                                    // Default: 'Filters'
-}
-```
-
 ```jsx
-<NSTimeline items={[{ title: 'Applied', status: 'completed' }, { title: 'Interview', status: 'current' }]} />
-<NSStepper steps={[{ label: 'Details' }, { label: 'Review' }]} activeStep={1} onStepClick={setStep} />
 <NSMenu
   trigger={<NSIconButton icon="kebab-vertical" ariaLabel="More" />}
   items={[{ label: 'Rename', icon: 'pen', onSelect: rename }, { type: 'divider' }, { label: 'Delete', isDanger: true, onSelect: remove }]}
 />
-<NSSearchField ariaLabel="Search students" onSearch={search} />
-<NSBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Batch' }]} />
 ```
+Slots: `checkbox`, `divider`, `footer`, `group`, `groupLabel`, `header`, `item`, `itemContent`, `itemDescription`, `itemLabel`, `itemTrailing`, `shortcut`.
+
+#### NSHoverCard
+More details on hover, on keyboard focus and on a tap. The card stays open while the pointer is on it, and Escape closes it. Use NSTooltip for a short text.
+```typescript
+HoverCardProps {
+    children: ReactElement; content: ReactNode | (() => ReactNode); placement?: Placement = 'top'; offset?: number;
+    maxWidth?: string = '320px'; openDelay?: number; closeDelay?: number; isOpen?: boolean;
+    defaultOpen?: boolean = false; onToggle?: (isOpen: boolean) => void; isDisabled?: boolean = false; look?: Look;
+}
+```
+```jsx
+<NSHoverCard content={() => <Profile id={id} />}>
+  <NSButton variant="text">Maya Lopez</NSButton>
+</NSHoverCard>
+```
+Slots: `root`.
+
+#### NSTreeView
+Set `hasLazyChildren` on an item and `onLoadChildren` on the tree to load children when the item opens.
+```typescript
+TreeViewItem {
+    id: string; label: ReactNode; textValue?: string; icon?: IconValue; expandedIcon?: IconValue;
+    badge?: ReactNode; isDisabled?: boolean; children?: TreeViewItem[]; hasLazyChildren?: boolean;
+}
+TreeViewLabels {
+    loading: string; loadError: string; retry: string;
+}
+TreeViewProps {
+    items: TreeViewItem[]; selectionMode?: 'none' | 'single' | 'multiple' = 'single'; selectedIds?: string[];
+    defaultSelectedIds?: string[]; onSelectedIdsChange?: (selectedIds: string[]) => void; expandedIds?: string[];
+    defaultExpandedIds?: string[]; onExpandedIdsChange?: (expandedIds: string[]) => void;
+    onItemClick?: (item: TreeViewItem, event: TreeViewEvent) => void;
+    onLoadChildren?: (item: TreeViewItem) => unknown; shouldExpandOnClick?: boolean = selectionMode === 'none';
+    renderItem?: (item: TreeViewItem, state: TreeViewItemState) => ReactNode;
+    renderActions?: (item: TreeViewItem) => ReactNode; showGuides?: boolean = false;
+    showCheckboxes?: boolean = selectionMode === 'multiple'; size?: 'small' | 'medium' = 'medium';
+    expandIcon?: IconValue = 'chevron-right'; checkIcon?: IconValue = 'check'; labels?: Partial<TreeViewLabels>;
+    ariaLabel?: string; look?: Look;
+}
+```
+Slots: `actions`, `badge`, `checkbox`, `content`, `end`, `icon`, `label`, `retry`, `row`, `status`, `surface`, `toggle`.
+
+#### NSSortableList
+Drag the handle, use the move buttons, or use the keyboard: Space lifts, the arrow keys move, Space drops, Escape cancels.
+```typescript
+SortableListLabels {
+    handle: (label: string) => string; movePrevious: (label: string) => string;
+    moveNext: (label: string) => string; itemRole: string; instructions: string;
+    lifted: (position: SortableListPosition) => string; moved: (position: SortableListPosition) => string;
+    dropped: (position: SortableListPosition) => string; cancelled: (position: SortableListPosition) => string;
+}
+SortableItemState {
+    index: number; isFirst: boolean; isLast: boolean; isDragging: boolean; isDisabled: boolean;
+    move: (toIndex: number) => void;
+}
+SortableListProps {
+    items?: T[]; defaultItems?: T[]; getItemId: (item: T) => SortableListId;
+    getItemLabel?: (item: T, index: number) => string = getFallbackLabel;
+    renderItem: (item: T, state: SortableItemState) => ReactNode;
+    onReorder?: (items: T[], move: SortableListMove) => void; orientation?: 'vertical' | 'horizontal' = 'vertical';
+    variant?: 'raised' | 'divided' | 'plain' = 'raised'; size?: 'small' | 'medium' = 'medium';
+    gap?: SpacingValue = variant === 'divided' ? '0px' : '8px'; showDragHandle?: boolean = true;
+    dragHandleIcon?: IconValue = 'grip-vertical'; showMoveButtons?: boolean = true; movePreviousIcon?: IconValue;
+    moveNextIcon?: IconValue; isItemDisabled?: (item: T, index: number) => boolean; isDisabled?: boolean = false;
+    labels?: Partial<SortableListLabels>; ariaLabel?: string; look?: Look;
+}
+```
+```jsx
+<NSSortableList
+  items={tasks}
+  getItemId={(task) => task.id}
+  getItemLabel={(task) => task.name}
+  renderItem={(task) => task.name}
+  onReorder={setTasks}
+/>
+```
+Slots: `action`, `actions`, `content`, `handle`, `item`, `items`, `surface`, `track`, `well`.
+
+#### NSSplitter
+Sizes are percentages. The parent needs a height. A double click on the handle resets the sizes.
+```typescript
+SplitterLabels {
+    handle: (index: number) => string; stepBack: (index: number) => string; stepForward: (index: number) => string;
+    size: (size: number) => string;
+}
+SplitterProps {
+    orientation?: 'horizontal' | 'vertical' = 'horizontal'; variant?: 'plain' | 'framed' | 'separated' = 'plain';
+    sizes?: number[]; defaultSizes?: number[]; onSizesChange?: (sizes: number[]) => void;
+    onSizesCommit?: (sizes: number[]) => void; handle?: ReactNode;
+    renderHandle?: (state: SplitterHandleState) => ReactNode; showHandleGrip?: boolean = true;
+    handleGripIcon?: IconValue; showStepButtons?: boolean = true; stepBackIcon?: IconValue;
+    stepForwardIcon?: IconValue; keyboardStep?: number = 5; hitAreaSize?: number = 24; gap?: SpacingValue;
+    isDisabled?: boolean = false; labels?: Partial<SplitterLabels>; look?: Look;
+}
+SplitterPanelProps {
+    defaultSize?: number; minSize?: number; maxSize?: number; isCollapsible?: boolean; collapsedSize?: number;
+    onCollapsedChange?: (isCollapsed: boolean) => void; showSurface?: boolean = true;
+    children?: ReactNode | ((state: SplitterPanelState) => ReactNode);
+}
+```
+```jsx
+<NSSplitter defaultSizes={[30, 70]}>
+  <NSSplitter.Panel minSize={20} isCollapsible>...</NSSplitter.Panel>
+  <NSSplitter.Panel>...</NSSplitter.Panel>
+</NSSplitter>
+```
+Slots: `grip`, `handle`, `panel`, `separator`, `gutter`, `step`, `steps`.
+
+#### NSFloatingPanel
+A window that the person moves and resizes. It is not modal, so the page stays usable.
+```typescript
+FloatingPanelLabels {
+    move: string; resize: string; minimize: string; restore: string; close: string; moveHelp: string;
+    resizeHelp: string; moveMenu: string; placements: Record<FloatingPanelPlacement, string>; sizeMenu: string;
+    larger: string; smaller: string; defaultSize: string; moved: (position: FloatingPanelPosition) => string;
+    resized: (size: FloatingPanelSize) => string;
+}
+FloatingPanelProps {
+    isOpen: boolean; onClose?: () => void; title?: ReactNode; icon?: IconValue; actions?: ReactNode;
+    position?: FloatingPanelPosition; defaultPosition?: FloatingPanelPlacement | FloatingPanelPosition;
+    onPositionChange?: (position: FloatingPanelPosition) => void; size?: FloatingPanelSize;
+    defaultSize?: FloatingPanelSize; onSizeChange?: (size: FloatingPanelSize) => void;
+    minSize?: Partial<FloatingPanelSize>; maxSize?: Partial<FloatingPanelSize>; isDraggable?: boolean;
+    shouldUseMomentum?: boolean; snapTo?: 'none' | 'edges' | 'corners'; isResizable?: boolean;
+    isMinimized?: boolean; defaultMinimized?: boolean; onMinimizedChange?: (isMinimized: boolean) => void;
+    showMinimizeButton?: boolean; showCloseButton?: boolean; closeOnEscape?: boolean; shouldFocusOnOpen?: boolean;
+    boundary?: FloatingPanelBoundary = 'window'; boundaryPadding?: number; contentPadding?: SpacingValue;
+    keyboardStep?: number; moveIcon?: IconValue; resizeIcon?: IconValue; minimizeIcon?: IconValue;
+    restoreIcon?: IconValue; closeIcon?: IconValue; labels?: Partial<FloatingPanelLabels>; ariaLabel?: string;
+    look?: Look;
+}
+```
+Slots: `body`, `button`, `controls`, `corner`, `edge`, `grip`, `header`, `surface`, `title`.
+
+#### NSTimeline
+Use `items` or `<NSTimeline.Item>` children. `alternate` becomes `left` in a narrow container.
+
+| `variant` | Result |
+|---|---|
+| `line` | The default list with a line |
+| `river` | A ribbon that turns from side to side and fills up to the current item |
+| `metro` | A metro map. `tracks` are the lines, and `track` puts an item on one or more of them |
+| `orbit` | The items sit on a circle. Drag it, or use the arrow keys |
+| `tunnel` | Cards one behind the other in depth |
+| `ruler` | A date scale. Each item needs `dateTime` |
+
+- `attachments` puts files, links, people or your own elements on an item.
+- `details` on an item or on an attachment opens an NSHoverCard.
+- `activeIndex` and `onActiveIndexChange` select the item in `orbit`, `tunnel` and `ruler`.
+- `orientation`, `align`, `size` and `timestampPosition` work with `line` only.
+- In the other variants each child must be a `NSTimeline.Item`.
+```typescript
+TimelineAttachment {
+    id?: string | number; label: ReactNode; description?: ReactNode; icon?: IconValue; media?: ReactNode;
+    color?: ComponentColor; details?: ReactNode; href?: string; target?: string;
+    onClick?: (event: MouseEvent<HTMLElement, MouseEvent>) => void;
+}
+TimelineTrack {
+    id: string; label: ReactNode; color?: ComponentColor;
+}
+TimelineItemData {
+    id?: string | number; content?: ReactNode; title?: ReactNode; color?: ComponentColor; description?: ReactNode;
+    timestamp?: ReactNode; dateTime?: string; status?: 'completed' | 'current' | 'pending' | 'failed';
+    statusLabel?: string; icon?: IconValue; marker?: ReactNode; details?: ReactNode;
+    attachments?: (TimelineAttachment | ReactElement)[]; track?: string | string[];
+}
+TimelineProps {
+    items?: TimelineItemData[]; variant?: 'line' | 'river' | 'metro' | 'orbit' | 'tunnel' | 'ruler' = 'line';
+    orientation?: 'vertical' | 'horizontal' = 'vertical'; align?: 'left' | 'right' | 'alternate' = 'left';
+    size?: 'small' | 'medium' = 'medium'; timestampPosition?: 'inline' | 'end' | 'start' = 'inline';
+    completedColor?: ComponentColor = 'brand'; tracks?: TimelineTrack[]; activeIndex?: number;
+    defaultActiveIndex?: number; onActiveIndexChange?: (index: number) => void;
+    formatDate?: (date: Date) => string; maxVisibleAttachments?: number;
+    moreAttachmentsText?: (hiddenCount: number) => string = getMoreAttachmentsText;
+    lessAttachmentsText?: string = 'Show less'; detailsLabel?: string = 'Details'; maxVisibleItems?: number;
+    showMoreText?: string | ((hiddenCount: number) => string) = 'Show more'; showLessText?: string = 'Show less';
+    loading?: boolean = false; loadingLabel?: string = 'Loading'; loadingItemCount?: number; ariaLabel?: string;
+    look?: Look;
+}
+```
+```jsx
+<NSTimeline
+  variant="river"
+  items={[
+    { title: 'Plan', status: 'completed', attachments: [{ label: 'Brief', icon: 'file', href: '/brief' }] },
+    { title: 'Build', status: 'current', details: <BuildReport /> },
+  ]}
+/>
+```
+Slots: `attachment`, `attachmentIcon`, `attachments`, `card`, `connector`, `content`, `details`, `dial`, `dot`, `extra`, `footer`, `header`, `item`, `legend`, `list`, `marker`, `moreAttachments`, `node`, `panel`, `path`, `rail`, `scale`, `station`, `text`, `time`.
+
+#### NSStepper
+With `onStepClick`, finished steps become buttons.
+```typescript
+StepperStep {
+    id?: string | number; label: ReactNode; description?: ReactNode;
+    status?: 'completed' | 'current' | 'pending' | 'failed'; statusLabel?: string; icon?: IconValue;
+    marker?: ReactNode; isDisabled?: boolean;
+}
+StepperProps {
+    steps: StepperStep[]; activeStep?: number = 0; onStepClick?: (index: number) => void;
+    orientation?: 'vertical' | 'horizontal' = 'horizontal'; size?: 'small' | 'medium' = 'medium';
+    completedColor?: ComponentColor = 'brand'; isCompactWhenNarrow?: boolean = true;
+    getCompactLabel?: (stepNumber: number, stepCount: number) => string = getDefaultCompactLabel;
+    ariaLabel?: string = 'Progress'; look?: Look;
+}
+```
+Slots: `bar`, `compact`, `compactText`, `count`, `segment`, `stepButton`, `stepNumber`, `marker`, `track`.
+
+#### NSSegmentedControl
+```typescript
+SegmentedControlOption {
+    value: string; label?: ReactNode; icon?: IconValue; ariaLabel?: string; isDisabled?: boolean;
+}
+SegmentedControlProps {
+    options: SegmentedControlOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void;
+    name?: string; size?: 'small' | 'medium' | 'large' = 'medium'; fullWidth?: boolean = false;
+    isDisabled?: boolean = false; ariaLabel?: string; look?: Look;
+}
+```
+Slots: `segment`, `segmentContent`, `segmentIndicator`, `segmentInput`, `segmentLabel`.
+
+#### NSChoiceCardGroup
+With `multiple` the value is `string[]`. `status` on an option shows a result (correct, incorrect).
+```typescript
+ChoiceCardOption {
+    value: string; title: ReactNode; description?: ReactNode; icon?: IconValue; media?: ReactNode;
+    badge?: ReactNode; content?: ReactNode; isDisabled?: boolean; status?: 'success' | 'error' | 'warning';
+    statusLabel?: ReactNode; statusIcon?: IconValue;
+}
+SingleChoiceCardGroupProps {
+    multiple?: false; value?: string; defaultValue?: string; onChange?: (value: string) => void;
+    options: ChoiceCardOption[]; name?: string; label?: string; ariaLabel?: string; columns?: number;
+    layout?: 'horizontal' | 'vertical'; marker?: 'number' | 'control' | 'letter' | 'none';
+    renderOption?: (option: ChoiceCardOption, state: ChoiceCardState) => ReactNode; isRequired?: boolean;
+    isDisabled?: boolean; isReadOnly?: boolean; helpMessage?: string; errorMessage?: string;
+    iconPosition?: 'left' | 'right' | 'top'; iconAlign?: 'start' | 'center' | 'end'; look?: Look;
+}
+MultipleChoiceCardGroupProps {
+    multiple: true; value?: string[]; defaultValue?: string[]; onChange?: (value: string[]) => void;
+    options: ChoiceCardOption[]; name?: string; label?: string; ariaLabel?: string; columns?: number;
+    layout?: 'horizontal' | 'vertical'; marker?: 'number' | 'control' | 'letter' | 'none';
+    renderOption?: (option: ChoiceCardOption, state: ChoiceCardState) => ReactNode; isRequired?: boolean;
+    isDisabled?: boolean; isReadOnly?: boolean; helpMessage?: string; errorMessage?: string;
+    iconPosition?: 'left' | 'right' | 'top'; iconAlign?: 'start' | 'center' | 'end'; look?: Look;
+}
+```
+Slots: `card`, `content`, `dot`, `extra`, `grid`, `header`, `input`, `key`, `label`, `mark`, `status`.
+
+#### NSSearchField
+The four fields below also take the NSTextField props. `onChange` gives the value, not the event.
+```typescript
+SearchFieldProps {
+    name?: string = 'search'; value?: string; defaultValue?: string = ''; onChange?: (value: string) => void;
+    onSearch?: (value: string) => void; debounceDuration?: number = 300; icon?: IconValue = 'search';
+    clearIcon?: IconValue = 'close'; clearLabel?: string = 'Clear search'; loading?: boolean = false;
+    loadingLabel?: string = 'Searching'; shortcut?: string[]; ariaLabel?: string = 'Search';
+    size?: 'small' | 'medium' | 'large' | 'extra-large'; autoComplete?: string = 'off'; max?: number;
+    maxLength?: number; min?: number; pattern?: string; placeholder?: string = 'Search'; step?: number;
+    autoFocus?: boolean; color?: 'brand' | 'success' | 'warning' | 'error';
+    onFocus?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onBlur?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+    onClick?: (event: MouseEvent<HTMLInputElement, MouseEvent>) => void; label?: string; isRequired?: boolean;
+    isDisabled?: boolean = false; isReadOnly?: boolean = false; errorMessage?: string; helpMessage?: string;
+    shouldEnforceMaxLength?: boolean; look?: Look;
+}
+```
+Slots: `icon`, `shortcut`.
+
+#### NSPasswordField
+```typescript
+PasswordStrength {
+    score: number; label: string; color?: ComponentColor;
+}
+PasswordRequirement {
+    label: string; test: (value: string) => boolean;
+}
+PasswordFieldProps {
+    value?: string; defaultValue?: string = ''; onChange?: (value: string) => void;
+    showIcon?: IconValue = 'eye-on'; hideIcon?: IconValue = 'eye-off'; toggleLabel?: string = 'Show password';
+    getStrength?: (value: string) => PasswordStrength; maxStrength?: number = 4;
+    strengthLabel?: string = 'Password strength'; requirements?: PasswordRequirement[];
+    requirementMetLabel?: string = 'Met:'; requirementNotMetLabel?: string = 'Not met:';
+    size?: 'small' | 'medium' | 'large' | 'extra-large'; autoComplete?: string = 'current-password'; max?: number;
+    maxLength?: number; min?: number; name: string; pattern?: string; placeholder?: string; step?: number;
+    autoFocus?: boolean; color?: 'brand' | 'success' | 'warning' | 'error';
+    onFocus?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onBlur?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+    onClick?: (event: MouseEvent<HTMLInputElement, MouseEvent>) => void; label?: string; isRequired?: boolean;
+    isDisabled?: boolean = false; isReadOnly?: boolean; errorMessage?: string; helpMessage?: string;
+    shouldEnforceMaxLength?: boolean; look?: Look;
+}
+```
+Slots: `meter`, `requirement`, `requirementMark`, `requirements`, `segment`, `strength`, `strengthLabel`.
+
+#### NSNumberField
+It limits the value to `min` and `max` on blur and on Enter. A form gets the number, not the text of `formatValue`.
+```typescript
+NumberFieldProps {
+    value?: number; defaultValue?: number = null; onChange?: (value: number) => void; min?: number; max?: number;
+    step?: number = 1; formatValue?: (value: number) => string; showStepButtons?: boolean = true;
+    decreaseIcon?: IconValue = 'remove'; increaseIcon?: IconValue = 'plus'; decreaseLabel?: string = 'Decrease';
+    increaseLabel?: string = 'Increase'; adornments?: Pick<InputAdornments, 'start'>;
+    size?: 'small' | 'medium' | 'large' | 'extra-large'; autoComplete?: string = 'off'; name: string;
+    placeholder?: string; autoFocus?: boolean; color?: 'brand' | 'success' | 'warning' | 'error';
+    onFocus?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onBlur?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+    onClick?: (event: MouseEvent<HTMLInputElement, MouseEvent>) => void; label?: string; isRequired?: boolean;
+    isDisabled?: boolean = false; isReadOnly?: boolean = false; errorMessage?: string; helpMessage?: string;
+}
+```
+
+#### NSTagInput
+`validateTag` returns an error text. The tags are NSChip. A form gets one `name` entry for each tag.
+```typescript
+TagInputLabels {
+    list: string; added: (tags: string[]) => string; removed: (tag: string) => string;
+    remove: (tag: string) => string; duplicate: (tag: string) => string; limit: (maxTags: number) => string;
+}
+TagInputProps {
+    value?: string[]; defaultValue?: string[]; onChange?: (tags: string[]) => void; maxTags?: number;
+    validateTag?: (tag: string, tags: string[]) => string;
+    tagColor?: ComponentColor | ((tag: string) => ComponentColor) = 'neutral';
+    renderTag?: (tag: string, state: TagState) => ReactNode; icon?: IconValue; removeIcon?: IconValue = 'close';
+    labels?: Partial<TagInputLabels>; size?: 'small' | 'medium' | 'large' | 'extra-large' = 'medium';
+    autoComplete?: string = 'off'; name: string; placeholder?: string; autoFocus?: boolean = false;
+    color?: 'brand' | 'success' | 'warning' | 'error' = 'brand';
+    inputMode?: 'email' | 'search' | 'none' | 'text' | 'tel' | 'url' | 'numeric' | 'decimal';
+    onFocus?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onBlur?: (event: FocusEvent<HTMLInputElement, Element>) => void;
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+    onClick?: (event: MouseEvent<HTMLInputElement, MouseEvent>) => void; label?: string;
+    isRequired?: boolean = false; isDisabled?: boolean = false; isReadOnly?: boolean = false;
+    errorMessage?: string; helpMessage?: string; look?: Look;
+}
+```
+Slots: `box`, `field`, `list`, `tag`.
+
+#### NSBreadcrumb
+The last item is the current page. Use `renderLink` for a router link.
+```typescript
+NavLinkProps {
+    href?: string; onClick?: (event: MouseEvent<HTMLElement, MouseEvent>) => void; aria-current?: 'page';
+    children: ReactNode;
+}
+BreadcrumbItem {
+    label: ReactNode; href?: string; onClick?: (event: MouseEvent<HTMLElement, MouseEvent>) => void;
+    icon?: IconValue;
+}
+BreadcrumbProps {
+    items: BreadcrumbItem[]; maxItems?: number; renderLink?: RenderLink = renderAnchor;
+    separator?: IconValue = 'chevron-right'; expandIcon?: IconValue = 'kebab-horizontal';
+    getExpandLabel?: (hiddenCount: number) => string = getDefaultExpandLabel; ariaLabel?: string = 'Breadcrumb';
+    look?: Look;
+}
+```
+Slots: `expand`, `item`, `list`, `separator`, `text`.
+
+#### NSPageHeader
+```typescript
+PageHeaderProps {
+    title: ReactNode; description?: ReactNode; leading?: ReactNode; meta?: ReactNode; breadcrumb?: ReactNode;
+    status?: ReactNode; actions?: ReactNode; tabs?: ReactNode; size?: 'medium' | 'large' = 'medium';
+    showDivider?: boolean = false; headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 = 1; look?: Look;
+}
+```
+Slots: `actions`, `description`, `heading`, `intro`, `main`, `meta`, `tabs`, `text`, `title`.
+
+#### NSSidebarNav
+An item with `items` opens and closes. With `href` too, the row is a link and the chevron opens the items.
+```typescript
+SidebarNavItem {
+    id: string; label: string; icon?: IconValue; href?: string;
+    onClick?: (event: MouseEvent<HTMLElement, MouseEvent>) => void; badge?: string | number;
+    badgeColor?: ComponentColor; suffix?: ReactNode; isDisabled?: boolean; items?: SidebarNavItem[];
+}
+SidebarNavGroup {
+    id: string; label?: string; action?: ReactNode; items: SidebarNavItem[];
+}
+SidebarNavProps {
+    groups: SidebarNavGroup[]; activeItemId?: string; isCollapsed?: boolean = false;
+    variant?: 'plain' | 'raised' = 'plain'; header?: ReactNode; footer?: ReactNode;
+    expandIcon?: IconValue = 'chevron-right'; renderLink?: RenderLink = renderAnchor; ariaLabel?: string = 'Main';
+    look?: Look;
+}
+```
+Slots: `badge`, `chevron`, `dot`, `footer`, `groupHeader`, `initial`, `item`, `label`, `list`, `row`, `toggle`.
+
+#### NSFilterBar
+The active filters are NSChip. On a small screen `children` move into a bottom sheet that unmounts when it closes, so use controlled filters.
+```typescript
+ActiveFilter {
+    id: string; label: string; value?: ReactNode; icon?: IconValue;
+}
+FilterBarLabels {
+    clearAll: string; showResults: string; activeFilters: string; count: (count: number) => string;
+    remove: (filter: ActiveFilter) => string;
+}
+FilterBarProps {
+    search?: ReactNode; children?: ReactNode; actions?: ReactNode; activeFilters?: ActiveFilter[];
+    onRemoveFilter?: (id: string) => void; onClearAll?: () => void;
+    renderActiveFilter?: (filter: ActiveFilter, onRemove?: () => void) => ReactNode; label?: string = 'Filters';
+    icon?: IconValue = 'filter'; removeIcon?: IconValue = 'close'; labels?: Partial<FilterBarLabels>; look?: Look;
+}
+```
+Slots: `actions`, `active`, `chip`, `chipName`, `chips`, `clear`, `controls`, `filters`, `search`, `sheet`, `sheetActions`.
+
+#### NSCoachmark
+It skips a step that has no target on the page.
+```typescript
+CoachmarkStep {
+    target: string | RefObject<HTMLElement>; content: ReactNode; title?: ReactNode; icon?: IconValue;
+    color?: ComponentColor; media?: ReactNode; placement?: Placement; nextButtonText?: string;
+    highlightPadding?: number; highlightRadius?: number;
+}
+CoachmarkLabels {
+    skip: string; back: string; next: string; done: string; close: string;
+    getProgress: (current: number, total: number) => string;
+}
+CoachmarkProps {
+    steps: CoachmarkStep[]; isOpen: boolean; onClose: (reason: CoachmarkCloseReason) => void; activeStep?: number;
+    defaultActiveStep?: number; onStepChange?: (activeStep: number) => void; progress?: 'text' | 'dots' | 'none';
+    showOverlay?: boolean; showArrow?: boolean; showSkipButton?: boolean; showCloseButton?: boolean;
+    closeIcon?: IconValue; width?: string; highlightPadding?: number; highlightRadius?: number;
+    labels?: Partial<CoachmarkLabels>; renderFooter?: (props: CoachmarkFooterProps) => ReactNode;
+    iconPosition?: 'top' | 'right' | 'left'; iconAlign?: 'start' | 'end' | 'center'; look?: Look;
+}
+```
+Slots: `arrow`, `close`, `content`, `footer`, `main`, `media`, `text`, `title`, `highlight`, `layer`, `progress`, `progressDot`.
 
 ## Common Patterns and Best Practices
 

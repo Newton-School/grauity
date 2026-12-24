@@ -50,6 +50,6 @@ AutoResize.args = {
     ...Default.args,
     errorMessage: '',
     rows: 2,
-    isAutoResize: true,
+    shouldAutoResize: true,
     maxRows: 6,
 };

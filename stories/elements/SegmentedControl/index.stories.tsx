@@ -1,14 +1,14 @@
 import React from 'react';
-import SegmentedControl from 'ui/elements/SegmentedControl';
 import { SegmentedControlProps } from 'ui/elements/SegmentedControl/types';
+import { NSSegmentedControl } from 'ui/index';
 
 export default {
-    title: 'Elements/SegmentedControl',
-    component: SegmentedControl,
+    title: 'Elements/NSSegmentedControl',
+    component: NSSegmentedControl,
 };
 
 const Template = (args: SegmentedControlProps) => (
-    <SegmentedControl {...args} />
+    <NSSegmentedControl {...args} />
 );
 
 const defaultArgs: SegmentedControlProps = {
@@ -19,7 +19,7 @@ const defaultArgs: SegmentedControlProps = {
     ],
     defaultValue: 'week',
     size: 'medium',
-    isFullWidth: false,
+    fullWidth: false,
     isDisabled: false,
     ariaLabel: 'Calendar view',
 };
@@ -56,7 +56,7 @@ IconsOnly.args = {
 };
 
 export const FullWidth = Template.bind({});
-FullWidth.args = { ...defaultArgs, isFullWidth: true };
+FullWidth.args = { ...defaultArgs, fullWidth: true };
 
 export const DisabledOption = Template.bind({});
 DisabledOption.args = {

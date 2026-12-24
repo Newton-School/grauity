@@ -1,17 +1,17 @@
 import React from 'react';
-import SearchField from 'ui/elements/SearchField';
 import { SearchFieldProps } from 'ui/elements/SearchField/types';
+import { NSSearchField } from 'ui/index';
 
 export default {
-    title: 'Elements/SearchField',
-    component: SearchField,
+    title: 'Elements/NSSearchField',
+    component: NSSearchField,
 };
 
-const Template = (args: SearchFieldProps) => <SearchField {...args} />;
+const Template = (args: SearchFieldProps) => <NSSearchField {...args} />;
 
 const defaultArgs: SearchFieldProps = {
-    placeholder: 'Search students',
-    ariaLabel: 'Search students',
+    placeholder: 'Search projects',
+    ariaLabel: 'Search projects',
     debounceDuration: 300,
     size: 'medium',
     isDisabled: false,
@@ -20,21 +20,27 @@ const defaultArgs: SearchFieldProps = {
 export const Component = Template.bind({});
 Component.args = defaultArgs;
 
+export const WithShortcut = Template.bind({});
+WithShortcut.args = { ...defaultArgs, shortcut: ['mod', 'K'] };
+
+export const Loading = Template.bind({});
+Loading.args = { ...defaultArgs, defaultValue: 'Website', loading: true };
+
 export const WithValue = Template.bind({});
-WithValue.args = { ...defaultArgs, defaultValue: 'Asha' };
+WithValue.args = { ...defaultArgs, defaultValue: 'Website' };
 
 export const WithLabel = Template.bind({});
 WithLabel.args = {
     ...defaultArgs,
-    label: 'Students',
-    helpMessage: 'Search by name, email or phone.',
+    label: 'Projects',
+    helpMessage: 'Search by name, owner or tag.',
 };
 
 export const Small = Template.bind({});
-Small.args = { ...defaultArgs, size: 'small', defaultValue: 'Asha' };
+Small.args = { ...defaultArgs, size: 'small', defaultValue: 'Website' };
 
 export const Large = Template.bind({});
-Large.args = { ...defaultArgs, size: 'large', defaultValue: 'Asha' };
+Large.args = { ...defaultArgs, size: 'large', defaultValue: 'Website' };
 
 export const Disabled = Template.bind({});
-Disabled.args = { ...defaultArgs, isDisabled: true, defaultValue: 'Asha' };
+Disabled.args = { ...defaultArgs, isDisabled: true, defaultValue: 'Website' };

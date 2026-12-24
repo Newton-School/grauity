@@ -1,31 +1,29 @@
 import React from 'react';
-import Leaderboard, {
-    LeaderboardEntry,
-    LeaderboardProps,
-} from 'ui/elements/Leaderboard';
+import { LeaderboardEntry, LeaderboardProps } from 'ui/elements/Leaderboard';
+import { NSChip, NSIcon, NSLeaderboard, NSProgressBar } from 'ui/index';
 
 export default {
-    title: 'Elements/Leaderboard',
-    component: Leaderboard,
+    title: 'Elements/NSLeaderboard',
+    component: NSLeaderboard,
 };
 
 const Template = (args: LeaderboardProps) => (
     <div style={{ maxWidth: 560 }}>
-        <Leaderboard {...args} />
+        <NSLeaderboard {...args} />
     </div>
 );
 
 const NAMES = [
-    'Asha Menon',
-    'Bilal Khan',
-    'Chitra Rao',
-    'Dev Patel',
-    'Esha Gupta',
-    'Farhan Ali',
-    'Gauri Nair',
-    'Harsh Vardhan Singh Rathore',
-    'Isha Roy',
-    'Jatin Shah',
+    'Maya Lin',
+    'Omar Haddad',
+    'Sofia Rossi',
+    'Kenji Mori',
+    'Amara Okafor',
+    'Lucas Meyer',
+    'Priya Raman',
+    'Alexandra Papadopoulos',
+    'Noah Berg',
+    'Lena Novak',
 ];
 
 const CHANGES = [0, 2, -1, 4, 0, -3, 1, 0, -2, 1];
@@ -41,38 +39,77 @@ const entries: LeaderboardEntry[] = NAMES.map((name, index) => ({
 const currentUser: LeaderboardEntry = {
     id: 57,
     rank: 57,
-    name: 'Shreya Das',
+    name: 'Ines Costa',
     score: '310',
     rankChange: 6,
-    description: '40 XP to rank 56',
+    description: '40 points to rank 56',
 };
 
-const defaultArgs: LeaderboardProps = { entries, scoreLabel: 'XP' };
+const defaultArgs: LeaderboardProps = { entries, scoreLabel: 'Points' };
 
 export const Component = Template.bind({});
-
 Component.args = { ...defaultArgs, currentUser: entries[4] };
 
-export const CurrentUserOutsideTheRange = Template.bind({});
-
-CurrentUserOutsideTheRange.args = { ...defaultArgs, currentUser };
+export const WithPodium = Template.bind({});
+WithPodium.args = {
+    ...defaultArgs,
+    entries: entries.slice(0, 6),
+    showPodium: true,
+    currentUser,
+};
 
 export const PinnedWhileScrolling = Template.bind({});
-
 PinnedWhileScrolling.args = {
     ...defaultArgs,
     currentUser: entries[7],
-    maxHeight: '260px',
+    maxHeight: '300px',
+};
+
+export const CustomRanksAndScores = Template.bind({});
+CustomRanksAndScores.args = {
+    entries: entries.slice(0, 4).map((entry, index) => ({
+        ...entry,
+        rankChange: undefined,
+        description: ['Lisbon', 'Cairo', 'Rome', 'Osaka'][index],
+        suffix: index === 0 ? <NSChip size="small">New record</NSChip> : null,
+    })),
+    labels: { rank: 'Place', name: 'Store', score: 'Share of the target' },
+    highlightColor: 'purple',
+    currentUser: entries[1],
+    renderRank: ({ rank }: LeaderboardEntry) =>
+        rank === 1 ? (
+            <NSIcon
+                name="trophy-filled"
+                size="24"
+                color="var(--text-emphasis-yellow-default)"
+            />
+        ) : (
+            `#${rank}`
+        ),
+    renderScore: ({ rank }: LeaderboardEntry) => (
+        <NSProgressBar
+            value={104 - rank * 14}
+            size="small"
+            color="purple"
+            ariaLabel="Share of the target"
+            style={{ width: 120 }}
+        />
+    ),
+};
+
+export const ClickableWithoutHeader = Template.bind({});
+ClickableWithoutHeader.args = {
+    entries: entries.slice(0, 5),
+    showHeader: false,
+    onEntryClick: (): void => undefined,
 };
 
 export const Loading = Template.bind({});
-
-Loading.args = { ...defaultArgs, entries: [], isLoading: true };
+Loading.args = { ...defaultArgs, entries: [], loading: true };
 
 export const Empty = Template.bind({});
-
 Empty.args = {
     ...defaultArgs,
     entries: [],
-    emptyMessage: 'Solve your first problem to enter the ranking.',
+    emptyStateMessage: 'Finish one round to enter the ranking.',
 };

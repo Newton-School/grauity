@@ -49,5 +49,5 @@ export const Fluid = Template.bind({});
 Fluid.args = {
     ...defaultArgs,
     length: 6,
-    isFluid: true,
+    fullWidth: true,
 };

@@ -1,15 +1,13 @@
 import React from 'react';
-import Divider from 'ui/elements/Divider';
 import { DividerProps } from 'ui/elements/Divider/types';
-import { Inline } from 'ui/elements/Layout';
-import Typography from 'ui/elements/Typography';
+import { NSDivider, NSInline, NSStack, NSTypography } from 'ui/index';
 
 export default {
-    title: 'Elements/Divider',
-    component: Divider,
+    title: 'Elements/NSDivider',
+    component: NSDivider,
 };
 
-const Template = (args: DividerProps) => <Divider {...args} />;
+const Template = (args: DividerProps) => <NSDivider {...args} />;
 
 export const Component = Template.bind({});
 
@@ -19,12 +17,27 @@ export const WithLabel = Template.bind({});
 
 WithLabel.args = { label: 'or continue with' };
 
+export const Variants = () => (
+    <NSStack gap="24px">
+        <NSDivider variant="dashed" />
+        <NSDivider variant="fade" />
+        <NSDivider variant="fade" label="Yesterday" />
+        <NSDivider align="start" label="Details" />
+        <NSDivider
+            align="end"
+            variant="dashed"
+            color="var(--border-moderate-brand-default, #0673f9)"
+            label="New"
+        />
+    </NSStack>
+);
+
 export const Vertical = () => (
-    <Inline gap="12px">
-        <Typography variant="paragraph-md-p3">Batch 2027</Typography>
-        <Divider orientation="vertical" />
-        <Typography variant="paragraph-md-p3">Semester 4</Typography>
-        <Divider orientation="vertical" />
-        <Typography variant="paragraph-md-p3">Section B</Typography>
-    </Inline>
+    <NSInline gap="12px">
+        <NSTypography variant="paragraph-md-p3">Version 2.4</NSTypography>
+        <NSDivider orientation="vertical" />
+        <NSTypography variant="paragraph-md-p3">4 files</NSTypography>
+        <NSDivider orientation="vertical" />
+        <NSTypography variant="paragraph-md-p3">Section B</NSTypography>
+    </NSInline>
 );

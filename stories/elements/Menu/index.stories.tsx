@@ -1,29 +1,34 @@
 import React, { useState } from 'react';
-import Button, { IconButton } from 'ui/elements/Button';
-import Menu from 'ui/elements/Menu';
 import { MenuEntry, MenuProps } from 'ui/elements/Menu/types';
-import Typography from 'ui/elements/Typography';
+import {
+    NSAvatar,
+    NSButton,
+    NSIconButton,
+    NSInline,
+    NSMenu,
+    NSTypography,
+} from 'ui/index';
 
 export default {
-    title: 'Elements/Menu',
-    component: Menu,
+    title: 'Elements/NSMenu',
+    component: NSMenu,
 };
 
-const Template = (args: MenuProps) => <Menu {...args} />;
+const Template = (args: MenuProps) => <NSMenu {...args} />;
 
 const items: MenuEntry[] = [
     { label: 'Rename', icon: 'pen', shortcut: 'F2' },
-    { label: 'Make a copy', icon: 'copy', shortcut: '⌘D' },
+    { label: 'Make a copy', icon: 'copy', shortcut: ['mod', 'D'] },
     {
         label: 'Move to archive',
         icon: 'archive',
-        description: 'Students cannot open it',
+        description: 'Hide it from the list',
     },
     { label: 'Publish', icon: 'upload', isDisabled: true },
     { type: 'divider' },
     {
         type: 'group',
-        label: 'SHARE',
+        label: 'Share',
         items: [
             {
                 type: 'submenu',
@@ -33,7 +38,7 @@ const items: MenuEntry[] = [
                     { label: 'Email', icon: 'email' },
                     { label: 'WhatsApp', icon: 'whatsapp' },
                     { type: 'divider' },
-                    { label: 'All mentors', icon: 'users' },
+                    { label: 'Whole team', icon: 'users' },
                 ],
             },
             { label: 'Copy link', icon: 'link' },
@@ -45,9 +50,9 @@ const items: MenuEntry[] = [
 
 const defaultArgs: MenuProps = {
     trigger: (
-        <Button variant="secondary" color="neutral">
+        <NSButton variant="secondary" color="neutral">
             File actions
-        </Button>
+        </NSButton>
     ),
     items,
     placement: 'bottom-start',
@@ -57,11 +62,54 @@ const defaultArgs: MenuProps = {
 export const Component = Template.bind({});
 Component.args = defaultArgs;
 
+export const WithHeader = Template.bind({});
+WithHeader.args = {
+    ...defaultArgs,
+    trigger: (
+        <button
+            type="button"
+            aria-label="Account"
+            style={{
+                padding: 0,
+                border: 0,
+                borderRadius: '50%',
+                background: 'none',
+                cursor: 'pointer',
+            }}
+        >
+            <NSAvatar name="Maya Lopez" status="online" />
+        </button>
+    ),
+    header: (
+        <NSInline gap="12px">
+            <NSAvatar name="Maya Lopez" />
+            <div>
+                <NSTypography as="div" variant="paragraph-sb-p3">
+                    Maya Lopez
+                </NSTypography>
+                <NSTypography
+                    as="div"
+                    variant="paragraph-md-p4"
+                    color="var(--text-emphasis-secondary-default, #5b6271)"
+                >
+                    maya@example.com
+                </NSTypography>
+            </div>
+        </NSInline>
+    ),
+    items: [
+        { label: 'Profile', icon: 'person' },
+        { label: 'Settings', icon: 'gear', shortcut: ['mod', ','] },
+        { type: 'divider' },
+        { label: 'Sign out', icon: 'signout' },
+    ],
+};
+
 export const IconTrigger = Template.bind({});
 IconTrigger.args = {
     ...defaultArgs,
     trigger: (
-        <IconButton
+        <NSIconButton
             icon="kebab-vertical"
             variant="tertiary"
             color="neutral"
@@ -82,17 +130,17 @@ export const CheckboxAndRadioItems = () => {
         );
 
     return (
-        <Menu
+        <NSMenu
             trigger={
-                <Button variant="secondary" color="neutral" icon="slider">
+                <NSButton variant="secondary" color="neutral" icon="slider">
                     View
-                </Button>
+                </NSButton>
             }
             items={[
                 {
                     type: 'group',
-                    label: 'COLUMNS',
-                    items: ['Email', 'Phone', 'Batch'].map((column) => ({
+                    label: 'Columns',
+                    items: ['Email', 'Phone', 'Role'].map((column) => ({
                         type: 'checkbox' as const,
                         label: column,
                         isChecked: columns.includes(column),
@@ -102,7 +150,7 @@ export const CheckboxAndRadioItems = () => {
                 { type: 'divider' },
                 {
                     type: 'group',
-                    label: 'SORT BY',
+                    label: 'Sort by',
                     items: ['Newest first', 'Oldest first'].map((option) => ({
                         type: 'radio' as const,
                         label: option,
@@ -129,9 +177,9 @@ RightClick.args = {
                 textAlign: 'center',
             }}
         >
-            <Typography as="div" variant="paragraph-md-p3">
+            <NSTypography as="div" variant="paragraph-md-p3">
                 Right-click this area
-            </Typography>
+            </NSTypography>
         </div>
     ),
 };

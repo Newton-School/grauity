@@ -1,21 +1,21 @@
 import React from 'react';
-import Breadcrumb from 'ui/elements/Breadcrumb';
 import { BreadcrumbProps, NavLinkProps } from 'ui/elements/Breadcrumb/types';
+import { NSBreadcrumb } from 'ui/index';
 
 export default {
-    title: 'Elements/Breadcrumb',
-    component: Breadcrumb,
+    title: 'Elements/NSBreadcrumb',
+    component: NSBreadcrumb,
 };
 
-const Template = (args: BreadcrumbProps) => <Breadcrumb {...args} />;
+const Template = (args: BreadcrumbProps) => <NSBreadcrumb {...args} />;
 
 const defaultArgs: BreadcrumbProps = {
     items: [
         { label: 'Home', href: '#home', icon: 'home' },
-        { label: 'Courses', href: '#courses' },
-        { label: 'Web Development', href: '#web' },
-        { label: 'React Basics', href: '#react' },
-        { label: 'Assignment 3' },
+        { label: 'Projects', href: '#projects' },
+        { label: 'Website', href: '#website' },
+        { label: 'Pages', href: '#pages' },
+        { label: 'Pricing' },
     ],
     ariaLabel: 'Breadcrumb',
 };
@@ -25,6 +25,14 @@ Component.args = defaultArgs;
 
 export const Collapsed = Template.bind({});
 Collapsed.args = { ...defaultArgs, maxItems: 3 };
+
+export const CustomSeparator = Template.bind({});
+CustomSeparator.args = {
+    ...defaultArgs,
+    separator: <span>/</span>,
+    expandIcon: 'folder',
+    maxItems: 3,
+};
 
 export const CustomLink = Template.bind({});
 CustomLink.args = {

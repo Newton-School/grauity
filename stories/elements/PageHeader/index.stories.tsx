@@ -1,22 +1,27 @@
 import React from 'react';
-import Breadcrumb from 'ui/elements/Breadcrumb';
-import Button from 'ui/elements/Button';
-import Chip from 'ui/elements/Chip';
-import PageHeader from 'ui/elements/PageHeader';
 import { PageHeaderProps } from 'ui/elements/PageHeader/types';
-import Tab from 'ui/elements/Tab';
-import TabList from 'ui/elements/TabList';
+import {
+    NSAvatar,
+    NSAvatarGroup,
+    NSBreadcrumb,
+    NSButton,
+    NSChip,
+    NSIconTile,
+    NSPageHeader,
+    NSTab,
+    NSTabList,
+} from 'ui/index';
 
 export default {
-    title: 'Elements/PageHeader',
-    component: PageHeader,
+    title: 'Elements/NSPageHeader',
+    component: NSPageHeader,
 };
 
-const Template = (args: PageHeaderProps) => <PageHeader {...args} />;
+const Template = (args: PageHeaderProps) => <NSPageHeader {...args} />;
 
 const defaultArgs: PageHeaderProps = {
-    title: 'March 2026 Batch',
-    description: 'Full Stack Development. 128 students and 4 mentors.',
+    title: 'Website redesign',
+    description: 'New navigation, pricing page and design system.',
     headingLevel: 1,
 };
 
@@ -24,29 +29,57 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
     breadcrumb: (
-        <Breadcrumb
+        <NSBreadcrumb
             items={[
-                { label: 'Batches', href: '#batches' },
-                { label: 'March 2026 Batch' },
+                { label: 'Projects', href: '#projects' },
+                { label: 'Website redesign' },
             ]}
         />
     ),
-    status: <Chip variant="success">Active</Chip>,
+    status: <NSChip variant="success">Active</NSChip>,
     actions: (
         <>
-            <Button variant="secondary" color="neutral">
+            <NSButton variant="secondary" color="neutral">
                 Export
-            </Button>
-            <Button icon="plus">Add students</Button>
+            </NSButton>
+            <NSButton icon="plus">Add task</NSButton>
         </>
     ),
     tabs: (
-        <TabList activeIndex={0} ariaLabel="Batch sections">
-            <Tab>Overview</Tab>
-            <Tab>Students</Tab>
-            <Tab>Schedule</Tab>
-        </TabList>
+        <NSTabList activeIndex={0} ariaLabel="Project sections">
+            <NSTab>Overview</NSTab>
+            <NSTab>Tasks</NSTab>
+            <NSTab>Files</NSTab>
+        </NSTabList>
     ),
+};
+
+export const WithLeadingAndMeta = Template.bind({});
+WithLeadingAndMeta.args = {
+    ...defaultArgs,
+    size: 'large',
+    showDivider: true,
+    leading: (
+        <NSIconTile
+            icon="project"
+            color="brand"
+            variant="solid"
+            size="extra-large"
+        />
+    ),
+    meta: (
+        <>
+            <NSAvatarGroup size="small" max={3} ariaLabel="Members">
+                <NSAvatar name="Maya Lopez" />
+                <NSAvatar name="Omar Haddad" />
+                <NSAvatar name="Ines Berg" />
+                <NSAvatar name="Theo Park" />
+            </NSAvatarGroup>
+            <span>Due 28 March</span>
+            <span>12 of 18 tasks done</span>
+        </>
+    ),
+    actions: <NSButton icon="plus">Add task</NSButton>,
 };
 
 export const TitleOnly = Template.bind({});
@@ -55,7 +88,7 @@ TitleOnly.args = { title: 'Settings' };
 export const LongTitle = Template.bind({});
 LongTitle.args = {
     ...defaultArgs,
-    title: 'Advanced Data Structures and Algorithms for Placement Preparation',
-    status: <Chip variant="warning">Draft</Chip>,
-    actions: <Button>Publish</Button>,
+    title: 'Quarterly report on customer growth, retention and support quality',
+    status: <NSChip variant="warning">Draft</NSChip>,
+    actions: <NSButton>Publish</NSButton>,
 };
