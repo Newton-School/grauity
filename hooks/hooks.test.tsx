@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import React, { useRef, useState } from 'react';
+import React, { StrictMode, useRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 
 import {
     useControllableState,
@@ -58,12 +59,14 @@ describe('useEscapeKey', () => {
     const Layer = ({
         isActive = true,
         onEscape,
+        children,
     }: {
         isActive?: boolean;
         onEscape: () => void;
-    }): null => {
+        children?: React.ReactNode;
+    }) => {
         useEscapeKey(isActive, onEscape);
-        return null;
+        return <>{children}</>;
     };
 
     it('calls the handler only while it is active', () => {
@@ -92,6 +95,38 @@ describe('useEscapeKey', () => {
         top.unmount();
         pressEscape();
         expect(onBottom).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['', React.Fragment],
+        [' in StrictMode', StrictMode],
+    ])('orders nested layers that open together%s', (_, Wrapper) => {
+        const calls: string[] = [];
+        const getLayers = (isOuterActive: boolean, isInnerActive: boolean) => (
+            <Wrapper>
+                <Layer
+                    isActive={isOuterActive}
+                    onEscape={() => calls.push('outer')}
+                >
+                    <Layer
+                        isActive={isInnerActive}
+                        onEscape={() => calls.push('inner')}
+                    />
+                </Layer>
+            </Wrapper>
+        );
+        const { rerender, unmount } = render(getLayers(true, true));
+        pressEscape();
+        rerender(getLayers(true, false));
+        pressEscape();
+        rerender(getLayers(true, true));
+        pressEscape();
+        rerender(getLayers(false, true));
+        rerender(getLayers(true, true));
+        pressEscape();
+        unmount();
+        pressEscape();
+        expect(calls).toEqual(['inner', 'outer', 'inner', 'outer']);
     });
 
     it('uses the latest handler', () => {
@@ -168,6 +203,77 @@ describe('useFocusTrap', () => {
         expect(screen.getByText('Last')).toHaveFocus();
     });
 
+    describe('with a radio group', () => {
+        const getGroup = (checked?: string, isDisabled = false) =>
+            ['a', 'b', 'c'].map((value) => (
+                <input
+                    key={value}
+                    type="radio"
+                    name="size"
+                    aria-label={value}
+                    defaultChecked={value === checked}
+                    disabled={value === checked && isDisabled}
+                />
+            ));
+        const button = <button type="button">Button</button>;
+        const pressTab = (from: HTMLElement, shiftKey = false) => {
+            from.focus();
+            return fireEvent.keyDown(from, { key: 'Tab', shiftKey });
+        };
+
+        it('uses the checked radio as the last element', () => {
+            render(
+                <Trap>
+                    {button}
+                    {getGroup('a')}
+                </Trap>
+            );
+            pressTab(screen.getByLabelText('a'));
+            expect(screen.getByText('Button')).toHaveFocus();
+            pressTab(screen.getByText('Button'), true);
+            expect(screen.getByLabelText('a')).toHaveFocus();
+        });
+
+        it.each([
+            ['no radio is checked', undefined, 'a', 'c'],
+            ['the checked radio is disabled', 'c', 'a', 'b'],
+        ])('is one stop when %s', (_, checked, first, last) => {
+            render(
+                <Trap>
+                    {button}
+                    {getGroup(checked, true)}
+                </Trap>
+            );
+            pressTab(screen.getByLabelText(first));
+            expect(screen.getByText('Button')).toHaveFocus();
+            pressTab(screen.getByText('Button'), true);
+            expect(screen.getByLabelText(last)).toHaveFocus();
+        });
+
+        it('keeps focus on the radio when the group is the only stop', () => {
+            render(<Trap>{getGroup()}</Trap>);
+            const radio = screen.getByLabelText('b');
+            expect(pressTab(radio)).toBe(false);
+            expect(radio).toHaveFocus();
+            expect(pressTab(radio, true)).toBe(false);
+            expect(radio).toHaveFocus();
+        });
+
+        it('keeps groups with the same name in two forms apart', () => {
+            render(
+                <Trap>
+                    <form>{getGroup('a')}</form>
+                    <form>
+                        <input type="radio" name="size" aria-label="d" />
+                    </form>
+                </Trap>
+            );
+            expect(pressTab(screen.getByLabelText('a'))).toBe(true);
+            pressTab(screen.getByLabelText('d'));
+            expect(screen.getByLabelText('a')).toHaveFocus();
+        });
+    });
+
     it('does nothing when it is not active', () => {
         render(<Trap isActive={false}>{buttons}</Trap>);
         screen.getByText('Last').focus();
@@ -226,6 +332,96 @@ describe('useReturnFocus', () => {
         screen.getByLabelText('Other').focus();
         fireEvent.click(trigger);
         expect(screen.getByLabelText('Other')).toHaveFocus();
+    });
+
+    describe('when the element that had focus is gone', () => {
+        const Layer = ({ children }: { children: React.ReactNode }) => {
+            const ref = useRef<HTMLDivElement>(null);
+            useReturnFocus(ref, true);
+            return (
+                <div ref={ref} data-testid="layer" tabIndex={-1}>
+                    {children}
+                </div>
+            );
+        };
+
+        const Steps = () => {
+            const [step, setStep] = useState(0);
+            return (
+                <>
+                    <button type="button" onClick={() => setStep(1)}>
+                        Open
+                    </button>
+                    {step > 0 && (
+                        <Layer key={step}>
+                            <button
+                                type="button"
+                                onClick={() => setStep(step + 1)}
+                            >
+                                Next
+                            </button>
+                            <button type="button" onClick={() => setStep(0)}>
+                                Close
+                            </button>
+                        </Layer>
+                    )}
+                </>
+            );
+        };
+
+        const click = (name: string) => {
+            screen.getByText(name).focus();
+            fireEvent.click(screen.getByText(name));
+        };
+
+        it.each([
+            ['', React.Fragment],
+            [' in StrictMode', StrictMode],
+        ])('uses the target of the layer that it was in%s', (_, Wrapper) => {
+            render(
+                <Wrapper>
+                    <Steps />
+                </Wrapper>
+            );
+            click('Open');
+            click('Next');
+            click('Next');
+            click('Close');
+            expect(screen.queryByTestId('layer')).not.toBeInTheDocument();
+            expect(screen.getByText('Open')).toHaveFocus();
+        });
+
+        it('uses the layer that it was in while that layer is open', () => {
+            const Rows = () => {
+                const [state, setState] = useState('list');
+                return (
+                    <Layer>
+                        {state !== 'deleted' && (
+                            <button
+                                type="button"
+                                onClick={() => setState('confirm')}
+                            >
+                                Delete
+                            </button>
+                        )}
+                        {state === 'confirm' && (
+                            <Layer>
+                                <button
+                                    type="button"
+                                    onClick={() => setState('deleted')}
+                                >
+                                    Yes
+                                </button>
+                            </Layer>
+                        )}
+                    </Layer>
+                );
+            };
+            render(<Rows />);
+            click('Delete');
+            click('Yes');
+            expect(screen.getByTestId('layer')).toHaveFocus();
+        });
     });
 });
 
@@ -297,6 +493,25 @@ describe('useMediaQuery', () => {
         expect(screen.getByText('false')).toBeInTheDocument();
     });
 
+    it('has the value on the first render in the browser only', () => {
+        const values: boolean[] = [];
+        const Recorder = (): null => {
+            values.push(useMediaQuery('(max-width: 600px)'));
+            return null;
+        };
+        window.matchMedia = jest.fn(
+            () =>
+                ({
+                    matches: true,
+                    addEventListener: () => {},
+                    removeEventListener: () => {},
+                } as unknown as MediaQueryList)
+        );
+        render(<Recorder />);
+        expect(new Set(values)).toEqual(new Set([true]));
+        expect(renderToString(<Probe />)).toBe('<p>false</p>');
+    });
+
     it('follows the media query and removes its listener', () => {
         const listeners = new Set<() => void>();
         const list = {
@@ -320,13 +535,14 @@ describe('useMediaQuery', () => {
 
 describe('useCopyToClipboard', () => {
     const Copy = ({ onDone }: { onDone: (isDone: boolean) => void }) => {
-        const { isCopied, copy } = useCopyToClipboard(1000);
+        const { isCopied, hasFailed, copy } = useCopyToClipboard(1000);
         return (
             <button
                 type="button"
                 onClick={async () => onDone(await copy('text'))}
             >
                 {isCopied ? 'Copied' : 'Copy'}
+                {hasFailed && ' failed'}
             </button>
         );
     };
@@ -365,6 +581,10 @@ describe('useCopyToClipboard', () => {
             fireEvent.click(screen.getByText('Copy'));
         });
         expect(onDone).toHaveBeenCalledWith(false);
+        expect(screen.getByRole('button')).toHaveTextContent(/^Copy failed$/);
+        act(() => {
+            jest.advanceTimersByTime(1000);
+        });
         expect(screen.getByText('Copy')).toBeInTheDocument();
     });
 });

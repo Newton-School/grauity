@@ -1,20 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+
+const getMediaQueryList = (query: string) =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(query) : null;
+
+const getServerSnapshot = () => false;
 
 const useMediaQuery = (query: string): boolean => {
-    const [matches, setMatches] = useState(false);
+    const subscribe = useCallback(
+        (onChange: () => void) => {
+            const mediaQueryList = getMediaQueryList(query);
+            mediaQueryList?.addEventListener('change', onChange);
+            return () =>
+                mediaQueryList?.removeEventListener('change', onChange);
+        },
+        [query]
+    );
 
-    useEffect(() => {
-        if (typeof window.matchMedia !== 'function') {
-            return undefined;
-        }
-        const mediaQueryList = window.matchMedia(query);
-        const update = () => setMatches(mediaQueryList.matches);
-        update();
-        mediaQueryList.addEventListener('change', update);
-        return () => mediaQueryList.removeEventListener('change', update);
-    }, [query]);
-
-    return matches;
+    return useSyncExternalStore(
+        subscribe,
+        () => getMediaQueryList(query)?.matches ?? false,
+        getServerSnapshot
+    );
 };
 
 export default useMediaQuery;

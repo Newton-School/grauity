@@ -20,6 +20,7 @@ export type ExtractColorVariablesType = (
 export type ThemeConfigType = {
     colors: ThemeColorObjType;
     elevation?: Record<string, string>;
+    surface?: Record<string, string>;
     colorScheme?: 'light' | 'dark';
     [otherThemeProperty: string]: any;
 };

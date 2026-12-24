@@ -10,6 +10,9 @@ export const MOTION_DURATIONS = {
     '300ms': 300,
     '400ms': 400,
     '600ms': 600,
+    '800ms': 800,
+    '1600ms': 1600,
+    '3200ms': 3200,
 } as const;
 
 export const MOTION_EASINGS: Record<
@@ -27,12 +30,23 @@ const seconds = (duration: keyof typeof MOTION_DURATIONS) =>
     MOTION_DURATIONS[duration] / 1000;
 
 export const MOTION_TRANSITIONS = {
-    popoverEnter: { duration: seconds('150ms'), ease: MOTION_EASINGS.enter },
+    popoverEnter: {
+        type: 'spring' as const,
+        duration: seconds('300ms'),
+        bounce: 0.2,
+    },
     popoverExit: { duration: seconds('100ms'), ease: MOTION_EASINGS.exit },
-    modalEnter: { duration: seconds('250ms'), ease: MOTION_EASINGS.enter },
+    modalEnter: {
+        type: 'spring' as const,
+        duration: seconds('400ms'),
+        bounce: 0.2,
+    },
     modalExit: { duration: seconds('200ms'), ease: MOTION_EASINGS.exit },
     drawerEnter: { duration: seconds('300ms'), ease: MOTION_EASINGS.drawer },
     drawerExit: { duration: seconds('200ms'), ease: MOTION_EASINGS.exit },
     disclosureEnter: { duration: seconds('200ms'), ease: MOTION_EASINGS.move },
     disclosureExit: { duration: seconds('150ms'), ease: MOTION_EASINGS.move },
 };
+
+export const toMotionTime = (milliseconds: number) =>
+    `min(${milliseconds}ms, calc(var(--motion-duration-3200ms, 3200ms) * 1000))`;

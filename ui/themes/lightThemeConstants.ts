@@ -1,4 +1,4 @@
-import { LIGHT_ELEVATION } from './foundationTokens';
+import { LIGHT_ELEVATION, LIGHT_SURFACE } from './foundationTokens';
 import { ThemeConfigType } from './types';
 
 const LIGHT_THEME_CONFIG: ThemeConfigType = {
@@ -478,6 +478,7 @@ const LIGHT_THEME_CONFIG: ThemeConfigType = {
         darkVisible: 'none',
     },
     elevation: LIGHT_ELEVATION,
+    surface: LIGHT_SURFACE,
     colorScheme: 'light',
     legacyColors: {
         text: {

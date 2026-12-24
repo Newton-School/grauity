@@ -1,4 +1,4 @@
-import { DARK_ELEVATION } from './foundationTokens';
+import { DARK_ELEVATION, DARK_SURFACE } from './foundationTokens';
 import { ThemeConfigType } from './types';
 
 const DARK_THEME_CONFIG: ThemeConfigType = {
@@ -478,6 +478,7 @@ const DARK_THEME_CONFIG: ThemeConfigType = {
         darkVisible: 'block',
     },
     elevation: DARK_ELEVATION,
+    surface: DARK_SURFACE,
     colorScheme: 'dark',
     legacyColors: {
         text: {

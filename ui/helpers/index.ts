@@ -3,5 +3,13 @@ import {
     useKeyOrValueAndKey,
     useValueAndKey,
 } from './classNameBuilders';
+import { getElementProps } from './elementProps';
+import { isComposing } from './keyboard';
 
-export { useKeyOnly, useKeyOrValueAndKey, useValueAndKey };
+export {
+    getElementProps,
+    isComposing,
+    useKeyOnly,
+    useKeyOrValueAndKey,
+    useValueAndKey,
+};

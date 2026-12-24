@@ -1,5 +1,11 @@
 import { constantGlobalStyle } from './constantGlobalStyle';
-import { LIGHT_ELEVATION, reducedMotionTokens } from './foundationTokens';
+import {
+    DARK_CONTRAST_TOKENS,
+    LIGHT_CONTRAST_TOKENS,
+    LIGHT_ELEVATION,
+    LIGHT_SURFACE,
+    reducedMotionTokens,
+} from './foundationTokens';
 import { ThemeConfigType } from './types';
 import { extractColorVariables } from './utils';
 
@@ -17,12 +23,16 @@ import { extractColorVariables } from './utils';
 export const camelToKebab = (key: string): string =>
     key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
-export const buildElevationVariables = (
-    elevation: Record<string, string> = {}
-): string[] =>
-    Object.entries(elevation).map(
-        ([level, shadow]) => `--elevation-${camelToKebab(level)}: ${shadow};`
-    );
+const buildVariables =
+    (prefix: string) =>
+        (values: Record<string, string> = {}): string[] =>
+            Object.entries(values).map(
+                ([name, value]) => `--${prefix}${camelToKebab(name)}: ${value};`
+            );
+
+export const buildElevationVariables = buildVariables('elevation-');
+
+export const buildSurfaceVariables = buildVariables('');
 
 /**
  * CSS custom-property declarations for a single theme: the structured semantic
@@ -39,6 +49,7 @@ export const buildThemeVariables = (theme: ThemeConfigType): string => {
     );
 
     lines.push(...buildElevationVariables(theme.elevation));
+    lines.push(...buildSurfaceVariables(theme.surface));
 
     if (theme.colorScheme) {
         lines.push(`--color-scheme: ${theme.colorScheme};`);
@@ -113,6 +124,18 @@ ${indentBlock(buildThemeVariables(dark))}
 ${indentBlock(reducedMotionTokens, '        ')}
     }
 }
+
+@media (prefers-contrast: more) {
+    :root,
+    .grauity-theme-light {
+${indentBlock(LIGHT_CONTRAST_TOKENS, '        ')}
+    }
+
+    .dark,
+    .grauity-theme-dark {
+${indentBlock(DARK_CONTRAST_TOKENS, '        ')}
+    }
+}
 `;
 };
 
@@ -168,7 +191,9 @@ const makeResolver = (map: Map<string, string>) => {
  */
 const toTailwindName = (name: string): string | null => {
     if (
-        /^(neutral|brand|error|success|warning|yellow|purple|alpha)-/.test(name)
+        /^(neutral|brand|error|success|warning|yellow|purple|alpha)-(?!solid)/.test(
+            name
+        )
     ) {
         return `--color-${name}`;
     }
@@ -193,6 +218,11 @@ const toTailwindName = (name: string): string | null => {
     return null;
 };
 
+const getSurfaceName = (token: string): string =>
+    token.startsWith('border-')
+        ? 'line'
+        : token.replace(/^bg-subtle-|-default$/g, '');
+
 /**
  * Emit a Tailwind v4 `@theme` block from grauity primitives, with values
  * resolved inline so it is self-contained. Generates utilities such as
@@ -215,6 +245,14 @@ export const buildTailwindThemeCss = (): string => {
     Object.entries(LIGHT_ELEVATION).forEach(([level, shadow]) => {
         lines.push(
             `    --shadow-${level}: var(--elevation-${level}, ${shadow});`
+        );
+    });
+
+    Object.entries(LIGHT_SURFACE).forEach(([name, color]) => {
+        lines.push(
+            `    --color-surface-${getSurfaceName(
+                name
+            )}: var(--${name}, ${color});`
         );
     });
 

@@ -1,8 +1,18 @@
 import { createGlobalStyle, css } from 'styled-components';
 
-import { buildElevationVariables, buildThemeVariables } from './buildTokenCss';
+import {
+    buildElevationVariables,
+    buildSurfaceVariables,
+    buildThemeVariables,
+} from './buildTokenCss';
 import { constantGlobalStyle } from './constantGlobalStyle';
-import { LIGHT_ELEVATION, reducedMotionTokens } from './foundationTokens';
+import {
+    DARK_CONTRAST_TOKENS,
+    LIGHT_CONTRAST_TOKENS,
+    LIGHT_ELEVATION,
+    LIGHT_SURFACE,
+    reducedMotionTokens,
+} from './foundationTokens';
 
 // Re-exported for backward compatibility (previously defined in this file).
 export { constantGlobalStyle };
@@ -25,6 +35,7 @@ const GlobalStyle = createGlobalStyle<any>`
     :root {
         ${constantGlobalStyle}
         ${buildElevationVariables(LIGHT_ELEVATION).join('\n')}
+        ${buildSurfaceVariables(LIGHT_SURFACE).join('\n')}
     }
 
     .grauity-theme-light {
@@ -42,6 +53,17 @@ const GlobalStyle = createGlobalStyle<any>`
     @media (prefers-reduced-motion: reduce) {
         :root {
             ${reducedMotionTokens}
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        :root,
+        .grauity-theme-light {
+            ${LIGHT_CONTRAST_TOKENS}
+        }
+
+        .grauity-theme-dark {
+            ${DARK_CONTRAST_TOKENS}
         }
     }
 `;

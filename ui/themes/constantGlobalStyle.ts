@@ -124,6 +124,8 @@ export const constantGlobalStyle = `
     --spacing-80px: 80px;
     --spacing-128px: 128px;
     --spacing-160px: 160px;
+    --corner-radius-scale: 1;
+    --corner-shape: round;
 
     --corner-radius-0px: 0px;
     --corner-radius-2px: 2px;

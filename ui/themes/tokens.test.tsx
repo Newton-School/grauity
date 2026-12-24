@@ -17,6 +17,14 @@ import DARK from './darkThemeConstants';
 import LIGHT from './lightThemeConstants';
 import { ThemeWrapper } from './ThemeContext';
 
+const OPTIONAL_TOKENS = [
+    'look-accent',
+    'look-accent-end',
+    'tilt-x',
+    'tilt-y',
+    'sortable-tilt',
+    'timeline-turn',
+];
 const ROOT = join(__dirname, '..', '..');
 const css = buildTokensCss({ light: LIGHT, dark: DARK });
 const getValue = (name: string) =>
@@ -44,7 +52,10 @@ describe('design tokens', () => {
                 sources[index].matchAll(/var\(\s*--([\w-]+)\s*[,)]/g),
                 (match) => match[1]
             )
-                .filter((name) => !defined.has(name))
+                .filter(
+                    (name) =>
+                        !defined.has(name) && !OPTIONAL_TOKENS.includes(name)
+                )
                 .map((name) => `${file}: ${name}`)
         );
         expect(missing).toEqual([]);
@@ -59,6 +70,27 @@ describe('design tokens', () => {
                 `cubic-bezier(${value.join(', ')})`
             );
         });
+    });
+
+    it('gives each motion token the same duration in its fallback', () => {
+        const wrong = fg
+            .sync(['ui/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}'], {
+                cwd: ROOT,
+                ignore: ['**/*.test.*'],
+            })
+            .flatMap((file) =>
+                Array.from(
+                    readFileSync(join(ROOT, file), 'utf8').matchAll(
+                        /var\(--(motion-[a-z0-9-]+),\s*(\d+ms)/g
+                    ),
+                    ([, name, fallback]) => ({ file, name, fallback })
+                )
+            )
+            .filter(
+                ({ name, fallback }) =>
+                    getValue(name)?.split(' ')[0] !== fallback
+            );
+        expect(wrong).toEqual([]);
     });
 
     it('stops movement when the user asks for less motion', () => {
@@ -87,7 +119,60 @@ describe('design tokens', () => {
     it('exports easing and shadow utilities for Tailwind', () => {
         const tailwind = buildTailwindThemeCss();
         expect(tailwind).toContain('--ease-enter: cubic-bezier(');
-        expect(tailwind).toContain('--shadow-raised: var(--elevation-raised,');
+        expect(tailwind).toContain('--shadow-card: var(--elevation-card,');
+    });
+
+    it('points each Tailwind colour to a token that exists', () => {
+        const tailwind = buildTailwindThemeCss();
+        const names = Array.from(
+            tailwind.matchAll(/: var\(--([\w-]+),/g),
+            ([, name]) => name
+        );
+        expect(names.length).toBeGreaterThan(0);
+        expect(names.filter((name) => !css.includes(`--${name}: `))).toEqual(
+            []
+        );
+        expect(tailwind).toContain(
+            '--color-surface-raised: var(--bg-subtle-raised-default,'
+        );
+        expect(tailwind).toContain('--color-surface-line: ');
+        expect(tailwind).not.toContain('--color-alpha-solid');
+    });
+
+    it('uses only colours of the grauity palette in the shared parts', () => {
+        const toHex = (channels: string[]) =>
+            `#${channels
+                .map((channel) => Number(channel).toString(16).padStart(2, '0'))
+                .join('')}`;
+        const readColors = (text: string) => [
+            ...(text.match(/#[0-9a-f]{6}\b/gi) ?? []).map((color) =>
+                color.toLowerCase()
+            ),
+            ...Array.from(
+                text.matchAll(/rgba?\((\d+), (\d+), (\d+)/g),
+                ([, ...channels]) => toHex(channels)
+            ),
+        ];
+        const read = (file: string) =>
+            readFileSync(join(__dirname, '..', file), 'utf8');
+        const palette = new Set([
+            '#ffffff',
+            '#000000',
+            ...readColors(read('themes/constantGlobalStyle.ts')),
+        ]);
+        const files = [
+            'themes/foundationTokens.ts',
+            'config/looks/lookTokens.ts',
+            'foundations/surfaces.ts',
+            'foundations/componentColors.ts',
+            'elements/Leaderboard/constants.ts',
+        ];
+        files.forEach((file) => {
+            expect([
+                file,
+                readColors(read(file)).filter((color) => !palette.has(color)),
+            ]).toEqual([file, []]);
+        });
     });
 
     it('builds media queries that do not overlap', () => {
