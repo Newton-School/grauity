@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { withDefaultProps } from '../../config';
 import { ButtonColors } from '../Button/types';
 import { Icon } from '../Icon';
 import Typography from '../Typography';
@@ -112,4 +113,4 @@ const Pill = forwardRef<HTMLButtonElement, PillProps>((props, ref) => {
 
 Pill.displayName = 'Pill';
 
-export default Pill;
+export default withDefaultProps('Pill', Pill);

@@ -4,10 +4,6 @@ import React, { useId, useMemo } from 'react';
 import { useEscapeKey } from '../../../../hooks';
 import Button, { IconButton } from '../../Button';
 import Overlay from '../../Overlay';
-import {
-    MODAL_ANIMATION_DURATION_SECONDS,
-    MODAL_EXIT_ANIMATION_DURATION_SECONDS,
-} from '../constants';
 import Modal from '../Modal';
 import { ConfirmationDialogProps } from '../types';
 import { getModalAnimationProps, getShouldRender } from '../utils';
@@ -42,7 +38,7 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
         minWidth = null,
         maxHeight = '95vh',
         maxWidth = '95vw',
-        isConfirmLoading = false,
+        confirmLoading = false,
     } = props;
 
     const modalRef = React.useRef(null);
@@ -83,10 +79,6 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                     shouldTintOverlay
                     shouldBlurOverlay={blurBackground}
                     shouldCenterContent
-                    animationDuration={MODAL_ANIMATION_DURATION_SECONDS}
-                    exitAnimationDuration={
-                        MODAL_EXIT_ANIMATION_DURATION_SECONDS
-                    }
                     shouldTrapFocus
                     shouldReturnFocus
                     data-testid="testid-modalwrapper"
@@ -164,7 +156,7 @@ const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                                 color={confirmButtonColor}
                                 fullWidth
                                 onClick={onConfirm}
-                                loading={isConfirmLoading}
+                                loading={confirmLoading}
                             >
                                 {confirmText}
                             </Button>

@@ -143,7 +143,7 @@ export const StyledCalendarHeader = styled.div<StyledDivProps>`
     top: 0;
     z-index: 1;
     background: var(--bg-subtle-primary-default, #ffffff);
-    box-shadow: var(--elevation-popover, 0px 0px 24px 0px rgba(0, 0, 0, 0.12));
+    box-shadow: 0px 0px 24px 0px rgba(0, 0, 0, 0.12);
 `;
 
 export const StyledDayOfWeekHeaderItem = styled.div<StyledDivProps>`
@@ -186,7 +186,7 @@ export const StyledOverflowEventsListContainer = styled.div<StyledOverflowEvents
     border-radius: 12px;
     border: 2px solid var(--border-subtle-brand-default, #61a8ff);
     background: var(--bg-subtle-brand-default, #e5f1ff);
-    box-shadow: var(--elevation-floating, 0px 8px 48px 0px rgba(0, 0, 0, 0.16));
+    box-shadow: 0px 8px 48px 0px rgba(0, 0, 0, 0.16);
 
     ${({ $width }) =>
         $width &&

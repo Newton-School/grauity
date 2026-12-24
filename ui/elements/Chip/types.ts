@@ -1,8 +1,9 @@
 import React from 'react';
-import { grauityIconName, grauityIconSizeName } from 'ui/core';
+import { grauityIconSizeName } from 'ui/core';
 
 import { StyledDivProps } from '../../../common/types';
 import { ButtonIconPositions } from '../Button/types';
+import { IconValue } from '../Icon';
 
 export type ChipVariants =
     | 'neutral'
@@ -25,7 +26,8 @@ export type ChipSizes = 'small' | 'medium' | 'large' | 'extra-large';
 /**
  * Properties for the Chip component.
  */
-export interface ChipProps {
+export interface ChipProps
+    extends Omit<React.HTMLAttributes<HTMLElement>, 'color' | 'onClick'> {
     /**
      * Variant of the chip.
      * @default 'brand'
@@ -77,7 +79,7 @@ export interface ChipProps {
      * Icon to be displayed in the Chip.
      * @default null
      * */
-    icon?: grauityIconName;
+    icon?: IconValue;
 
     /**
      * Size of the icon
@@ -112,6 +114,24 @@ export interface ChipProps {
     onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 
     onDismiss?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+
+    /**
+     * Icon of the dismiss button.
+     * @default 'close'
+     */
+    dismissIcon?: IconValue;
+
+    /**
+     * Accessible name of the dismiss button.
+     * @default 'Remove' and the text of the chip
+     */
+    dismissLabel?: string;
+
+    /**
+     * Element or component for the root.
+     * @default 'div'
+     */
+    as?: React.ElementType;
 }
 
 export interface StyledChip extends StyledDivProps {

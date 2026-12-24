@@ -1,5 +1,6 @@
 import React, { forwardRef, useId } from 'react';
 
+import { withDefaultProps } from '../../config';
 import {
     getAlertBannerColors,
     getAlertIconName,
@@ -39,6 +40,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
             position = 'static',
             onClose,
             showCloseButton = false,
+            closeLabel = 'Close',
             actionButtons = [],
             inlineButtons = false,
             maxWidth = '440px',
@@ -134,7 +136,7 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
                         )}
                         onClick={onClose}
                         size="small"
-                        ariaLabel="Close"
+                        ariaLabel={closeLabel}
                     />
                 )}
             </StyledAlertContainer>
@@ -142,4 +144,4 @@ const Alert = forwardRef<HTMLDivElement, AlertProps>(
     }
 );
 
-export default Alert;
+export default withDefaultProps('Alert', Alert);

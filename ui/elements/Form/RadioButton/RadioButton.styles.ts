@@ -72,7 +72,7 @@ export const StyledRadioButtonInput = styled.input<StyledRadioButtonInputProps>`
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        transition: background var(--motion-duration-150ms, 150ms) ease;
+        transition: background 150ms ease;
 
         ${({ $size }) => {
             if ($size === 'small') {

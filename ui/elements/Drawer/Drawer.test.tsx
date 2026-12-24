@@ -94,3 +94,126 @@ describe('Drawer Component', () => {
         expect(overlay).toHaveClass('custom-drawer');
     });
 });
+
+describe('Drawer swipe', () => {
+    const swipe = (distance: number) => {
+        const content = screen.getByText('Projects');
+        fireEvent.touchStart(content, {
+            touches: [{ identifier: 1, clientX: 200, clientY: 0 }],
+        });
+        fireEvent.touchMove(content, {
+            touches: [{ identifier: 1, clientX: 200 + distance, clientY: 0 }],
+        });
+        fireEvent.touchEnd(content, { touches: [] });
+    };
+
+    beforeEach(() => {
+        jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(
+            400
+        );
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('does not react when it is not draggable', () => {
+        const onClose = jest.fn();
+        render(
+            <Drawer isOpen onClose={onClose}>
+                Projects
+            </Drawer>
+        );
+        swipe(-300);
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['left', -300],
+        ['right', 300],
+    ] as const)('closes toward the %s edge only', (position, distance) => {
+        const onCloseWithReason = jest.fn();
+        render(
+            <Drawer
+                isOpen
+                isDraggable
+                position={position}
+                onCloseWithReason={onCloseWithReason}
+            >
+                Projects
+            </Drawer>
+        );
+        swipe(-distance);
+        expect(onCloseWithReason).not.toHaveBeenCalled();
+        swipe(distance);
+        expect(onCloseWithReason.mock.calls).toEqual([['swipe']]);
+    });
+
+    it.each(['top', 'bottom'] as const)('opens from the %s', (position) => {
+        render(<Drawer isOpen position={position} height="320px" />);
+        expect(screen.getByRole('dialog')).toHaveStyle({
+            [position]: '0px',
+            height: '320px',
+        });
+    });
+});
+
+describe('Drawer resize', () => {
+    beforeEach(() => {
+        jest.spyOn(
+            HTMLElement.prototype,
+            'offsetWidth',
+            'get'
+        ).mockImplementation(function getWidth(this: HTMLElement) {
+            return parseInt(this.style.width, 10) || 360;
+        });
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    const renderDrawer = (onWidthChange = jest.fn()) => {
+        render(
+            <Drawer
+                isOpen
+                isResizable
+                position="right"
+                width="360px"
+                minWidth={280}
+                maxWidth={600}
+                onWidthChange={onWidthChange}
+            >
+                <button type="button">First</button>
+            </Drawer>
+        );
+        return onWidthChange;
+    };
+
+    it('has a separator with its limits, after the content', () => {
+        renderDrawer();
+        const separator = screen.getByRole('separator', {
+            name: 'Resize drawer',
+        });
+        expect(separator).toHaveAttribute('aria-valuenow', '360');
+        expect(separator).toHaveAttribute('aria-valuemin', '280');
+        expect(separator).toHaveAttribute('aria-valuemax', '600');
+        expect(screen.getByText('First')).toHaveFocus();
+    });
+
+    it('resizes with the keys and stays between the limits', () => {
+        const onWidthChange = renderDrawer();
+        const separator = screen.getByRole('separator');
+        fireEvent.keyDown(separator, { key: 'ArrowLeft' });
+        fireEvent.keyDown(separator, { key: 'ArrowRight', shiftKey: true });
+        fireEvent.keyDown(separator, { key: 'Home' });
+        fireEvent.keyDown(separator, { key: 'ArrowRight' });
+        fireEvent.keyDown(separator, { key: 'End' });
+        expect(onWidthChange.mock.calls).toEqual([[376], [312], [280], [600]]);
+        expect(separator).toHaveAttribute('aria-valuenow', '600');
+    });
+
+    it('switches between the first and the largest width with a click', () => {
+        const onWidthChange = renderDrawer();
+        const separator = screen.getByRole('separator');
+        fireEvent.click(separator);
+        fireEvent.click(separator);
+        expect(onWidthChange.mock.calls).toEqual([[600], [360]]);
+    });
+});

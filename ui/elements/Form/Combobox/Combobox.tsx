@@ -4,7 +4,6 @@ import { debounce } from 'lodash-es';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { useEscapeKey } from '../../../../hooks';
-import { MOTION_DURATIONS } from '../../../foundations';
 import DropdownMenu, { BaseItemOptionProps } from '../../DropdownMenu';
 import { DROPDOWN_MENU_MAX_HEIGHT } from '../../DropdownMenu/constants';
 import {
@@ -240,7 +239,6 @@ const Combobox = (props: ComboboxProps) => {
                     position={menuLayout.position}
                     shouldFocusOnFirstElement={false}
                     shouldDisableScroll={isOpen}
-                    exitAnimationDuration={MOTION_DURATIONS['200ms'] / 1000}
                     onOverlayClick={closeWithoutChange}
                     style={menuLayout.style}
                 >

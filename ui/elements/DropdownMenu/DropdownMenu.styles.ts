@@ -20,6 +20,7 @@ export const StyledDropdownMenu = styled(m.div)<StyledDropdownMenuProps>`
     border-radius: var(--corner-radius-8px, 8px);
     border: 1px solid var(--border-subtle-primary-default, #e1e5ea);
     background: var(--bg-subtle-primary-default, #fff);
+    backdrop-filter: var(--backdrop-filter, none);
     overflow: hidden;
 
     * {
@@ -86,6 +87,7 @@ export const StyledDropdownMenuSearchBox = styled.div`
     position: sticky;
     top: 0;
     background: var(--bg-subtle-primary-default, #fff);
+    backdrop-filter: var(--backdrop-filter, none);
     z-index: 1;
 `;
 

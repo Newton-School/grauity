@@ -51,6 +51,7 @@ export const StyledPillContent = styled.span<StyledPillContentProps>`
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
+    transition: all 0.2s ease-in-out;
 `;
 
 export const StyledPillLabel = styled.span<StyledPillLabelProps>`
@@ -65,8 +66,7 @@ export const StyledPillCountIndicator = styled.span<StyledPillCountIndicatorProp
     margin: 0 var(--spacing-4px, 4px);
     padding: 0 6px;
     background: var(--bg-subtle-tertiary-default);
-    transition: background-color var(--motion-control-hover, 100ms ease),
-        color var(--motion-control-hover, 100ms ease);
+    transition: all 0.2s ease-in-out;
 
     ${({ $height }) =>
         $height &&

@@ -1,12 +1,20 @@
 import { css, styled } from 'styled-components';
 
 import {
+    SOLID_SHEEN,
+    SOLID_TEXT_GLOW,
+    solidFill,
+    solidShadow,
+    surfaceBackdrop,
+    whenLook,
+} from '../../foundations';
+import {
     BUTTON_SIZE_STYLES_MAPPING,
     ICON_BUTTON_SIZE_STYLES_MAPPING,
     TEXT_BUTTON_SIZE_TO_STYLE_MAPPING,
 } from './constants';
 import { ButtonContentProps, StyledButtonComponentProps } from './types';
-import { getButtonStyles } from './utils';
+import { getButtonStyles, getHoverColor, getSolidColor } from './utils';
 
 export const StyledButton = styled.button<StyledButtonComponentProps>`
     font-size: var(--font-size-14px, 14px);
@@ -40,12 +48,37 @@ export const StyledButton = styled.button<StyledButtonComponentProps>`
             isInert: $isInert,
         })}
 
+    ${({ $variant, $color, $isInert }) =>
+        $variant === 'primary' &&
+        !$isInert &&
+        whenLook(css`
+            &:not(:disabled) {
+                background-image: ${SOLID_SHEEN};
+                box-shadow: ${solidShadow(getSolidColor($color))};
+            }
+
+            ${$color !== 'neutral' &&
+            css`
+                &:not(:disabled) {
+                    background-color: ${solidFill(getSolidColor($color))};
+                    text-shadow: ${SOLID_TEXT_GLOW};
+                }
+
+                &:hover:not(:disabled) {
+                    background-color: ${solidFill(getHoverColor($color))};
+                }
+            `}
+        `)}
+
+    ${({ $variant }) =>
+        ($variant === 'primary' || $variant === 'secondary') && surfaceBackdrop}
+
     ${({ $showAnimationOnClick, $isInert }) =>
         $showAnimationOnClick &&
         !$isInert &&
         css`
             &:active:not([disabled]) {
-                transform: scale(var(--motion-press-scale, 0.97));
+                transform: scale(0.95);
             }
         `}
 
@@ -104,11 +137,9 @@ export const StyledButton = styled.button<StyledButtonComponentProps>`
             flex-direction: row-reverse;
         `}
 
-    transition: background-color var(--motion-control-hover, 100ms ease),
-        color var(--motion-control-hover, 100ms ease),
-        border-color var(--motion-control-hover, 100ms ease),
-        outline 0.2s ease-in-out,
-        transform var(--motion-control-press, 150ms ease-out);
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out,
+        border 0.2s ease-in-out, outline 0.2s ease-in-out,
+        transform 0.2s ease-in-out;
 `;
 
 export const StyledButtonContent = styled.div<ButtonContentProps>`

@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
 
 import BottomSheet from '../BottomSheet';
+import CommandPalette from '../CommandPalette';
 import Drawer from '../Drawer';
 import FloatingActionButton from '../FloatingActionButton';
 import ConfirmationDialog from '../Modal/ConfirmationDialog';
@@ -70,6 +71,50 @@ describe('Modal', () => {
         expect(screen.getByText('Inside')).toHaveFocus();
         pressEscape();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+    });
+
+    it('gives focus back to the trigger of a palette that opened it', () => {
+        const PalettePage = () => {
+            const [layer, setLayer] = useState('');
+            return (
+                <>
+                    <button type="button" onClick={() => setLayer('palette')}>
+                        Open
+                    </button>
+                    <CommandPalette
+                        isOpen={layer === 'palette'}
+                        onClose={() => {}}
+                        groups={[
+                            {
+                                id: 'actions',
+                                items: [
+                                    {
+                                        id: 'edit',
+                                        label: 'Edit',
+                                        onSelect: () => setLayer('modal'),
+                                    },
+                                ],
+                            },
+                        ]}
+                    />
+                    <Modal
+                        isOpen={layer === 'modal'}
+                        hideOnClickAway
+                        showCloseButton
+                        onClose={() => setLayer('')}
+                    />
+                </>
+            );
+        };
+        render(<PalettePage />);
+        const trigger = screen.getByText('Open');
+        trigger.focus();
+        fireEvent.click(trigger);
+        fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+        expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+        expect(screen.getByLabelText('Close')).toHaveFocus();
+        pressEscape();
         expect(trigger).toHaveFocus();
     });
 
@@ -206,7 +251,7 @@ describe('ConfirmationDialog', () => {
         render(
             <ConfirmationDialog
                 isOpen
-                isConfirmLoading
+                confirmLoading
                 onCancel={() => {}}
                 onConfirm={onConfirm}
             />

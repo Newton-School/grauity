@@ -115,7 +115,7 @@ export interface TextAreaProps
      */
     rows?: number;
 
-    isAutoResize?: boolean;
+    shouldAutoResize?: boolean;
 
     maxRows?: number;
 
@@ -142,5 +142,5 @@ export interface TextAreaProps
 export interface StyledTextAreaComponentProps extends StyledTextAreaProps {
     $size?: VARIANTS;
     $color?: TextAreaColors;
-    $isAutoResize?: boolean;
+    $shouldAutoResize?: boolean;
 }

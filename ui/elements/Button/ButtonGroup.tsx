@@ -4,9 +4,7 @@ import { StyledButtonGroup } from './ButtonGroup.styles';
 import { ButtonGroupProps } from './types';
 
 const ButtonGroup = ({ children = null }: ButtonGroupProps) => (
-    <StyledButtonGroup>
-        {children}
-    </StyledButtonGroup>
+    <StyledButtonGroup>{children}</StyledButtonGroup>
 );
 
 export default ButtonGroup;

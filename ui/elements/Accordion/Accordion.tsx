@@ -3,7 +3,7 @@ import React, { forwardRef, useEffect, useId, useState } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
 import { useMediaQuery } from '../../../hooks';
-import { MOTION_TRANSITIONS } from '../../foundations';
+import { withDefaultProps } from '../../config';
 import { Icon } from '../Icon';
 import {
     StyledAccordionContent,
@@ -61,22 +61,16 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
             setIsExpanded(expanded);
         }, [expanded]);
 
-        const enter = isMotionReduced
-            ? { duration: 0 }
-            : MOTION_TRANSITIONS.disclosureEnter;
-        const exit = isMotionReduced
-            ? { duration: 0 }
-            : MOTION_TRANSITIONS.disclosureExit;
-
         const motionProps = {
             initial: 'hidden',
             animate: 'visible',
             exit: 'exit',
             variants: {
                 hidden: { height: 0 },
-                visible: { height: 'auto', transition: enter },
-                exit: { height: 0, transition: exit },
+                visible: { height: 'auto' },
+                exit: { height: 0 },
             },
+            transition: { duration: isMotionReduced ? 0 : 0.3 },
         };
 
         return (
@@ -138,4 +132,4 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
 
 Accordion.displayName = 'Accordion';
 
-export default Accordion;
+export default withDefaultProps('Accordion', Accordion);

@@ -223,9 +223,9 @@ export interface TableProps {
 
     emptyState?: ReactNode;
 
-    isScrollable?: boolean;
+    scrollable?: boolean;
 
-    hasStickyHeader?: boolean;
+    stickyHeader?: boolean;
 
     ariaLabel?: string;
 }
@@ -237,7 +237,7 @@ export interface StyledTableComponentProps {
     $borderHorizontal?: boolean;
     $borderVertical?: boolean;
     $striped?: boolean;
-    $hasStickyHeader?: boolean;
+    $stickyHeader?: boolean;
     children: ReactNode;
     role?: string;
     className?: string;

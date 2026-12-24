@@ -42,7 +42,7 @@ const thumbStyles = css`
     border: none;
     border-radius: 14px;
     background-color: var(--slider-filled-color);
-    transition: transform var(--motion-duration-300ms, 300ms) ease;
+    transition: 0.3s ease;
 `;
 
 const thumbFocusStyles = css`
@@ -67,6 +67,7 @@ export const StyledRangeInput = styled.input.attrs({
     margin: 0;
     padding: 0;
     cursor: grab;
+    transition: 0.3s ease;
     background: ${({ $minThumb, $maxThumb }) => `
     linear-gradient(
       to right,

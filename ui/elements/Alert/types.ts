@@ -108,6 +108,13 @@ export interface AlertProps
     showCloseButton?: boolean;
 
     /**
+     * Accessible name of the close button
+     *
+     * @default 'Close'
+     * */
+    closeLabel?: string;
+
+    /**
      * Alert action buttons.
      *
      * Type: ButtonProps[]

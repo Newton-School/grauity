@@ -77,21 +77,54 @@ export interface BottomSheetProps {
 
     showCloseButton?: boolean;
 
+    /**
+     * Accessible name of the close button
+     *
+     * @default 'Close'
+     * */
+    closeLabel?: string;
+
     closeOnEscape?: boolean;
 
     onCloseWithReason?: (reason: BottomSheetCloseReason) => void;
 
     ariaLabel?: string;
+
+    snapPoints?: number[];
+
+    activeSnapPoint?: number;
+
+    defaultSnapPoint?: number;
+
+    onSnapPointChange?: (snapPoint: number) => void;
+
+    isContentDraggable?: boolean;
+
+    closeThreshold?: number;
+
+    dragHandle?: React.ReactNode;
+
+    dragHandleLabel?: string;
+
+    isModal?: boolean;
 }
 
 export interface StyledBottomSheetProps extends StyledDivProps {
     $isOpen?: boolean;
     $height: string;
     $fullScreen?: boolean;
-    $translateY?: number;
     $isColumn?: boolean;
+    $hasSnapPoints?: boolean;
+}
+
+export interface StyledDragHandleContainerProps extends StyledDivProps {
+    $showHeader?: boolean;
+    $isDraggable?: boolean;
+    $hasSnapPoints?: boolean;
 }
 
 export interface StyledBottomSheetContentProps extends StyledDivProps {
+    $isColumn?: boolean;
     $height?: string;
+    $hasSnapPoints?: boolean;
 }

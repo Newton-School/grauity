@@ -1,7 +1,8 @@
 import classnames from 'classnames';
 import React, { forwardRef, useId } from 'react';
 
-import { Icon } from '../Icon';
+import { withDefaultProps } from '../../config';
+import { Icon, IconSlot } from '../Icon';
 import { StyledButton, StyledButtonContent } from './Button.styles';
 import { ButtonColors, ButtonProps } from './types';
 import { getButtonElementProps } from './utils';
@@ -89,7 +90,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
             {...rest}
         >
             {icon && !loading && (
-                <Icon name={icon} color="inherit" size={iconSize} />
+                <IconSlot icon={icon} color="inherit" size={iconSize} />
             )}
             {loading && (
                 <Icon
@@ -112,4 +113,4 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
     );
 });
 
-export default Button;
+export default withDefaultProps('Button', Button);

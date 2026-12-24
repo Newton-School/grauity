@@ -6,6 +6,7 @@ import React, {
     useState,
 } from 'react';
 
+import { withDefaultProps } from '../../../config';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
@@ -183,4 +184,4 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
     );
 });
 
-export default TextField;
+export default withDefaultProps('TextField', TextField);

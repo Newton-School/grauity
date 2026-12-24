@@ -1,23 +1,36 @@
 import { AnimatePresence } from 'framer-motion';
-import React, { forwardRef, useId, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
-import { useEscapeKey } from '../../../hooks';
-import { MOTION_TRANSITIONS } from '../../foundations';
-import Overlay from '../Overlay';
+import { useEscapeKey, useMergedRefs } from '../../../hooks';
+import { getFocusableElements } from '../../../hooks/useFocusTrap';
+import {
+    useIsomorphicLayoutEffect,
+    useSwipePanel,
+} from '../../../hooks/useSwipe';
+import { withDefaultProps } from '../../config';
 import OverlayHeader from '../Overlay/OverlayHeader';
 import {
     StyledBottomSheet,
     StyledBottomSheetContent,
+    StyledBottomSheetOverlay,
     StyledDragHandle,
     StyledDragHandleContainer,
+    StyledSnapHandle,
 } from './BottomSheet.styles';
 import {
     ANIMATION_DURATION_IN_MILLISECONDS,
-    EXIT_ANIMATION_DURATION_IN_MILLISECONDS,
+    BOTTOM_SHEET_TRANSITION,
+    FOCUS_REVEAL_GAP,
     SWIPE_THRESHOLD,
 } from './constants';
 import { BottomSheetCloseReason, BottomSheetProps } from './types';
+import {
+    getSheetHeight,
+    getSnapOffsets,
+    getVisibleHeight,
+    sortSnapPoints,
+} from './utils';
 
 const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
     (props, ref) => {
@@ -31,24 +44,64 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
             showDragHandle = true,
             closeOnPullDown = true,
             className,
-            shouldDisableScroll = true,
-            shouldFocusOnFirstElement = true,
+            isModal = true,
+            shouldDisableScroll = isModal,
+            shouldFocusOnFirstElement = isModal,
             title,
             showCloseButton = false,
+            closeLabel = 'Close',
             closeOnEscape = closeOnBackdropClick,
             onCloseWithReason,
             ariaLabel,
+            snapPoints = [],
+            activeSnapPoint,
+            defaultSnapPoint = snapPoints[0],
+            onSnapPointChange,
+            isContentDraggable = snapPoints.length > 0,
+            closeThreshold = SWIPE_THRESHOLD,
+            dragHandle,
+            dragHandleLabel = 'Resize',
         } = props;
 
         const titleId = useId();
-        const hasHeader = !!title || showCloseButton;
-        const isAutoHeight = height === 'auto' && !fullScreen;
+        const sheetRef = useRef<HTMLDivElement>(null);
+        const overlayRef = useRef<HTMLDivElement>(null);
+        const handleRef = useRef<HTMLDivElement>(null);
+        const contentRef = useRef<HTMLDivElement>(null);
+        const spacerRef = useRef<HTMLDivElement>(null);
+        const hiddenHeight = useRef(0);
+        const mergedRef = useMergedRefs(sheetRef, ref);
 
-        const [startY, setStartY] = useState<number | null>(null);
-        const [translateY, setTranslateY] = useState(0);
+        const hasSnapPoints = snapPoints.length > 0;
+        const hasHandle = showDragHandle || closeOnPullDown;
+        const showHeader = !!title || showCloseButton;
+        const isAutoHeight = height === 'auto' && !fullScreen;
+        const isColumn = showHeader || isAutoHeight || hasSnapPoints;
+
+        const [internalSnapPoint, setInternalSnapPoint] =
+            useState(defaultSnapPoint);
+
+        const getViewport = () =>
+            sheetRef.current?.offsetParent?.clientHeight ||
+            (typeof window === 'undefined' ? 0 : window.innerHeight);
+
+        const sortedSnapPoints = sortSnapPoints(snapPoints, getViewport());
+        const lastIndex = Math.max(sortedSnapPoints.length - 1, 0);
+        const currentIndex = sortedSnapPoints.indexOf(
+            activeSnapPoint ?? internalSnapPoint
+        );
+        const snapIndex = currentIndex < 0 ? lastIndex : currentIndex;
+
+        const setSnapIndex = (index: number) => {
+            const next = sortedSnapPoints[index];
+            if (next === undefined || index === snapIndex) {
+                return;
+            }
+            setInternalSnapPoint(next);
+            onSnapPointChange?.(next);
+        };
 
         const handleClose = (reason: BottomSheetCloseReason) => {
-            setTranslateY(0);
             onClose();
             onCloseWithReason?.(reason);
         };
@@ -59,35 +112,103 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
             }
         });
 
-        const handleTouchStart = (e: React.TouchEvent) => {
-            if (!closeOnPullDown) {
+        const getRestOffsets = (size: number) =>
+            hasSnapPoints
+                ? getSnapOffsets(sortedSnapPoints, getViewport(), size)
+                : [0];
+
+        const fitSpacer = () => {
+            const content = contentRef.current;
+            const spacer = spacerRef.current;
+            if (!content || !spacer) {
                 return;
             }
-            setStartY(e.touches[0].clientY);
+            const scrollRoom =
+                content.scrollHeight - content.clientHeight - content.scrollTop;
+            spacer.style.height = `${Math.max(
+                hiddenHeight.current,
+                spacer.offsetHeight - scrollRoom
+            )}px`;
         };
 
-        const handleTouchMove = (e: React.TouchEvent) => {
-            if (!closeOnPullDown) {
-                return;
+        const { getExit } = useSwipePanel({
+            panelRef: sheetRef,
+            surfaceRef: isContentDraggable ? sheetRef : handleRef,
+            backdropRef: overlayRef,
+            side: 'bottom',
+            isOpen,
+            isEnabled: closeOnPullDown || hasSnapPoints,
+            canClose: closeOnPullDown,
+            closeThreshold,
+            restIndex: snapIndex,
+            restKey: sortedSnapPoints.join(),
+            getRestOffsets,
+            canSkipScroller: (scroller, direction) =>
+                scroller === contentRef.current &&
+                direction < 0 &&
+                snapIndex > 0 &&
+                scroller.scrollTop <= 0,
+            onRestChange: setSnapIndex,
+            onSettle: (offset) => {
+                hiddenHeight.current = offset;
+                fitSpacer();
+            },
+            onClose: () => handleClose('pull-down'),
+        });
+
+        useEffect(() => {
+            if (!isOpen) {
+                setInternalSnapPoint(defaultSnapPoint);
             }
-            const translate = e.touches[0].clientY - startY;
-            window.requestAnimationFrame(() => {
-                setTranslateY(translate >= 0 ? translate : 0);
-            });
+        }, [isOpen]);
+
+        useIsomorphicLayoutEffect(() => {
+            const sheet = sheetRef.current;
+            if (
+                isOpen &&
+                hasSnapPoints &&
+                shouldFocusOnFirstElement &&
+                !sheet?.contains(document.activeElement)
+            ) {
+                getFocusableElements(sheet)
+                    .find((element) => !handleRef.current?.contains(element))
+                    ?.focus({ preventScroll: true });
+            }
+        }, [isOpen]);
+
+        const revealFocus = (event: React.FocusEvent<HTMLElement>) => {
+            const sheet = sheetRef.current;
+            const bottom =
+                event.target.getBoundingClientRect().bottom -
+                sheet.getBoundingClientRect().top;
+            const overflow =
+                bottom - (sheet.offsetHeight - hiddenHeight.current);
+            if (hiddenHeight.current && overflow > 0) {
+                contentRef.current.scrollTop += overflow + FOCUS_REVEAL_GAP;
+            }
         };
 
-        const handleTouchEnd = () => {
-            if (!closeOnPullDown) {
-                return;
+        const handleKeyDown = (event: React.KeyboardEvent) => {
+            const nextIndex = {
+                ArrowUp: snapIndex - 1,
+                ArrowDown: snapIndex + 1,
+                Home: lastIndex,
+                End: 0,
+            }[event.key];
+            if (nextIndex !== undefined) {
+                event.preventDefault();
+                setSnapIndex(nextIndex);
             }
-            if (startY !== null) {
-                if (translateY > SWIPE_THRESHOLD) {
-                    handleClose('pull-down');
-                } else {
-                    setTranslateY(0);
-                }
+        };
+
+        const getEnterPosition = () => {
+            if (!hasSnapPoints) {
+                return 0;
             }
-            setStartY(null);
+            const [largest, active] = [0, snapIndex].map((index) =>
+                getVisibleHeight(sortedSnapPoints[index], getViewport())
+            );
+            return `${(active / largest - 1) * 100}%`;
         };
 
         const motionProps = {
@@ -95,25 +216,37 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
             animate: 'visible',
             exit: 'exit',
             variants: {
-                hidden: { y: 0 },
+                hidden: () => ({ y: getEnterPosition() }),
                 visible: {
                     y: '-100%',
-                    transition: MOTION_TRANSITIONS.drawerEnter,
+                    transition: BOTTOM_SHEET_TRANSITION,
                 },
-                exit: { y: 0, transition: MOTION_TRANSITIONS.drawerExit },
+                exit: () => {
+                    const { progress, transition } = getExit(
+                        BOTTOM_SHEET_TRANSITION
+                    );
+                    return {
+                        y: progress ? `${-progress * 100}%` : 0,
+                        transition,
+                    };
+                },
             },
         };
+
+        const handlePill = dragHandle ?? <StyledDragHandle />;
 
         return (
             <GrauityLazyMotion>
                 <AnimatePresence>
                     {isOpen && (
-                        <Overlay
+                        <StyledBottomSheetOverlay
+                            ref={overlayRef}
+                            $isModal={isModal}
                             shouldFocusOnFirstElement={
                                 shouldFocusOnFirstElement
                             }
                             shouldDisableScroll={isOpen && shouldDisableScroll}
-                            shouldTintOverlay
+                            shouldTintOverlay={isModal}
                             onOverlayClick={() => {
                                 if (closeOnBackdropClick) {
                                     handleClose('overlay');
@@ -122,54 +255,89 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
                             animationDuration={
                                 ANIMATION_DURATION_IN_MILLISECONDS / 1000
                             }
-                            exitAnimationDuration={
-                                EXIT_ANIMATION_DURATION_IN_MILLISECONDS / 1000
-                            }
-                            shouldTrapFocus
+                            shouldTrapFocus={isModal}
                             shouldReturnFocus
                             data-testid="testid-bottomsheet-wrapper"
                             className={className}
                         >
                             <StyledBottomSheet
-                                ref={ref}
+                                ref={mergedRef}
                                 $isOpen={isOpen}
-                                $height={height}
+                                $height={
+                                    hasSnapPoints
+                                        ? getSheetHeight(sortedSnapPoints[0])
+                                        : height
+                                }
                                 $fullScreen={fullScreen}
-                                $translateY={translateY}
-                                $isColumn={hasHeader || isAutoHeight}
+                                $isColumn={isColumn}
+                                $hasSnapPoints={hasSnapPoints}
                                 role="dialog"
-                                aria-modal="true"
+                                aria-modal={isModal || undefined}
                                 aria-label={ariaLabel}
                                 aria-labelledby={
                                     title && !ariaLabel ? titleId : undefined
                                 }
+                                onFocus={
+                                    hasSnapPoints ? revealFocus : undefined
+                                }
                                 {...motionProps}
                             >
-                                {(showDragHandle || closeOnPullDown) && (
+                                {hasHandle && (
                                     <StyledDragHandleContainer
-                                        onTouchStart={handleTouchStart}
-                                        onTouchMove={handleTouchMove}
-                                        onTouchEnd={handleTouchEnd}
+                                        ref={handleRef}
+                                        $isDraggable={
+                                            closeOnPullDown || hasSnapPoints
+                                        }
+                                        $hasSnapPoints={hasSnapPoints}
+                                        $showHeader={showHeader}
                                     >
-                                        <StyledDragHandle />
+                                        {hasSnapPoints ? (
+                                            <StyledSnapHandle
+                                                type="button"
+                                                aria-label={dragHandleLabel}
+                                                aria-expanded={snapIndex === 0}
+                                                onClick={() =>
+                                                    setSnapIndex(
+                                                        snapIndex > 0
+                                                            ? snapIndex - 1
+                                                            : lastIndex
+                                                    )
+                                                }
+                                                onKeyDown={handleKeyDown}
+                                            >
+                                                {handlePill}
+                                            </StyledSnapHandle>
+                                        ) : (
+                                            handlePill
+                                        )}
                                     </StyledDragHandleContainer>
                                 )}
                                 <OverlayHeader
                                     title={title}
                                     titleId={titleId}
                                     showCloseButton={showCloseButton}
+                                    closeLabel={closeLabel}
                                     onClose={() => handleClose('close-button')}
                                 />
                                 <StyledBottomSheetContent
-                                    $height={
-                                        !(showDragHandle || closeOnPullDown) &&
-                                        '100%'
+                                    ref={contentRef}
+                                    $height={!hasHandle && '100%'}
+                                    $isColumn={isColumn}
+                                    $hasSnapPoints={hasSnapPoints}
+                                    onScroll={
+                                        hasSnapPoints ? fitSpacer : undefined
                                     }
                                 >
                                     {children}
+                                    {hasSnapPoints && (
+                                        <div
+                                            ref={spacerRef}
+                                            aria-hidden="true"
+                                        />
+                                    )}
                                 </StyledBottomSheetContent>
                             </StyledBottomSheet>
-                        </Overlay>
+                        </StyledBottomSheetOverlay>
                     )}
                 </AnimatePresence>
             </GrauityLazyMotion>
@@ -177,4 +345,6 @@ const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
     }
 );
 
-export default BottomSheet;
+BottomSheet.displayName = 'BottomSheet';
+
+export default withDefaultProps('BottomSheet', BottomSheet);

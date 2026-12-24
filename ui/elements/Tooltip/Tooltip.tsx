@@ -19,6 +19,7 @@ import React, {
 import ReactDOM from 'react-dom';
 
 import { useEscapeKey, useMergedRefs } from '../../../hooks';
+import { withDefaultProps } from '../../config';
 import ThemeScope from '../ThemeScope';
 import { StyledTooltipArrow, StyledTooltipWrapper } from './Tooltip.styles';
 import { TooltipProps } from './types';
@@ -67,7 +68,10 @@ const Tooltip = (props: TooltipProps) => {
         setShowTooltip(false);
     }, []);
 
-    useEscapeKey(!isControlled && !!showTooltip, hideTooltipHandler);
+    useEscapeKey(
+        !isControlled && !!showTooltip && !hidden && !!content,
+        hideTooltipHandler
+    );
 
     useEffect(() => () => clearTimeout(delayTimer.current), []);
 
@@ -288,4 +292,4 @@ const Tooltip = (props: TooltipProps) => {
     );
 };
 
-export default Tooltip;
+export default withDefaultProps('Tooltip', Tooltip);

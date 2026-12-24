@@ -213,17 +213,17 @@ describe('TextArea Component', () => {
         test('grows and shrinks with the value', () => {
             const scrollHeight = mockHeights(100);
             const { rerender } = render(
-                <TextArea {...defaultProps} isAutoResize value="one" />
+                <TextArea {...defaultProps} shouldAutoResize value="one" />
             );
             const textarea = screen.getByRole('textbox');
             expect(textarea.style.height).toBe('102px');
             scrollHeight.mockReturnValue(180);
             rerender(
-                <TextArea {...defaultProps} isAutoResize value="one two" />
+                <TextArea {...defaultProps} shouldAutoResize value="one two" />
             );
             expect(textarea.style.height).toBe('182px');
             scrollHeight.mockReturnValue(60);
-            rerender(<TextArea {...defaultProps} isAutoResize value="" />);
+            rerender(<TextArea {...defaultProps} shouldAutoResize value="" />);
             expect(textarea.style.height).toBe('62px');
         });
 
@@ -237,7 +237,7 @@ describe('TextArea Component', () => {
             render(
                 <TextArea
                     {...defaultProps}
-                    isAutoResize
+                    shouldAutoResize
                     maxRows={4}
                     value="long"
                 />

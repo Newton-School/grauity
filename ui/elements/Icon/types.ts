@@ -1,14 +1,31 @@
 import React from 'react';
+
 import {
     grauityFlippedChoiceName,
     grauityIconName,
     grauityIconSizeName,
     grauityRotatedChoiceName,
-} from 'ui/core';
+} from '../../core';
+
+type IconVariant = 'line' | 'duotone';
+
+type IconAnimation =
+    | 'auto'
+    | 'pop'
+    | 'nudge-right'
+    | 'nudge-left'
+    | 'nudge-up'
+    | 'nudge-down'
+    | 'turn'
+    | 'swing'
+    | 'shake'
+    | 'beat';
 
 interface StyledIconProps {
     $size: number;
     $color: string;
+    $isDuotone?: boolean;
+    $animation?: Exclude<IconAnimation, 'auto'> | null;
 }
 
 interface IconProps extends React.HTMLAttributes<HTMLElement> {
@@ -78,6 +95,12 @@ interface IconProps extends React.HTMLAttributes<HTMLElement> {
     loading?: boolean;
 
     /**
+     * Movement of the icon while the pointer is on the button, link or row
+     * around it. "auto" selects a movement that fits the name of the icon.
+     * */
+    animation?: IconAnimation;
+
+    /**
      * Name of the icon
      * */
     name: grauityIconName;
@@ -93,9 +116,28 @@ interface IconProps extends React.HTMLAttributes<HTMLElement> {
     size?: grauityIconSizeName;
 
     /**
+     * "duotone" adds a soft fill of the same color behind the lines
+     * */
+    variant?: IconVariant;
+
+    /**
      * Additional styles to be used over the element
      * */
     style?: React.CSSProperties;
 }
 
-export { type IconProps, type StyledIconProps };
+type IconValue = grauityIconName | React.ReactElement | null;
+
+interface IconSlotProps extends Omit<IconProps, 'name'> {
+    icon?: IconValue;
+    isDrawn?: boolean;
+}
+
+export {
+    type IconAnimation,
+    type IconProps,
+    type IconSlotProps,
+    type IconValue,
+    type IconVariant,
+    type StyledIconProps,
+};

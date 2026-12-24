@@ -1,5 +1,6 @@
 import React, { forwardRef, useMemo } from 'react';
 
+import { withDefaultProps } from '../../config';
 import Placeholder from '../Placeholder';
 import {
     StyledTable,
@@ -44,8 +45,8 @@ const TableBase = forwardRef<HTMLTableElement, TableProps>(
             hoverable = false,
             loading = false,
             emptyState = null,
-            isScrollable = false,
-            hasStickyHeader = false,
+            scrollable = false,
+            stickyHeader = false,
             ariaLabel,
         },
         ref
@@ -145,7 +146,7 @@ const TableBase = forwardRef<HTMLTableElement, TableProps>(
                 $borderHorizontal={borderHorizontal}
                 $borderVertical={borderVertical}
                 $striped={striped}
-                $hasStickyHeader={hasStickyHeader}
+                $stickyHeader={stickyHeader}
                 className={className}
                 style={style}
                 role="table"
@@ -179,7 +180,7 @@ const TableBase = forwardRef<HTMLTableElement, TableProps>(
             </StyledTable>
         );
 
-        if (!isScrollable) {
+        if (!scrollable) {
             return table;
         }
 
@@ -290,4 +291,4 @@ const Table = Object.assign(TableBase, {
     TableRow,
 });
 
-export default Table;
+export default withDefaultProps('Table', Table);

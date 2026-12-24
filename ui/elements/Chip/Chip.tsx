@@ -1,6 +1,7 @@
 import React, { forwardRef, useId } from 'react';
 
-import { Icon } from '../Icon';
+import { withDefaultProps } from '../../config';
+import { IconSlot } from '../Icon';
 import {
     StyledChipAction,
     StyledChipDismiss,
@@ -27,7 +28,10 @@ const Chip = forwardRef<HTMLDivElement, ChipProps>(
             className = '',
             onClick,
             onDismiss,
+            dismissIcon = 'close',
+            dismissLabel,
             children,
+            ...rest
         },
         ref
     ) => {
@@ -61,6 +65,8 @@ const Chip = forwardRef<HTMLDivElement, ChipProps>(
 
         return (
             <StyledChipDiv
+                data-slot="chip"
+                {...rest}
                 ref={ref}
                 className={className}
                 style={style}
@@ -74,14 +80,16 @@ const Chip = forwardRef<HTMLDivElement, ChipProps>(
                 $iconPosition={iconPosition}
                 $isInteractive={!!onClick}
             >
-                {icon && <Icon name={icon} color={iconColor} size={iconSize} />}
+                <IconSlot icon={icon} color={iconColor} size={iconSize} />
                 {label}
                 {onDismiss && (
                     <StyledChipDismiss
                         id={dismissId}
-                        icon="close"
-                        ariaLabel="Remove"
-                        aria-labelledby={`${dismissId} ${textId}`}
+                        icon={dismissIcon}
+                        ariaLabel={dismissLabel ?? 'Remove'}
+                        aria-labelledby={
+                            dismissLabel ? undefined : `${dismissId} ${textId}`
+                        }
                         size="extra-small"
                         variant="tertiary"
                         color="neutral"
@@ -95,4 +103,4 @@ const Chip = forwardRef<HTMLDivElement, ChipProps>(
     }
 );
 
-export default Chip;
+export default withDefaultProps('Chip', Chip);

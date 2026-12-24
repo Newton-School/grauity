@@ -9,12 +9,10 @@ import React, {
 
 import GrauityLazyMotion from '../../../common/motion';
 import { useEscapeKey } from '../../../hooks';
+import { withDefaultProps } from '../../config';
 import { IconButton } from '../Button';
 import Overlay from '../Overlay';
-import {
-    MODAL_ANIMATION_DURATION_SECONDS,
-    MODAL_EXIT_ANIMATION_DURATION_SECONDS,
-} from './constants';
+import { MODAL_ANIMATION_DURATION_SECONDS } from './constants';
 import {
     StyledModal,
     StyledModalAction,
@@ -156,6 +154,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
         border = '1px solid var(--border-subtle-primary-default, #e1e5ea)',
         modalBodyMargin = null,
         showCloseButton = false,
+        closeLabel = 'Close',
         hideOnClickAway = false,
         blurBackground = false,
         animatePresence = 'fade',
@@ -225,9 +224,6 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                         data-testid="testid-modalwrapper"
                         className={className}
                         animationDuration={MODAL_ANIMATION_DURATION_SECONDS}
-                        exitAnimationDuration={
-                            MODAL_EXIT_ANIMATION_DURATION_SECONDS
-                        }
                         shouldTrapFocus
                         shouldReturnFocus
                         shouldFocusOnFirstElement={shouldFocusOnFirstElement}
@@ -276,7 +272,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props, ref) => {
                                             variant="tertiary"
                                             color="neutral"
                                             icon="close"
-                                            ariaLabel="Close"
+                                            ariaLabel={closeLabel}
                                             buttonProps={{ autoFocus: true }}
                                         />
                                     </StyledModalAction>
@@ -354,4 +350,4 @@ Modal.Divider = ModalDivider;
 
 export { type ModalProps };
 
-export default Modal;
+export default withDefaultProps('Modal', Modal);

@@ -36,7 +36,7 @@ export interface OtpInputFieldProps {
 
     type?: OtpInputType;
 
-    isFluid?: boolean;
+    fullWidth?: boolean;
 
     /**
      * Callback triggered when the OTP value changes.
@@ -124,5 +124,5 @@ export interface StyledOtpInputProps extends StyledInputProps {
      */
     $color?: OtpFieldColors;
 
-    $isFluid?: boolean;
+    $fullWidth?: boolean;
 }

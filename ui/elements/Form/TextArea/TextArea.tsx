@@ -1,6 +1,7 @@
 import React, { forwardRef, useRef } from 'react';
 
 import { useMergedRefs } from '../../../../hooks';
+import { withDefaultProps } from '../../../config';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { Label } from '../Label';
@@ -30,7 +31,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
             autoComplete = 'on',
             cols = 4,
             rows = 3,
-            isAutoResize = false,
+            shouldAutoResize = false,
             maxRows,
             onChange = () => {},
             onClick = () => {},
@@ -55,7 +56,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         const mergedRef = useMergedRefs(ref, textAreaRef);
 
         useAutoResize(textAreaRef, {
-            isEnabled: isAutoResize,
+            isEnabled: shouldAutoResize,
             value,
             rows,
             maxRows,
@@ -115,7 +116,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
                     rows={rows}
                     $size={size}
                     $color={color}
-                    $isAutoResize={isAutoResize}
+                    $shouldAutoResize={shouldAutoResize}
                 />
                 {helpMessage && (
                     <HelpMessage
@@ -136,4 +137,4 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
     }
 );
 
-export default TextArea;
+export default withDefaultProps('TextArea', TextArea);

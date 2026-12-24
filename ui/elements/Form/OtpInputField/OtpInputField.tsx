@@ -19,7 +19,7 @@ const OtpInputField = (props: OtpInputFieldProps) => {
         name,
         length = 4,
         type = 'numeric',
-        isFluid = false,
+        fullWidth = false,
         onChange = () => {},
         onBlur = () => {},
         style,
@@ -202,7 +202,7 @@ const OtpInputField = (props: OtpInputFieldProps) => {
                             $isOtpWrong={isOtpWrong}
                             disabled={isDisabled}
                             $color={color}
-                            $isFluid={isFluid}
+                            $fullWidth={fullWidth}
                             inputMode={type === 'numeric' ? 'numeric' : 'text'}
                         />
                     );

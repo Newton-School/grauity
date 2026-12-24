@@ -116,4 +116,16 @@ describe('IconButton', () => {
         render(<IconButton icon="bell" ref={ref} />);
         expect(ref.current).toBe(screen.getByRole('button'));
     });
+
+    it('keeps props that a button does not know away from the DOM', () => {
+        const onError = jest.spyOn(console, 'error').mockImplementation();
+        const props = { iconPosition: 'left', isDisabled: false };
+        render(<IconButton {...defaultProps} {...props} aria-pressed />);
+        expect(screen.getByRole('button')).toHaveAttribute(
+            'aria-pressed',
+            'true'
+        );
+        expect(onError).not.toHaveBeenCalled();
+        onError.mockRestore();
+    });
 });

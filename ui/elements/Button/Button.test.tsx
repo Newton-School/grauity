@@ -122,7 +122,7 @@ describe('Button', () => {
         expect(button).not.toHaveAttribute('aria-disabled');
     });
 
-    it('scales on press with the motion token', () => {
+    it('scales on press', () => {
         const { container, rerender } = render(<Button>Save</Button>);
         const getRules = () => {
             const className = container
@@ -137,9 +137,7 @@ describe('Button', () => {
                 .filter((rule) => rule.includes(`.${className}`))
                 .join('}');
         };
-        expect(getRules()).toContain(
-            'transform:scale(var(--motion-press-scale, 0.97))'
-        );
+        expect(getRules()).toContain('transform:scale(0.95)');
         expect(getRules()).toContain(
             'outline:3px solid var(--border-subtle-brand-default)'
         );

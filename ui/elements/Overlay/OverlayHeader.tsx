@@ -7,6 +7,7 @@ interface OverlayHeaderProps {
     title?: React.ReactNode;
     titleId: string;
     showCloseButton: boolean;
+    closeLabel: string;
     onClose: () => void;
 }
 
@@ -14,6 +15,7 @@ const OverlayHeader = ({
     title,
     titleId,
     showCloseButton,
+    closeLabel,
     onClose,
 }: OverlayHeaderProps) => {
     if (!title && !showCloseButton) {
@@ -29,7 +31,7 @@ const OverlayHeader = ({
                     variant="tertiary"
                     color="neutral"
                     size="small"
-                    ariaLabel="Close"
+                    ariaLabel={closeLabel}
                     onClick={onClose}
                 />
             )}

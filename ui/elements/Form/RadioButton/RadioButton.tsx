@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 
+import { withDefaultProps } from '../../../config';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
 import { useFieldMessages } from '../useFieldMessages';
@@ -83,4 +84,4 @@ const RadioButton = (props: RadioButtonProps) => {
     );
 };
 
-export default RadioButton;
+export default withDefaultProps('RadioButton', RadioButton);

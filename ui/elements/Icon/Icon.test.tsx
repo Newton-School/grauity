@@ -6,6 +6,8 @@ import { renderToString } from 'react-dom/server';
 
 import { grauityIconName } from '../../core';
 import Icon from './Icon';
+import IconSlot from './IconSlot';
+import { getIconAnimation } from './utils';
 
 describe('Icon', () => {
     let warn: jest.SpyInstance;
@@ -131,5 +133,54 @@ describe('Icon', () => {
         expect(renderToString(<Icon name="bell" />)).toContain(
             'grauity-icon-bell'
         );
+    });
+
+    it('puts a soft fill behind the lines with the duotone variant', () => {
+        const consoleError = jest.spyOn(console, 'error').mockImplementation();
+        const { container, rerender } = render(
+            <Icon name="heart" variant="duotone" animation="auto" />
+        );
+        expect(
+            container.querySelector('.grauity-icon-heart-filled')
+        ).toBeInTheDocument();
+        rerender(<Icon name="heart-filled" variant="duotone" />);
+        expect(container.querySelectorAll('i, span')).toHaveLength(1);
+        rerender(<Icon name="heart" />);
+        expect(
+            container.querySelector('.grauity-icon-heart-filled')
+        ).toBeNull();
+        expect(consoleError).not.toHaveBeenCalled();
+        consoleError.mockRestore();
+    });
+
+    it.each([
+        ['arrow-right', 'nudge-right'],
+        ['chevron-left', 'nudge-left'],
+        ['download', 'nudge-down'],
+        ['gear', 'turn'],
+        ['bell', 'swing'],
+        ['bin', 'shake'],
+        ['heart', 'beat'],
+        ['folder', 'pop'],
+    ])('moves %p with %p', (name, movement) => {
+        expect(getIconAnimation('auto', name)).toBe(movement);
+        expect(getIconAnimation('swing', name)).toBe('swing');
+        expect(getIconAnimation(undefined, name)).toBeNull();
+    });
+
+    it('draws a mark for the check, the cross and the minus', () => {
+        const { container, rerender } = render(
+            <IconSlot icon="check" isDrawn />
+        );
+        expect(
+            container.querySelector('[data-mark="check"]')
+        ).toBeInTheDocument();
+        rerender(<IconSlot icon="star" isDrawn />);
+        expect(container.querySelector('[data-mark]')).toBeNull();
+        expect(
+            container.querySelector('.grauity-icon-star')
+        ).toBeInTheDocument();
+        rerender(<IconSlot icon={null} isDrawn />);
+        expect(container).toBeEmptyDOMElement();
     });
 });

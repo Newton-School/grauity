@@ -3,6 +3,14 @@ import { css } from 'styled-components';
 import { BUTTON_COLORS_ENUM, BUTTON_VARIANTS_ENUM } from './constants';
 import { ButtonColors, ButtonElementProps, ButtonVariants } from './types';
 
+export const getSolidColor = (color: ButtonColors) =>
+    color === BUTTON_COLORS_ENUM.NEUTRAL
+        ? 'var(--bg-subtle-invert-primary-default, #16191d)'
+        : `var(--bg-emphasis-${color}-default)`;
+
+export const getHoverColor = (color: ButtonColors) =>
+    `var(--bg-emphasis-${color}-hover)`;
+
 const getHoverBackground = (color: ButtonColors) =>
     color === BUTTON_COLORS_ENUM.NEUTRAL
         ? 'var(--bg-subtle-primary-hover, #f6f7f9)'

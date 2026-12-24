@@ -46,6 +46,7 @@ export const StyledTextFieldInput = styled.input<StyledTextFieldInputProps>`
     border-radius: var(--corner-radius-8px, 8px);
     border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
     background: var(--bg-subtle-primary-default, #fff);
+    backdrop-filter: var(--backdrop-filter, none);
     width: 100%;
     box-sizing: border-box;
     transition: border-color var(--motion-duration-150ms, 150ms) ease-in-out,
@@ -93,8 +94,10 @@ export const StyledTextFieldInput = styled.input<StyledTextFieldInputProps>`
         `}
 
     ${({ $adornmentDimensions }) => css`
-        ${!!$adornmentDimensions?.start && `padding-left: ${$adornmentDimensions.start}px;`}
-        ${!!$adornmentDimensions?.end && `padding-right: ${$adornmentDimensions.end}px;`}
+        ${!!$adornmentDimensions?.start &&
+        `padding-left: ${$adornmentDimensions.start}px;`}
+        ${!!$adornmentDimensions?.end &&
+        `padding-right: ${$adornmentDimensions.end}px;`}
     `}
 `;
 

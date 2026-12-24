@@ -3,12 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import GrauityLazyMotion from '../../../common/motion';
 import { useEscapeKey } from '../../../hooks';
-import { MOTION_TRANSITIONS } from '../../foundations';
 import Overlay from '../Overlay';
-import {
-    GAP_BETWEEN_TRIGGER_AND_POPOVER,
-    TRANSFORM_ORIGINS,
-} from './constants';
+import { GAP_BETWEEN_TRIGGER_AND_POPOVER } from './constants';
 import { StyledPopOverContainer } from './PopOver.styles';
 import { PopOverDirection, PopOverOffset, PopOverProps } from './types';
 
@@ -248,23 +244,51 @@ export default function PopOver(props: PopOverProps) {
         }
     });
 
+    const leftMotionVariants = {
+        hidden: { x: -20 },
+        visible: { x: 0 },
+        exit: { x: -20 },
+    };
+
+    const rightMotionVariants = {
+        hidden: { x: 20 },
+        visible: { x: 0 },
+        exit: { x: 20 },
+    };
+
+    const topMotionVariants = {
+        hidden: { y: -20 },
+        visible: { y: 0 },
+        exit: { y: -20 },
+    };
+
+    const bottomMotionVariants = {
+        hidden: { y: 20 },
+        visible: { y: 0 },
+        exit: { y: 20 },
+    };
+
     const motionProps = {
         initial: 'hidden',
         animate: 'visible',
         exit: 'exit',
-        variants: {
-            hidden: { opacity: 0, scale: 0.96 },
-            visible: {
-                opacity: 1,
-                scale: 1,
-                transition: MOTION_TRANSITIONS.popoverEnter,
-            },
-            exit: {
-                opacity: 0,
-                scale: 0.96,
-                transition: MOTION_TRANSITIONS.popoverExit,
-            },
-        },
+        transition: { duration: 0.3 },
+    };
+
+    const getMotionVariants = (initialDirection: PopOverDirection) => {
+        if (initialDirection === 'top') {
+            return topMotionVariants;
+        }
+        if (initialDirection === 'right') {
+            return rightMotionVariants;
+        }
+        if (initialDirection === 'bottom') {
+            return bottomMotionVariants;
+        }
+        if (initialDirection === 'left') {
+            return leftMotionVariants;
+        }
+        return {};
     };
 
     return (
@@ -275,22 +299,14 @@ export default function PopOver(props: PopOverProps) {
                         shouldFocusOnFirstElement={shouldFocusOnFirstElement}
                         shouldDisableScroll={isOpen && disableBackgroundScroll}
                         onOverlayClick={handleCloseOnOutsideClick}
-                        animationDuration={
-                            MOTION_TRANSITIONS.popoverEnter.duration
-                        }
-                        exitAnimationDuration={
-                            MOTION_TRANSITIONS.popoverExit.duration
-                        }
                         shouldReturnFocus={shouldFocusOnFirstElement}
                         data-testid="testid-pop-over-wrapper"
                     >
                         <StyledPopOverContainer
                             ref={popOverRef}
                             $offset={adjustedOffset}
-                            style={{
-                                transformOrigin: TRANSFORM_ORIGINS[direction],
-                            }}
                             {...motionProps}
+                            variants={getMotionVariants(direction)}
                             className={className}
                         >
                             <div

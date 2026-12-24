@@ -21,6 +21,7 @@ export const StyledTextArea = styled.textarea<StyledTextAreaComponentProps>`
     color-scheme: var(--color-scheme, light);
     box-sizing: border-box;
     background: var(--bg-subtle-primary-default, #fff);
+    backdrop-filter: var(--backdrop-filter, none);
     border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
     font-family: var(--font-family);
     font-weight: var(--font-weight-500, 500);
@@ -43,8 +44,8 @@ export const StyledTextArea = styled.textarea<StyledTextAreaComponentProps>`
         background: var(--bg-subtle-primary-hover, #f6f7f9);
     }
 
-    ${({ $isAutoResize }) =>
-        $isAutoResize &&
+    ${({ $shouldAutoResize }) =>
+        $shouldAutoResize &&
         css`
             resize: none;
         `}

@@ -46,6 +46,7 @@ export const StyledSelectDropdownContainer = styled.div<StyledSelectDropdownCont
     border: var(--spacing-1px, 1px) solid
         var(--border-subtle-primary-default, #e1e5ea);
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
     box-shadow: var(--spacing-2px, 2px) var(--spacing-4px, 4px)
         var(--spacing-8px, 8px) var(--spacing-0px, 0px) rgba(0, 0, 0, 0.06);
 `;
@@ -104,6 +105,7 @@ export const StyledDropdownSearchContainer = styled.div`
     border: var(--spacing-1px, 1px) solid
         var(--border-subtle-primary-disabled, #edeff3);
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
 `;
 
 export const StyledDropdownSearchInput = styled.input<StyledDropdownSearchInputProps>`

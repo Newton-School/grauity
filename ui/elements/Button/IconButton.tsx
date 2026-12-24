@@ -1,7 +1,9 @@
 import classnames from 'classnames';
 import React, { forwardRef } from 'react';
 
-import { Icon } from '../Icon';
+import { withDefaultProps } from '../../config';
+import { getElementProps } from '../../helpers';
+import { Icon, IconSlot } from '../Icon';
 import { StyledButton } from './Button.styles';
 import { ICON_BUTTON_SIZE_TO_ICON_SIZE_MAPPING } from './constants';
 import { IconButtonProps } from './types';
@@ -68,7 +70,9 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
                 $fullWidth={fullWidth}
                 role={as || href ? undefined : 'button'}
                 aria-busy={loading || undefined}
-                aria-label={ariaLabel || icon}
+                aria-label={
+                    ariaLabel || (typeof icon === 'string' ? icon : undefined)
+                }
                 title={tooltip}
                 {...getButtonElementProps({
                     as,
@@ -85,10 +89,14 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
                 $showAnimationOnClick={showAnimationOnClick}
                 {...buttonProps}
                 data-testid="testid-iconbutton"
-                {...rest}
+                {...(as ? rest : getElementProps(rest))}
             >
                 {icon && !loading && (
-                    <Icon name={icon} color="inherit" size={computedIconSize} />
+                    <IconSlot
+                        icon={icon}
+                        color="inherit"
+                        size={computedIconSize}
+                    />
                 )}
                 {loading && (
                     <Icon
@@ -103,4 +111,4 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     }
 );
 
-export default IconButton;
+export default withDefaultProps('IconButton', IconButton);

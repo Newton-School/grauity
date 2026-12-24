@@ -3,6 +3,7 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
 
+import { useEscapeKey } from '../../../hooks';
 import Tooltip, { TooltipProps } from '.';
 
 describe('Tooltip Component', () => {
@@ -174,5 +175,42 @@ describe('Tooltip Component', () => {
         expect(
             screen.getByText(defaultProps.content as string)
         ).toBeInTheDocument();
+    });
+
+    describe('Escape', () => {
+        const renderInDialog = (props: Partial<TooltipProps>) => {
+            const onEscape = jest.fn();
+            const Dialog = () => {
+                useEscapeKey(true, onEscape);
+                return (
+                    <Tooltip {...defaultProps} {...props}>
+                        <button type="button">Hover over me!</button>
+                    </Tooltip>
+                );
+            };
+            render(<Dialog />);
+            fireEvent.mouseEnter(screen.getByRole('button'));
+            return onEscape;
+        };
+
+        it('closes a visible tooltip before the dialog around it', () => {
+            const onEscape = renderInDialog({});
+            fireEvent.keyDown(document, { key: 'Escape' });
+            expect(
+                screen.queryByText(defaultProps.content as string)
+            ).not.toBeInTheDocument();
+            expect(onEscape).not.toHaveBeenCalled();
+            fireEvent.keyDown(document, { key: 'Escape' });
+            expect(onEscape).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ['is hidden', { hidden: true }],
+            ['has no content', { content: '' }],
+        ])('goes to the dialog when the tooltip %s', (_, props) => {
+            const onEscape = renderInDialog(props);
+            fireEvent.keyDown(document, { key: 'Escape' });
+            expect(onEscape).toHaveBeenCalledTimes(1);
+        });
     });
 });

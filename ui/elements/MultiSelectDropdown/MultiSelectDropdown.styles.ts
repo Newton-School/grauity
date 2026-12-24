@@ -35,6 +35,7 @@ export const StyledDropdownHeader = styled.div<StyledDropdownHeaderProps>`
     padding: var(--spacing-12px, 12px);
     gap: var(--spacing-8px, 8px);
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
     border: 1px solid var(--border-subtle-primary-disabled, #edeff3);
     border-radius: var(--corner-radius-8px, 8px);
     cursor: pointer;
@@ -156,6 +157,7 @@ export const StyledDropdownSearchContainer = styled.div`
     border: var(--spacing-1px, 1px) solid
         var(--border-subtle-primary-disabled, #edeff3);
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
 `;
 
 export const StyledDropdownSearchInput = styled.input<StyledDropdownSearchInputProps>`

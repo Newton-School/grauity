@@ -200,6 +200,13 @@ export interface ModalProps {
     showCloseButton?: boolean;
 
     /**
+     * Accessible name of the close button
+     *
+     * @default 'Close'
+     * */
+    closeLabel?: string;
+
+    /**
      * Determines if the modal should animate its opening and closing
      *
      * Available choices: `false`, `'slide'` `'slide-reverse'`, `'fade', 'emanate'`
@@ -488,7 +495,7 @@ export interface ModalPaginationItemProps {
 }
 
 export interface ConfirmationDialogProps {
-    isConfirmLoading?: boolean;
+    confirmLoading?: boolean;
 
     /**
      * Determines if the modal is open

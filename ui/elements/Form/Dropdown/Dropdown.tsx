@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { useEscapeKey } from '../../../../hooks';
-import { MOTION_DURATIONS } from '../../../foundations';
+import { withDefaultProps } from '../../../config';
 import DropdownMenu, { BaseItemOptionProps } from '../../DropdownMenu';
 import { DROPDOWN_MENU_MAX_HEIGHT } from '../../DropdownMenu/constants';
 import {
@@ -109,7 +109,6 @@ const Dropdown = (props: DropdownProps) => {
                     )}
                     shouldFocusOnFirstElement
                     shouldDisableScroll={isOpen}
-                    exitAnimationDuration={MOTION_DURATIONS['200ms'] / 1000}
                     onOverlayClick={closeWithoutChange}
                 >
                     <DropdownMenu
@@ -140,4 +139,4 @@ const Dropdown = (props: DropdownProps) => {
     );
 };
 
-export default Dropdown;
+export default withDefaultProps('Dropdown', Dropdown);

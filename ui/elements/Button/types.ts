@@ -1,7 +1,8 @@
 import React from 'react';
 
 import { StyledButtonProps } from '../../../common/types';
-import { grauityIconName, grauityIconSizeName } from '../../core';
+import { grauityIconSizeName } from '../../core';
+import { IconValue } from '../Icon';
 import {
     BUTTON_COLORS_ENUM,
     BUTTON_ICON_POSITIONS_ENUM,
@@ -60,7 +61,7 @@ export interface ButtonProps extends StyledButtonProps, ButtonLinkProps {
     /**
      * Icon to be displayed in the button.
      * */
-    icon?: grauityIconName;
+    icon?: IconValue;
 
     /**
      * Size of the icon, defaults to `20`
@@ -154,7 +155,7 @@ export interface ButtonProps extends StyledButtonProps, ButtonLinkProps {
     /**
      * Show button animation on click.
      *
-     * Default: `true` (scales to 97% of its size on click)
+     * Default: `true` (scales to 95% of its size on click)
      * */
     showAnimationOnClick?: boolean;
 }
@@ -187,7 +188,7 @@ export interface IconButtonProps extends StyledButtonProps, ButtonLinkProps {
     /**
      * Icon to be displayed in the button.
      * */
-    icon?: grauityIconName;
+    icon?: IconValue;
 
     /**
      * Size of the icon
@@ -274,7 +275,7 @@ export interface IconButtonProps extends StyledButtonProps, ButtonLinkProps {
     /**
      * Show button animation on click.
      *
-     * Default: `true` (scales to 97% of its size on click)
+     * Default: `true` (scales to 95% of its size on click)
      * */
     showAnimationOnClick?: boolean;
 }

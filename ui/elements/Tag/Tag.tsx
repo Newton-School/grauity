@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { withDefaultProps } from '../../config';
 import { IconButton } from '../Button';
 import Chip from '../Chip';
 import { StyledTagContent, StyledTagLabel } from './index.styles';
@@ -53,4 +54,4 @@ const Tag = forwardRef<HTMLDivElement, TagProps>((props, ref) => {
     );
 });
 
-export default Tag;
+export default withDefaultProps('Tag', Tag);

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { useControllableState } from '../../../hooks';
+import { withDefaultProps } from '../../config';
 import {
     StyledTabContainer,
     StyledTabItemContainer,
@@ -102,4 +103,4 @@ function Tabs(props: TabsProps) {
     );
 }
 
-export default Tabs;
+export default withDefaultProps('Tabs', Tabs);

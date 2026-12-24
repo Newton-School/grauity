@@ -64,8 +64,12 @@ describe('FloatingActionButton Component', () => {
 
     it('applies custom class name', () => {
         render(
-            <FloatingActionButton className="custom-class">+</FloatingActionButton>
+            <FloatingActionButton className="custom-class">
+                +
+            </FloatingActionButton>
         );
-        expect(screen.getByTestId('floating-button')).toHaveClass('custom-class');
+        expect(screen.getByTestId('floating-button')).toHaveClass(
+            'custom-class'
+        );
     });
 });

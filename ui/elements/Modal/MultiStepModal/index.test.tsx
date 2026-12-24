@@ -72,7 +72,9 @@ describe('MultiStepModal', () => {
 
     it('calls onStepChange when the step changes', () => {
         const onStepChange = jest.fn();
-        render(<MultiStepModal {...defaultProps} onStepChange={onStepChange} />);
+        render(
+            <MultiStepModal {...defaultProps} onStepChange={onStepChange} />
+        );
         fireEvent.click(screen.getByText('Next'));
         expect(onStepChange).toHaveBeenCalledTimes(1);
     });
@@ -100,7 +102,13 @@ describe('MultiStepModal', () => {
 
     it('renders the close button and calls onClose when clicked', () => {
         const onClose = jest.fn();
-        render(<MultiStepModal {...defaultProps} showCloseButton onClose={onClose} />);
+        render(
+            <MultiStepModal
+                {...defaultProps}
+                showCloseButton
+                onClose={onClose}
+            />
+        );
         fireEvent.click(screen.getByTestId('testid-iconbutton'));
         expect(onClose).toHaveBeenCalledTimes(1);
     });

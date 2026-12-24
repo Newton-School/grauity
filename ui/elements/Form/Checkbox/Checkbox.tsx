@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 
+import { withDefaultProps } from '../../../config';
 import { Icon } from '../../Icon';
 import { ErrorMessage } from '../ErrorMessage';
 import { HelpMessage } from '../HelpMessage';
@@ -129,4 +130,4 @@ const Checkbox: React.FC<CheckboxProps> = ({
     );
 };
 
-export default Checkbox;
+export default withDefaultProps('Checkbox', Checkbox);

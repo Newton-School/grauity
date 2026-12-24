@@ -72,6 +72,7 @@ export const StyledTableHeadingCell = styled.th<StyledTableHeadingCellComponentP
 
 export const StyledTableRow = styled.tr<StyledTableRowComponentProps>`
     background-color: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
 
     ${({ $condensed }) =>
         !$condensed &&
@@ -126,8 +127,8 @@ export const StyledTable = styled.table<StyledTableComponentProps>`
             var(--border-subtle-primary-default, #e1e5ea);
     }
 
-    ${({ $hasStickyHeader }) =>
-        $hasStickyHeader &&
+    ${({ $stickyHeader }) =>
+        $stickyHeader &&
         css`
             overflow: visible;
             overflow: clip;

@@ -484,11 +484,11 @@ describe('OtpInputField', () => {
         });
     });
 
-    it('lets the boxes shrink only when isFluid is set', () => {
+    it('lets the boxes shrink only when fullWidth is set', () => {
         const { rerender } = render(<OtpInputField {...defaultProps} />);
         const [first] = screen.getAllByRole('textbox');
         expect(first).not.toHaveStyle({ minWidth: '0' });
-        rerender(<OtpInputField {...defaultProps} isFluid />);
+        rerender(<OtpInputField {...defaultProps} fullWidth />);
         expect(first).toHaveStyle({ minWidth: '0' });
         expect(first).toHaveStyle({ width: '100px' });
     });

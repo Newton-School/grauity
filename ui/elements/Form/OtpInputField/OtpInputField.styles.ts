@@ -28,11 +28,12 @@ export const StyledOtpInput = styled.input<StyledOtpInputProps>`
     border-radius: var(--corner-radius-8px, 8px);
     border: 1px solid var(--border-moderate-primary-default, #c9cfd9);
     background: var(--bg-subtle-primary-default, #fff);
+    backdrop-filter: var(--backdrop-filter, none);
     color: var(--text-emphasis-primary-default, #16191d);
     text-align: center;
 
-    ${({ $isFluid }) =>
-        $isFluid &&
+    ${({ $fullWidth }) =>
+        $fullWidth &&
         css`
             min-width: 0;
         `}

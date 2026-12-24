@@ -2,8 +2,9 @@ import classnames from 'classnames';
 import * as React from 'react';
 
 import { useKeyOnly, useValueAndKey } from '../../helpers';
-import { StyledIcon } from './Icon.styles';
+import { StyledIcon, StyledIconFill } from './Icon.styles';
 import { IconProps } from './types';
+import { getIconAnimation } from './utils';
 import warnUnknownIcon from './warnUnknownIcon';
 
 /**
@@ -29,6 +30,8 @@ const Icon = React.forwardRef<HTMLElement, IconProps>(
             rotated,
             size = '24',
             style,
+            variant = 'line',
+            animation,
             ...props
         },
         ref
@@ -72,6 +75,7 @@ const Icon = React.forwardRef<HTMLElement, IconProps>(
         };
 
         const ariaOptions = getIconAriaOptions();
+        const isDuotone = variant === 'duotone' && !name?.endsWith('-filled');
 
         const classes = classnames(
             'grauity-icon',
@@ -100,9 +104,15 @@ const Icon = React.forwardRef<HTMLElement, IconProps>(
                 $size={size}
                 onClick={handleClick}
                 $color={color}
+                $isDuotone={isDuotone}
+                $animation={getIconAnimation(animation, name)}
                 className={classes}
                 style={style}
-            />
+            >
+                {isDuotone && (
+                    <StyledIconFill className={`grauity-icon-${name}-filled`} />
+                )}
+            </StyledIcon>
         );
     }
 );

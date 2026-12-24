@@ -9,7 +9,6 @@ export const StyledFloatingButton = styled.div<StyledFloatingButtonProps>`
     width: fit-content;
     height: fit-content;
     z-index: var(--z-index-floating-action-button);
-    cursor: pointer;
 
     &:focus-visible {
         outline: 3px solid var(--border-subtle-brand-default, #61a8ff);

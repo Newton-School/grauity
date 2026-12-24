@@ -205,7 +205,7 @@ describe('Table', () => {
                     ref={ref}
                     columns={columns}
                     rows={rows}
-                    isScrollable
+                    scrollable
                     ariaLabel="Grades"
                     className="grades"
                     style={{ width: '900px' }}
@@ -223,7 +223,7 @@ describe('Table', () => {
         });
 
         it('has a default name', () => {
-            render(<Table columns={columns} rows={rows} isScrollable />);
+            render(<Table columns={columns} rows={rows} scrollable />);
             expect(
                 screen.getByRole('region', { name: 'Scrollable table' })
             ).toBeInTheDocument();
@@ -238,11 +238,11 @@ describe('Table', () => {
         });
     });
 
-    it('makes the header cells sticky only with hasStickyHeader', () => {
+    it('makes the header cells sticky only with stickyHeader', () => {
         const { rerender } = render(<Table columns={columns} rows={rows} />);
         const header = () => screen.getAllByRole('columnheader')[0];
         expect(header()).not.toHaveStyle('position: sticky');
-        rerender(<Table columns={columns} rows={rows} hasStickyHeader />);
+        rerender(<Table columns={columns} rows={rows} stickyHeader />);
         expect(header()).toHaveStyle('position: sticky');
     });
 

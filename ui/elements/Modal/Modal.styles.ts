@@ -1,6 +1,7 @@
 import { m } from 'framer-motion';
 import { css, styled } from 'styled-components';
 
+import { ELEVATIONS, whenLook } from '../../foundations';
 import {
     ModalBodyMainProps,
     ModalDescriptionProps,
@@ -13,8 +14,12 @@ import {
 
 export const StyledModal = styled(m.div)<StyledModalContainerProps>`
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
     z-index: var(--z-index-modal, 1100);
-    box-shadow: var(--elevation-dialog, 0px 8px 24px rgba(0, 0, 0, 0.25));
+    box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.25);
+    ${whenLook(css`
+        box-shadow: ${ELEVATIONS.dialog};
+    `)}
     border-radius: var(--corner-radius-12px, 12px);
     padding: var(--spacing-20px, 20px);
     display: flex;
@@ -212,7 +217,7 @@ export const StyledModalPaginationItem = styled.div<ModalPaginationItemProps>`
     padding: 0;
     border: 0;
     cursor: pointer;
-    transition: background-color var(--motion-control-hover, 100ms ease);
+    transition: all 0.1s ease-in-out;
 
     &::before {
         content: '';

@@ -15,6 +15,7 @@ const focusStyles = ($color: `${ACTION_COLORS}`) => css`
     border: 1px solid var(--border-emphasis-${$color}-default, #0673f9);
     outline: 2px solid var(--border-subtle-${$color}-default, #61a8ff);
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
 `;
 
 export const StyledComboboxTrigger = styled.div<StyledComboboxTriggerProps>`
@@ -28,6 +29,7 @@ export const StyledComboboxTrigger = styled.div<StyledComboboxTriggerProps>`
     padding: var(--spacing-8px, 8px) var(--spacing-12px, 12px);
     border-radius: var(--corner-radius-8px, 8px);
     background: var(--bg-subtle-primary-default, #ffffff);
+    backdrop-filter: var(--backdrop-filter, none);
     width: 100%;
     box-sizing: border-box;
 

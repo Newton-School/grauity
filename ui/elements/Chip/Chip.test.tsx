@@ -183,4 +183,31 @@ describe('Chip Component', () => {
             expect(button).not.toHaveStyle('outline: 3px solid');
         });
     });
+
+    it('takes own icons, a dismiss label, DOM props and an element', () => {
+        const onDismiss = jest.fn();
+        render(
+            <Chip
+                as="span"
+                id="chip"
+                data-testid="chip"
+                icon={<i data-testid="icon" />}
+                dismissIcon={<b>x</b>}
+                dismissLabel="Remove the filter"
+                onDismiss={onDismiss}
+            >
+                Active
+            </Chip>
+        );
+        const chip = screen.getByTestId('chip');
+        expect(chip.tagName).toBe('SPAN');
+        expect(chip).toHaveAttribute('id', 'chip');
+        expect(screen.getByTestId('icon')).toBeInTheDocument();
+        const button = screen.getByRole('button', {
+            name: 'Remove the filter',
+        });
+        expect(button).toHaveTextContent('x');
+        fireEvent.click(button);
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
 });

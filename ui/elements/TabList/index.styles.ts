@@ -48,8 +48,7 @@ export const StyledTabListIndicator = styled.span`
     bottom: -1px;
     height: 2px;
     background-color: var(--text-emphasis-brand-default, #0673f9);
-    transition: left var(--motion-duration-300ms, 300ms) ease,
-        width var(--motion-duration-300ms, 300ms) ease;
+    transition: left 0.3s ease, width 0.3s ease;
     z-index: 1;
 
     ${media.reducedMotion} {

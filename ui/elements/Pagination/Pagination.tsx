@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { useControllableState } from '../../../hooks';
+import { withDefaultProps } from '../../config';
 import Button from '../Button';
 import { ICON_BUTTON_SIZE_TO_ICON_SIZE_MAPPING } from '../Button/constants';
 import { Icon } from '../Icon';
@@ -176,4 +177,4 @@ const Pagination = (props: PaginationProps) => {
     );
 };
 
-export default Pagination;
+export default withDefaultProps('Pagination', Pagination);

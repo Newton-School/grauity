@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 
+import { getElementProps } from '../../helpers';
 import { TYPOGRAPHY_AS_ENUM, TYPOGRAPHY_VARIANT_AS_MAPPING } from './constants';
 import { TypographyProps } from './types';
 import { StyledTypography } from './Typography.styles';
@@ -48,7 +49,7 @@ const Typography = forwardRef<HTMLElement, TypographyProps>(
                 $lines={lines}
                 className={className}
                 title={title}
-                {...rest}
+                {...(typeof asType === 'string' ? getElementProps(rest) : rest)}
             >
                 {children}
             </StyledTypography>

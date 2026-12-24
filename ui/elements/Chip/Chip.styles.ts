@@ -19,7 +19,7 @@ export const StyledChipDiv = styled.div<StyledChip>`
     gap: 4px;
     height: fit-content;
     width: fit-content;
-    border-radius: 4px;
+    border-radius: var(--corner-radius-4px, 4px);
     font-family: var(--font-family, 'Mona Sans');
     font-style: normal;
     font-weight: var(--font-weight-semibold, 550);

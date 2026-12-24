@@ -126,4 +126,34 @@ describe('Typography', () => {
         );
         expect(screen.getByText('Text').getAttributeNames()).toEqual(['class']);
     });
+
+    it('keeps props that an element does not know away from the DOM', () => {
+        const onError = jest.spyOn(console, 'error').mockImplementation();
+        const props = { whiteSpace: 'nowrap', id: 'title', role: 'note' };
+        render(
+            <Typography variant="paragraph-md-p1" {...props}>
+                Text
+            </Typography>
+        );
+        expect(screen.getByRole('note')).toHaveAttribute('id', 'title');
+        expect(onError).not.toHaveBeenCalled();
+        onError.mockRestore();
+    });
+
+    it('gives all props to a component in as', () => {
+        const Link = ({
+            linkTo,
+            children,
+        }: {
+            linkTo?: string;
+            children?: React.ReactNode;
+        }) => <a href={linkTo}>{children}</a>;
+        const props = { linkTo: '/home' };
+        render(
+            <Typography variant="paragraph-md-p1" as={Link} {...props}>
+                Home
+            </Typography>
+        );
+        expect(screen.getByRole('link')).toHaveAttribute('href', '/home');
+    });
 });

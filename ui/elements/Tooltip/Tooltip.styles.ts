@@ -1,5 +1,6 @@
 import { css, styled } from 'styled-components';
 
+import { ELEVATIONS, whenLook } from '../../foundations';
 import { StyledTooltipArrowProps, StyledTooltipProps } from './types';
 
 export const StyledTooltipWrapper = styled.div<StyledTooltipProps>`
@@ -10,7 +11,10 @@ export const StyledTooltipWrapper = styled.div<StyledTooltipProps>`
     display: flex;
     padding: ${({ $padding }) => $padding || '12px'};
     border-radius: 8px;
-    box-shadow: var(--elevation-raised, 0px 1px 4px 0px rgba(51, 51, 51, 0.12));
+    box-shadow: 0px 1px 4px 0px rgba(51, 51, 51, 0.12);
+    ${whenLook(css`
+        box-shadow: ${ELEVATIONS.popover};
+    `)}
     ${({ $color }) =>
         $color &&
         css`
