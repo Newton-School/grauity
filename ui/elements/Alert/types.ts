@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { grauityIconName } from '../../core';
+import { grauityIconName, grauityIconSizeName } from '../../core';
 import { ButtonProps } from '../Button';
 
 export type AlertType = 'default' | 'outlined' | 'filled';
@@ -12,7 +12,10 @@ export type AlertVariant =
     | 'error'
     | 'default';
 
-export interface AlertProps {
+export type AlertAlignItems = 'start' | 'center' | 'end';
+
+export interface AlertProps
+    extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     /**
      * Type of the alert
      *
@@ -39,6 +42,10 @@ export interface AlertProps {
      * Default: `null`
      * */
     icon?: grauityIconName | 'auto' | null;
+
+    iconSize?: grauityIconSizeName;
+
+    alignItems?: AlertAlignItems;
 
     /**
      * Alert title
@@ -101,6 +108,13 @@ export interface AlertProps {
     showCloseButton?: boolean;
 
     /**
+     * Accessible name of the close button
+     *
+     * @default 'Close'
+     * */
+    closeLabel?: string;
+
+    /**
      * Alert action buttons.
      *
      * Type: ButtonProps[]
@@ -126,9 +140,13 @@ export interface AlertProps {
      * @default ''
      */
     className?: string;
+
+    style?: React.CSSProperties;
 }
 
-export interface StyledAlertContainerProps {
+export interface StyledAlertContainerProps
+    extends React.HTMLAttributes<HTMLDivElement> {
+    $alignItems: AlertAlignItems;
     $position: string;
     $top: string;
     $bottom: string;
@@ -143,6 +161,7 @@ export interface StyledAlertContainerProps {
 }
 
 export interface StyledAlertBodyProps {
+    $alignItems: AlertAlignItems;
     $inlineButtons: boolean;
     children: React.ReactNode;
 }
@@ -154,6 +173,7 @@ export interface StyledAlertTitleProps {
 }
 
 export interface StyledAlertDescriptionProps {
+    $alignItems: AlertAlignItems;
     $textColor: string;
     children: React.ReactNode;
     id?: string;
