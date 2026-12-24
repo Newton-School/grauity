@@ -4,6 +4,11 @@ const DARK_THEME_CONFIG: ThemeConfigType = {
     colors: {
         bg: {
             subtle: {
+                raised: {
+                    default: 'var(--neutral-900, #16191D)',
+                    hover: '',
+                    disabled: '',
+                },
                 primary: {
                     default: 'var(--neutral-1000, #0B0C0E)',
                     hover: 'var(--neutral-900, #16191D)',
@@ -475,6 +480,14 @@ const DARK_THEME_CONFIG: ThemeConfigType = {
     visibility: {
         lightVisible: 'none',
         darkVisible: 'block',
+    },
+    elevation: {
+        elevationCard:
+            '0px 1px 2px rgba(0, 0, 0, 0.4), 0px 12px 24px -16px rgba(0, 0, 0, 0.6), inset 0px 1px 0px rgba(255, 255, 255, 0.05)',
+        elevationLift:
+            '0px 4px 8px -2px rgba(0, 0, 0, 0.5), 0px 24px 40px -16px rgba(0, 0, 0, 0.8), inset 0px 1px 0px rgba(255, 255, 255, 0.09)',
+        elevationPopover:
+            '0px 4px 8px rgba(0, 0, 0, 0.32), 0px 24px 48px -8px rgba(0, 0, 0, 0.72), inset 0px 1px 0px rgba(255, 255, 255, 0.06)',
     },
     legacyColors: {
         text: {

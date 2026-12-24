@@ -1,5 +1,7 @@
+import { AnimatePresence } from 'framer-motion';
 import React, { useEffect, useRef, useState } from 'react';
 
+import GrauityLazyMotion from '../../../../common/motion';
 import Button from '../../Button';
 import Modal from '../Modal';
 import {
@@ -8,6 +10,7 @@ import {
     StyledModalPaginationItem,
 } from '../Modal.styles';
 import { MultiStepModalProps } from '../types';
+import StepTour from './StepTour';
 
 /**
  * A multi-step modal is a modal that has multiple steps.
@@ -24,10 +27,10 @@ const MultiStepModal = (props: MultiStepModalProps) => {
         onFinalStep = () => {},
         mobileBottomFullWidth = false,
         onStepChange = () => {},
-        modalPadding = '20px',
+        modalPadding,
         modalBodyMargin = '12px 0 0 0',
         height = 'auto',
-        width = '500px',
+        width,
         minHeight = null,
         minWidth = null,
         maxHeight = '95vh',
@@ -35,6 +38,10 @@ const MultiStepModal = (props: MultiStepModalProps) => {
         showCloseButton = false,
         modalRef,
         animatePresence = 'fade',
+        backButtonText = 'Back',
+        showSkipButton = true,
+        skipButtonText = 'Skip',
+        highlightPadding = 6,
     } = props;
 
     const [currentStep, setCurrentStep] = useState(0);
@@ -53,6 +60,7 @@ const MultiStepModal = (props: MultiStepModalProps) => {
 
     const isLastStep = currentStep === modalSteps.length - 1;
     const isFirstStep = currentStep === 0;
+    const isTour = modalSteps.some(({ target }) => target);
 
     const handleClose = () => {
         if (typeof onHide === 'function') {
@@ -63,13 +71,31 @@ const MultiStepModal = (props: MultiStepModalProps) => {
         }
     };
 
+    const handleBack = () => setCurrentStep(currentStep - 1);
+
+    const handleNext = () => {
+        if (isLastStep) {
+            onFinalStep();
+            handleClose();
+        } else {
+            setCurrentStep(currentStep + 1);
+        }
+    };
+
+    useEffect(() => {
+        if (isTour && !isOpen) {
+            setCurrentStep(0);
+        }
+    }, [isTour, isOpen]);
+
     useEffect(() => {
         if (
             hasMounted.current &&
+            isOpen &&
             onStepChange &&
             typeof onStepChange === 'function'
         ) {
-            onStepChange();
+            onStepChange(currentStep);
         } else {
             hasMounted.current = true;
         }
@@ -77,6 +103,35 @@ const MultiStepModal = (props: MultiStepModalProps) => {
 
     if (modalSteps.length === 0) {
         return null;
+    }
+
+    if (isTour) {
+        return (
+            <GrauityLazyMotion>
+                <AnimatePresence>
+                    {isOpen && (
+                        <StepTour
+                            modalSteps={modalSteps}
+                            currentStep={currentStep}
+                            onNext={handleNext}
+                            onBack={handleBack}
+                            onClose={handleClose}
+                            showModalStepsPagination={showModalStepsPagination}
+                            showSkipButton={showSkipButton}
+                            showCloseButton={showCloseButton}
+                            hideOnClickAway={hideOnClickAway}
+                            skipButtonText={skipButtonText}
+                            backButtonText={backButtonText}
+                            highlightPadding={highlightPadding}
+                            width={width}
+                            modalPadding={modalPadding}
+                            modalRef={modalRef}
+                            animatePresence={animatePresence}
+                        />
+                    )}
+                </AnimatePresence>
+            </GrauityLazyMotion>
+        );
     }
 
     return (
@@ -90,9 +145,9 @@ const MultiStepModal = (props: MultiStepModalProps) => {
             blurBackground={blurBackground}
             onClose={handleClose}
             mobileBottomFullWidth={mobileBottomFullWidth}
-            modalPadding={modalPadding}
+            modalPadding={modalPadding === undefined ? '20px' : modalPadding}
             modalBodyMargin={modalBodyMargin}
-            width={width}
+            width={width === undefined ? '500px' : width}
             height={height}
             minHeight={minHeight}
             minWidth={minWidth}
@@ -118,13 +173,11 @@ const MultiStepModal = (props: MultiStepModalProps) => {
                             <Button
                                 variant="tertiary"
                                 color="neutral"
-                                onClick={() => {
-                                    setCurrentStep(currentStep - 1);
-                                }}
+                                onClick={handleBack}
                                 icon="arrow-left"
                                 iconPosition="left"
                             >
-                                Back
+                                {backButtonText}
                             </Button>
                         )}
 
@@ -133,14 +186,7 @@ const MultiStepModal = (props: MultiStepModalProps) => {
                                 variant={buttonVariant || 'primary'}
                                 color={buttonColor || 'neutral'}
                                 fullWidth
-                                onClick={() => {
-                                    if (isLastStep) {
-                                        onFinalStep();
-                                        handleClose();
-                                    } else {
-                                        setCurrentStep(currentStep + 1);
-                                    }
-                                }}
+                                onClick={handleNext}
                                 icon={isLastStep ? null : 'arrow-right'}
                                 iconPosition="right"
                             >

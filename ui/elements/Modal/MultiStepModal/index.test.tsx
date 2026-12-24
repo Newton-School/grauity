@@ -1,6 +1,13 @@
 import '@testing-library/jest-dom';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import React from 'react';
 
 import { MultiStepModalProps } from '../types';
@@ -72,7 +79,9 @@ describe('MultiStepModal', () => {
 
     it('calls onStepChange when the step changes', () => {
         const onStepChange = jest.fn();
-        render(<MultiStepModal {...defaultProps} onStepChange={onStepChange} />);
+        render(
+            <MultiStepModal {...defaultProps} onStepChange={onStepChange} />
+        );
         fireEvent.click(screen.getByText('Next'));
         expect(onStepChange).toHaveBeenCalledTimes(1);
     });
@@ -100,7 +109,13 @@ describe('MultiStepModal', () => {
 
     it('renders the close button and calls onClose when clicked', () => {
         const onClose = jest.fn();
-        render(<MultiStepModal {...defaultProps} showCloseButton onClose={onClose} />);
+        render(
+            <MultiStepModal
+                {...defaultProps}
+                showCloseButton
+                onClose={onClose}
+            />
+        );
         fireEvent.click(screen.getByTestId('testid-iconbutton'));
         expect(onClose).toHaveBeenCalledTimes(1);
     });
@@ -110,5 +125,175 @@ describe('MultiStepModal', () => {
         expect(
             screen.queryByTestId('testid-iconbutton')
         ).not.toBeInTheDocument();
+    });
+
+    it('passes the index of the new step to onStepChange', () => {
+        const onStepChange = jest.fn();
+        render(
+            <MultiStepModal {...defaultProps} onStepChange={onStepChange} />
+        );
+        fireEvent.click(screen.getByText('Next'));
+        expect(onStepChange).toHaveBeenLastCalledWith(1);
+        fireEvent.click(screen.getByText('Back'));
+        expect(onStepChange).toHaveBeenLastCalledWith(0);
+    });
+
+    describe('tour', () => {
+        const steps: MultiStepModalProps['modalSteps'] = [
+            { target: '#first', title: 'First', description: 'One' },
+            { title: 'Second' },
+            { target: '#late', title: 'Third' },
+        ];
+        const getCard = () => screen.getByTestId('testid-tour-card');
+        const addTarget = (id: string) => {
+            const target = document.createElement('div');
+            target.id = id;
+            target.getClientRects = () => [{}] as unknown as DOMRectList;
+            document.body.appendChild(target);
+        };
+
+        beforeEach(() => {
+            addTarget('first');
+        });
+
+        afterEach(() => {
+            cleanup();
+            document.querySelectorAll('#first, #late').forEach((target) => {
+                target.remove();
+            });
+        });
+
+        it('shows the steps without a tour when no step has a target', () => {
+            render(<MultiStepModal {...defaultProps} />);
+            expect(
+                screen.queryByTestId('testid-tour-card')
+            ).not.toBeInTheDocument();
+        });
+
+        it('names the card, and goes forward and back', () => {
+            render(<MultiStepModal modalSteps={steps} />);
+            expect(getCard()).toHaveAccessibleName('First');
+            expect(getCard()).toHaveAccessibleDescription('One');
+            expect(screen.queryByText('Back')).not.toBeInTheDocument();
+            fireEvent.click(screen.getByText('Next'));
+            expect(getCard()).toHaveAccessibleName('Second');
+            expect(screen.getByText('2 / 3')).toBeInTheDocument();
+            fireEvent.click(screen.getByText('Back'));
+            expect(getCard()).toHaveAccessibleName('First');
+        });
+
+        it('puts a step without a target in the centre', () => {
+            render(<MultiStepModal modalSteps={steps} />);
+            expect(getCard()).not.toHaveStyle('top: 50%');
+            fireEvent.click(screen.getByText('Next'));
+            expect(getCard()).toHaveStyle('top: 50%');
+        });
+
+        it('finds a target that comes to the page later', async () => {
+            render(<MultiStepModal modalSteps={steps} />);
+            fireEvent.click(screen.getByText('Next'));
+            fireEvent.click(screen.getByText('Next'));
+            expect(getCard()).toHaveStyle('top: 50%');
+            await act(async () => {
+                addTarget('late');
+            });
+            expect(getCard()).not.toHaveStyle('top: 50%');
+            await act(async () => {
+                document.querySelector('#late').remove();
+            });
+            expect(getCard()).toHaveStyle('top: 50%');
+        });
+
+        it('finishes with onFinalStep and onClose', () => {
+            const onFinalStep = jest.fn();
+            const onClose = jest.fn();
+            render(
+                <MultiStepModal
+                    modalSteps={steps.slice(0, 1)}
+                    onFinalStep={onFinalStep}
+                    onClose={onClose}
+                />
+            );
+            expect(screen.queryByText('Skip')).not.toBeInTheDocument();
+            fireEvent.click(screen.getByText('Done'));
+            expect(onFinalStep).toHaveBeenCalledTimes(1);
+            expect(onClose).toHaveBeenCalledTimes(1);
+        });
+
+        it('leaves with Skip and with Escape', () => {
+            const onFinalStep = jest.fn();
+            const onClose = jest.fn();
+            render(
+                <MultiStepModal
+                    modalSteps={steps}
+                    onFinalStep={onFinalStep}
+                    onClose={onClose}
+                />
+            );
+            fireEvent.click(screen.getByText('Skip'));
+            fireEvent.keyDown(document, { key: 'Escape' });
+            expect(onClose).toHaveBeenCalledTimes(2);
+            expect(onFinalStep).not.toHaveBeenCalled();
+        });
+
+        it('does not leave with Escape when there is no way out', () => {
+            const onClose = jest.fn();
+            render(
+                <MultiStepModal
+                    modalSteps={steps}
+                    showSkipButton={false}
+                    onClose={onClose}
+                />
+            );
+            fireEvent.keyDown(document, { key: 'Escape' });
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it('keeps the focus in the card and gives it back', async () => {
+            const opener = document.createElement('button');
+            document.body.appendChild(opener);
+            opener.focus();
+            const { rerender } = render(<MultiStepModal modalSteps={steps} />);
+            const next = screen.getByText('Next').closest('button');
+            expect(next).toHaveFocus();
+            fireEvent.keyDown(document, { key: 'Tab' });
+            expect(screen.getByText('Skip').closest('button')).toHaveFocus();
+            fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+            expect(next).toHaveFocus();
+            rerender(<MultiStepModal modalSteps={steps} isOpen={false} />);
+            await waitFor(() => expect(opener).toHaveFocus());
+            opener.remove();
+        });
+
+        it('starts at the first step when it opens again', async () => {
+            const onStepChange = jest.fn();
+            const { rerender } = render(
+                <MultiStepModal
+                    modalSteps={steps}
+                    onStepChange={onStepChange}
+                />
+            );
+            fireEvent.click(screen.getByText('Next'));
+            rerender(
+                <MultiStepModal
+                    modalSteps={steps}
+                    onStepChange={onStepChange}
+                    isOpen={false}
+                />
+            );
+            await waitFor(() =>
+                expect(
+                    screen.queryByTestId('testid-tour-card')
+                ).not.toBeInTheDocument()
+            );
+            rerender(
+                <MultiStepModal
+                    modalSteps={steps}
+                    onStepChange={onStepChange}
+                />
+            );
+            expect(getCard()).toHaveAccessibleName('First');
+            expect(onStepChange).toHaveBeenCalledTimes(1);
+        });
     });
 });

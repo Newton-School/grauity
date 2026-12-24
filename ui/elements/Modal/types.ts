@@ -1,3 +1,4 @@
+import type { Placement } from '@floating-ui/dom';
 import { HTMLMotionProps } from 'framer-motion';
 import React from 'react';
 
@@ -13,7 +14,23 @@ export type ModalAnimationType =
     | 'fade'
     | 'emanate';
 
-interface ModalStep {
+export type ModalStepTarget = string | React.RefObject<HTMLElement>;
+
+export interface ModalStep {
+    /**
+     * Element of the page that the step points to: a CSS selector or a ref.
+     * If one step has a target, the steps show as a tour of the page.
+     * A step without a target, or with a target that is not on the page, shows in the centre.
+     * */
+    target?: ModalStepTarget;
+
+    /**
+     * Side of the target where the step shows
+     *
+     * Default: `bottom`
+     * */
+    placement?: Placement;
+
     /**
      * Banner for the modal, can be a valid React node
      * */
@@ -36,6 +53,8 @@ interface ModalStep {
 
     /**
      * Text for the next button
+     *
+     * Default in a tour: `Next`, and `Done` in the last step
      * */
     nextButtonText?: string;
 
@@ -43,7 +62,7 @@ interface ModalStep {
      * Determines if the back button should be shown
      * Available choices: `true`, `false`
      *
-     * Default: `false`
+     * Default: `false`, and `true` in a tour
      * */
     showBackButton?: boolean;
 
@@ -305,9 +324,38 @@ export interface MultiStepModalProps {
     mobileBottomFullWidth?: boolean;
 
     /**
-     * Callback function to be called when the step changes
+     * Callback function to be called with the index of the new step when the step changes
      * */
-    onStepChange?: () => void;
+    onStepChange?: (currentStep: number) => void;
+
+    /**
+     * Text for the back button
+     *
+     * Default: `Back`
+     * */
+    backButtonText?: string;
+
+    /**
+     * Determines if a tour shows a button to leave it before the last step
+     * Available choices: true, false
+     *
+     * Default: `true`
+     * */
+    showSkipButton?: boolean;
+
+    /**
+     * Text for the skip button of a tour
+     *
+     * Default: `Skip`
+     * */
+    skipButtonText?: string;
+
+    /**
+     * Space in pixels between the target and the edge of its highlight in a tour
+     *
+     * Default: `6`
+     * */
+    highlightPadding?: number;
 
     /**
      * Determines if the modal buttons should be shown
@@ -338,7 +386,7 @@ export interface MultiStepModalProps {
     /**
      * Width of the modal
      *
-     * Default: `500px`
+     * Default: `500px`, and `340px` in a tour
      * */
     width?: string;
 
@@ -398,6 +446,28 @@ export interface MultiStepModalProps {
      * Default: `'fade'`
      * */
     animatePresence?: ModalAnimationType;
+}
+
+export interface StepTourProps
+    extends Pick<
+        MultiStepModalProps,
+        | 'modalSteps'
+        | 'showModalStepsPagination'
+        | 'showSkipButton'
+        | 'showCloseButton'
+        | 'hideOnClickAway'
+        | 'skipButtonText'
+        | 'backButtonText'
+        | 'highlightPadding'
+        | 'width'
+        | 'modalPadding'
+        | 'modalRef'
+        | 'animatePresence'
+    > {
+    currentStep: number;
+    onNext: () => void;
+    onBack: () => void;
+    onClose: () => void;
 }
 
 export interface StyleData {

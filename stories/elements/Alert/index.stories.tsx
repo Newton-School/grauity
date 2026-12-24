@@ -97,3 +97,10 @@ export const Component = Template.bind({});
 Component.args = {
     ...defaultArgs,
 };
+
+export const CentredIcon = Template.bind({});
+
+CentredIcon.args = {
+    ...defaultArgs,
+    alignItems: 'center',
+};

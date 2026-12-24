@@ -200,4 +200,9 @@ export const constantGlobalStyle = `
     --z-index-drawer: 1000;
     --z-index-drawer-overlay: 950;
     --z-index-floating-action-button: 500;
+
+    --motion-ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+    --motion-ease-exit: cubic-bezier(0.6, 0, 0.8, 0.6);
+    --motion-spring-gentle: linear(0, 0.038, 0.131, 0.249, 0.376, 0.499, 0.611, 0.707, 0.788, 0.853, 0.904, 0.942, 0.969, 0.989, 1.002, 1.009, 1.013, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.007, 1);
+    --motion-spring-bouncy: linear(0, 0.061, 0.206, 0.388, 0.572, 0.738, 0.874, 0.974, 1.04, 1.078, 1.094, 1.093, 1.082, 1.065, 1.048, 1.031, 1.017, 1.006, 0.998, 0.994, 0.992, 0.991, 0.992, 0.993, 1);
 `;

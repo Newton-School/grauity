@@ -323,3 +323,47 @@ export {
 
 // NSDrawer
 export { type DrawerProps, default as NSDrawer } from './elements/Drawer';
+
+// NSAvatar
+export {
+    type AvatarGroupProps,
+    type AvatarProps,
+    default as NSAvatar,
+    AvatarGroup as NSAvatarGroup,
+} from './elements/Avatar';
+
+// NSBreadcrumb
+export {
+    type BreadcrumbItem,
+    type BreadcrumbProps,
+    default as NSBreadcrumb,
+} from './elements/Breadcrumb';
+
+// NSHoldButton
+export {
+    type HoldButtonLabels,
+    type HoldButtonProps,
+    default as NSHoldButton,
+} from './elements/HoldButton';
+
+// NSEmptyState
+export {
+    type EmptyStateProps,
+    default as NSEmptyState,
+} from './elements/EmptyState';
+
+// NSWaveform, NSVoiceRecorder, NSAudioPlayer, NSVoiceOrb
+export {
+    type AudioPlayerProps,
+    AudioPlayer as NSAudioPlayer,
+    VoiceOrb as NSVoiceOrb,
+    VoiceRecorder as NSVoiceRecorder,
+    Waveform as NSWaveform,
+    type RecorderError,
+    type RecorderStatus,
+    type VoiceOrbProps,
+    type VoiceOrbStatus,
+    type VoiceRecorderProps,
+    type VoiceRecording,
+    type WaveformProps,
+} from './elements/Voice';

@@ -254,6 +254,24 @@ interface IconButtonProps {
 }
 ```
 
+#### NSHoldButton
+An `NSButton` for an action that needs care. It acts only after a full hold, not on a click. It works with a mouse, a finger, Enter and Space. A screen reader presses it two times.
+```typescript
+interface HoldButtonProps extends Omit<ButtonProps, 'onClick' | 'type' | 'showAnimationOnClick'> {
+  onConfirm: () => void                              // Required. Runs after the full hold
+  onHoldStart?: () => void
+  onHoldCancel?: () => void                          // The person stops before the end
+  holdDuration?: number                              // Milliseconds. Default: 1000
+  holdingText?: React.ReactNode                      // Replaces the text during the hold
+  labels?: { description?: string; pressAgain?: string } // Texts for a screen reader
+}
+```
+```jsx
+<NSHoldButton color="error" icon="bin" holdingText="Keep holding" onConfirm={deleteProject}>
+  Hold to delete
+</NSHoldButton>
+```
+
 ### 2. Typography
 
 #### NSTypography
@@ -388,6 +406,49 @@ interface ModalProps {
 }
 ```
 
+#### NSMultiStepModal
+Shows its steps one after the other. If one step has a `target`, the steps show as a tour of the page: the page goes dark, and the card points to the target. A step without a target, or with a target that is not on the page, shows in the centre.
+```typescript
+interface MultiStepModalProps {
+  modalSteps: ModalStep[]                           // Required
+  isOpen?: boolean                                  // Default: true
+  onClose?: () => void                              // Also after the last step and after Skip
+  onFinalStep?: () => void
+  onStepChange?: (currentStep: number) => void
+  showModalStepsPagination?: boolean                // Default: true
+  showCloseButton?: boolean                         // Default: false
+  hideOnClickAway?: boolean                         // Default: false
+  width?: string                                    // Default: '500px', and '340px' in a tour
+  backButtonText?: string                           // Default: 'Back'
+  showSkipButton?: boolean                          // Tour only. Default: true
+  skipButtonText?: string                           // Tour only. Default: 'Skip'
+  highlightPadding?: number                         // Tour only. Default: 6
+}
+
+interface ModalStep {
+  title: React.ReactNode                            // Required
+  description?: string
+  banner?: React.ReactNode
+  body?: React.ReactNode
+  target?: string | React.RefObject<HTMLElement>    // CSS selector or ref
+  placement?: Placement                             // Tour only. Default: 'bottom'
+  nextButtonText?: string                           // Default in a tour: 'Next', and 'Done' in the last step
+  showBackButton?: boolean                          // Default: false, and true in a tour
+  buttonVariant?: ButtonVariants
+  buttonColor?: ButtonColors
+}
+```
+```jsx
+<NSMultiStepModal
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  modalSteps={[
+    { title: 'Welcome', description: 'Two short steps.' },
+    { target: '#timetable', title: 'Your timetable', description: 'All lectures of this week.' },
+  ]}
+/>
+```
+
 #### NSAlert
 ```typescript
 interface AlertProps {
@@ -400,11 +461,44 @@ interface AlertProps {
   actionButtons?: ButtonProps[]                     // Action buttons array
   inlineButtons?: boolean                           // Default: false
   maxWidth?: string                                 // Default: '440px'
+  alignItems?: 'start' | 'center' | 'end'           // Default: 'start'. 'center' puts the icon on the centre of the text
+  iconSize?: grauityIconSizeName                    // Default: '20'
+  closeLabel?: string                               // Default: 'Close'
   onClose?: () => void
 }
 ```
 
+#### NSEmptyState
+One component for an empty page, a search without results, an error and a loading page.
+```typescript
+interface EmptyStateProps {
+  variant?: 'default' | 'search' | 'error' | 'loading' // Default: 'default'
+  title?: React.ReactNode                           // Each variant has its own default title
+  description?: React.ReactNode
+  icon?: grauityIconName | React.ReactElement | null // null hides the icon
+  illustration?: React.ReactNode                    // Replaces the icon
+  color?: ComponentColor
+  size?: 'small' | 'medium'                         // Default: 'medium'
+  actions?: React.ReactNode
+  onRetry?: () => void                              // Shows the retry button
+  retryText?: string                                // Default: 'Try again'
+}
+```
+
 ### 6. Navigation
+
+#### NSBreadcrumb
+The last item is the current page. Use `renderLink` for a router link.
+```typescript
+interface BreadcrumbProps {
+  items: BreadcrumbItem[]                           // Required. { label, href?, onClick?, icon? }
+  variant?: 'path' | 'back'                         // Default: 'path'. 'back' shows only a link to the page above
+  maxItems?: number                                 // Hides the middle items behind a button
+  renderLink?: (props: NavLinkProps) => React.ReactNode
+  getExpandLabel?: (hiddenCount: number) => string
+  ariaLabel?: string                                // Default: 'Breadcrumb'
+}
+```
 
 #### NSTab
 ```typescript
@@ -486,6 +580,105 @@ interface CalendarEvent<T = {}> {
   render?: (event: CalendarEvent<T>) => React.ReactNode
   focused?: boolean
 }
+```
+
+### 9. People and Voice
+
+`ComponentColor` is `'neutral' | 'brand' | 'success' | 'warning' | 'error' | 'yellow' | 'purple'`. The components of this section, NSEmptyState and NSBreadcrumb also take `classNames` and `styles`, which style one inner part. The name of each part is in the `slots.ts` file of the component.
+
+#### NSAvatar and NSAvatarGroup
+The picture falls back to the initials, then to an icon.
+```typescript
+interface AvatarProps {
+  src?: string | null
+  name?: string | null
+  initials?: string                                 // Default: made from the name
+  icon?: grauityIconName | React.ReactElement | null // Default: 'person-filled'
+  size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large' // Default: 'medium'
+  shape?: 'circle' | 'square'                       // Default: 'circle'
+  color?: ComponentColor | 'auto'                   // Default: 'auto', the name sets the color
+  status?: 'online' | 'away' | 'busy' | 'offline'
+  statusLabel?: string
+  fallbackLabel?: string                            // Default: 'Avatar'
+}
+
+interface AvatarGroupProps {
+  max?: number                                      // The rest shows as a number
+  size?: AvatarProps['size']                        // Default: 'medium'
+  ariaLabel?: string
+  renderMore?: (hiddenCount: number) => React.ReactNode
+  getMoreLabel?: (hiddenCount: number) => string
+}
+```
+
+#### NSVoiceRecorder
+Records the microphone. It needs HTTPS and the permission of the person.
+```typescript
+interface VoiceRecorderProps {
+  onSend?: (recording: { blob: Blob; duration: number; peaks: number[]; mimeType: string }) => void
+  variant?: 'bar' | 'compact'                       // Default: 'bar'
+  trigger?: 'tap' | 'hold'                          // Default: 'tap'
+  maxDuration?: number                              // Seconds
+  showReview?: boolean                              // Default: true
+  color?: ComponentColor                            // Default: 'brand'
+  labels?: Partial<VoiceRecorderLabels>             // Each text of the component
+  isDisabled?: boolean
+  onDiscard?: () => void
+  onStatusChange?: (status: 'idle' | 'requesting' | 'recording' | 'paused' | 'stopped' | 'error') => void
+  onError?: (error: 'denied' | 'no-microphone' | 'unsupported' | 'unknown') => void
+}
+```
+
+#### NSAudioPlayer
+Takes a `Blob` or an address, so you do not create or free an object URL. The component reads the wave from the file. For a file on another host, that host must allow CORS, or you can give `peaks`.
+```typescript
+interface AudioPlayerProps {
+  src: string | Blob                                // Required
+  title?: React.ReactNode
+  description?: React.ReactNode
+  media?: React.ReactNode
+  actions?: React.ReactNode
+  size?: 'small' | 'medium'                         // Default: 'medium'
+  variant?: 'raised' | 'plain'                      // Default: 'raised'
+  color?: ComponentColor                            // Default: 'brand'
+  rates?: number[]                                  // Default: [1, 1.5, 2]
+  skipSeconds?: number                              // Shows the skip buttons
+  peaks?: number[]
+  duration?: number
+}
+```
+
+#### NSWaveform
+Draws `peaks`, or a live `stream`.
+```typescript
+interface WaveformProps {
+  peaks?: number[]                                  // Numbers from 0 to 1
+  stream?: MediaStream | null
+  getLevel?: () => number                           // Your own live level, from 0 to 1
+  progress?: number                                 // From 0 to 1
+  onSeek?: (progress: number) => void
+  duration?: number                                 // Seconds
+  variant?: 'bars' | 'baseline' | 'ribbon'          // Default: 'bars'
+  color?: ComponentColor                            // Default: 'brand'
+  height?: number                                   // Default: 40
+}
+```
+
+#### NSVoiceOrb
+Shows the state of a voice assistant.
+```typescript
+interface VoiceOrbProps {
+  status?: 'idle' | 'listening' | 'thinking' | 'speaking' // Default: 'idle'
+  stream?: MediaStream | null
+  getLevel?: () => number
+  size?: number                                     // Default: 160
+  color?: ComponentColor                            // Default: 'brand'
+  icon?: grauityIconName | React.ReactElement | null
+}
+```
+```jsx
+<NSVoiceRecorder maxDuration={60} onSend={({ blob }) => setAnswer(blob)} />
+{answer && <NSAudioPlayer src={answer} title="Your answer" />}
 ```
 
 ## Common Patterns and Best Practices
