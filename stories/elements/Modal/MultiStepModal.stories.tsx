@@ -55,6 +55,10 @@ const cardStyle: React.CSSProperties = {
     background: 'var(--bg-subtle-primary-default, #ffffff)',
 };
 
+const tourParameters = {
+    docs: { story: { inline: false, height: '480px' } },
+};
+
 const TourTemplate = (args: Partial<MultiStepModalProps>) => {
     const [isOpen, setIsOpen] = useState(true);
 
@@ -108,6 +112,8 @@ export const Tour = (args: Partial<MultiStepModalProps>) => (
     <TourTemplate {...args} />
 );
 
+Tour.parameters = tourParameters;
+
 export const TourWithBanner = () => (
     <TourTemplate
         showCloseButton
@@ -131,3 +137,5 @@ export const TourWithBanner = () => (
         ]}
     />
 );
+
+TourWithBanner.parameters = tourParameters;
